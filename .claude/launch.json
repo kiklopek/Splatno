@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "invoice-app-setoff",
+      "runtimeExecutable": "corepack",
+      "runtimeArgs": ["pnpm", "--dir", "/Users/tadeastrnka/Desktop/invoice-app-setoff", "run", "dev", "-p", "3001"],
+      "port": 3001
+    }
+  ]
+}
