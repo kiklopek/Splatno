@@ -26,3 +26,12 @@ graphify-out/
 /artifacts/
 /docs/redesign/visual-validation/
 /docs/design-audit/**/*.png
+
+# Local tool state (ruflo / claude-flow / Claude Code)
+.claude-flow/
+.swarm/
+.claude/settings.local.json
+ruvector.db
+
+# Export produkčních dat (skutečná data firmy) – nikdy necommitovat
+/testovaci-data/
