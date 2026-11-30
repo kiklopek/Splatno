@@ -124,7 +124,7 @@ export const en: Dictionary = {
         matched: "Matched",
         matching: "Matching…",
         title: "Matches payments",
-        text: "Recognises incoming payments and matches them to invoices automatically.",
+        text: "Upload a bank statement and Splatno finds the payments in it and matches them to invoices.",
       },
       step3: {
         sent: "Reminder sent",
@@ -139,7 +139,7 @@ export const en: Dictionary = {
       eyebrow: "Needs attention",
       title: "Only deal with what really needs you.",
       lead:
-        "Splatno handles the clear-cut cases automatically. Unclear payments and exceptions are laid out for you, so they're easy to resolve.",
+        "Splatno matches the clear-cut payments from your uploaded statement on its own. Unclear payments and exceptions are laid out for you, so they're easy to resolve.",
       login: "Log in to the app",
       cardTitle: "Needs attention",
       showAll: "View all",
@@ -167,7 +167,7 @@ export const en: Dictionary = {
       items: [
         { question: "What is Splatno and who is it for?", answer: "Splatno is a web application for managing issued invoices, tracking due dates, matching payments and sending reminders. It helps business owners and accountants see what has been paid and what needs attention." },
         { question: "Do I need to replace my accounting software?", answer: "No. Splatno works alongside your accounting software. You can import invoices and track their due dates, payments and reminders in one place." },
-        { question: "How does payment matching work?", answer: "Upload a bank statement to Splatno. The application compares payments with invoices and leaves unclear cases for review, so you can decide how to assign them." },
+        { question: "How does payment matching work?", answer: "Download a statement from your online banking in GPC (ABO) or CSV format and upload it to Splatno. A direct bank connection isn't available yet. The application compares payments with invoices, matches the clear-cut ones itself and leaves unclear cases for review, so you can decide how to assign them." },
         { question: "Can Splatno help with overdue invoices?", answer: "Yes. The overview shows unpaid invoices and their due dates. Depending on your reminder settings, Splatno can send email reminders to customers." },
         { question: "Can I try Splatno for free?", answer: `Yes. The trial lasts ${TRIAL_DAYS} days and lets you try the service with up to ${TRIAL_INVOICE_LIMIT} invoices. You can find plan prices and features in the pricing section on this page.` },
       ],

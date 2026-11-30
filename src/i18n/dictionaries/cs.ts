@@ -124,7 +124,7 @@ export const cs = {
         matched: "Spárováno",
         matching: "Páruji…",
         title: "Páruje platby",
-        text: "Automaticky rozpozná příchozí platby a spáruje je s fakturami.",
+        text: "Nahrajete výpis z banky a Splatno v něm najde platby a spáruje je s fakturami.",
       },
       step3: {
         sent: "Upomínka odeslána",
@@ -139,7 +139,7 @@ export const cs = {
       eyebrow: "Vyžaduje pozornost",
       title: "Řešte jen to, co opravdu potřebuje vás.",
       lead:
-        "Splatno automaticky zpracuje jasné případy. Nejasné platby a výjimky vám přehledně ukáže, abyste je mohli snadno vyřešit.",
+        "Jasné platby z nahraného výpisu Splatno spáruje samo. Nejasné platby a výjimky vám přehledně ukáže, abyste je mohli snadno vyřešit.",
       login: "Přihlásit se do aplikace",
       cardTitle: "Vyžaduje pozornost",
       showAll: "Zobrazit všechny",
@@ -167,7 +167,7 @@ export const cs = {
       items: [
         { question: "Co je Splatno a pro koho je určené?", answer: "Splatno je webová aplikace pro správu vydaných faktur, hlídání splatnosti, párování plateb a upomínky. Pomáhá majitelům firem i účetním udržet přehled o tom, co je zaplacené a co vyžaduje pozornost." },
         { question: "Musím kvůli Splatnu měnit účetní systém?", answer: "Nemusíte. Splatno doplňuje váš účetní systém. Faktury můžete importovat a jejich splatnost, úhrady a upomínky sledovat na jednom místě." },
-        { question: "Jak funguje párování plateb s fakturami?", answer: "Do Splatna nahrajete bankovní výpis. Aplikace porovná platby s fakturami a nejasné případy ponechá ke kontrole, abyste mohli rozhodnout o jejich přiřazení." },
+        { question: "Jak funguje párování plateb s fakturami?", answer: "Z internetového bankovnictví si stáhnete výpis ve formátu GPC (ABO) nebo CSV a nahrajete ho do Splatna. Přímé napojení na banku zatím nenabízíme. Aplikace porovná platby s fakturami, jasné případy spáruje sama a nejasné ponechá ke kontrole, abyste rozhodli o jejich přiřazení." },
         { question: "Pomůže mi Splatno s fakturami po splatnosti?", answer: "Ano. V přehledu uvidíte nezaplacené faktury a jejich splatnost. Podle nastavení upomínek může Splatno odesílat odběratelům e-mailová připomenutí." },
         { question: "Mohu si Splatno vyzkoušet zdarma?", answer: `Ano. Zkušební období trvá ${TRIAL_DAYS} dní a umožňuje vyzkoušet službu s až ${TRIAL_INVOICE_LIMIT} fakturami. Ceny a obsah jednotlivých tarifů najdete v ceníku na této stránce.` },
       ],
