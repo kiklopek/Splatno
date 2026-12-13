@@ -47,6 +47,7 @@ export function FlowDemo({ english = false }: { english?: boolean }) {
     const node = root.current;
     if (!node) return;
     let frame = 0;
+    let previous = -1;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const draw = () => {
       frame = 0;
@@ -60,16 +61,12 @@ export function FlowDemo({ english = false }: { english?: boolean }) {
             Math.max(1, rect.height - node.children[0].clientHeight),
         ),
       );
-      node.style.setProperty("--progress", String(p));
-      node.style.setProperty(
-        "--wire",
-        String(Math.max(0, Math.min(1, (p - 0.41) / 0.26))),
-      );
-      node.style.setProperty(
-        "--turn",
-        String(Math.max(0, Math.min(1, (p - 0.73) / 0.12))),
-      );
-      setStep(p < 0.21 ? 0 : p < 0.48 ? 1 : p < 0.78 ? 2 : 3);
+      const next = p < 0.21 ? 0 : p < 0.48 ? 1 : p < 0.78 ? 2 : 3;
+      if (next === previous) return;
+      // Only celebrate forward crossings. A restored position is already settled.
+      node.dataset.forward = String(previous >= 0 && next > previous);
+      previous = next;
+      setStep(next);
     };
     const queue = () => {
       if (!frame) frame = requestAnimationFrame(draw);
@@ -117,7 +114,8 @@ export function FlowDemo({ english = false }: { english?: boolean }) {
                 aria-current={step === i ? "step" : undefined}
                 data-done={step >= i}
               >
-                <span>0{i + 1}</span> {text}
+                <span>{step > i || paid ? <Check /> : "0" + (i + 1)}</span>{" "}
+                {text}
               </li>
             ))}
           </ol>
@@ -132,6 +130,11 @@ export function FlowDemo({ english = false }: { english?: boolean }) {
           </div>
         </div>
         <div className="fd-stage">
+          {paid && (
+            <div className="fd-seal" aria-hidden="true">
+              <Check />
+            </div>
+          )}
           <div className="fd-doc">
             <div className="fd-head">
               <RibbonMark size={26} /> FV 2026–108{" "}
