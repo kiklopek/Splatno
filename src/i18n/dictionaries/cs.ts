@@ -155,12 +155,12 @@ export const cs = {
       personas: [
         {
           title: "Pro majitele firem",
-          quote: "„Víte, co vám má přijít na účet, a můžete se soustředit na to podstatné.“",
+          quote: "Víte, co vám má přijít na účet, a můžete se soustředit na to podstatné.",
           alt: "3D ilustrace majitele firmy s notebookem",
         },
         {
           title: "Pro účetní a administrativu",
-          quote: "„Méně dohledávání plateb, kontroly splatností a ruční práce. Více času na to, co má smysl.“",
+          quote: "Méně dohledávání plateb, kontroly splatností a ruční práce. Více času na to, co má smysl.",
           alt: "3D ilustrace účetní s deskami",
         },
       ],
@@ -213,7 +213,7 @@ export const cs = {
     switchAria: "Roční platba: 2 měsíce zdarma",
     save: "2 měsíce zdarma",
     periodAria: "Období platby",
-    popular: "Nejoblíbenější",
+    popular: "Doporučujeme",
     perMonth: "/ měsíc",
     billedYearly: (amount: string) => `${amount} ročně bez DPH`,
     noVat: "bez DPH",

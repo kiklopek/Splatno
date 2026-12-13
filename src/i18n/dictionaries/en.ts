@@ -155,12 +155,12 @@ export const en: Dictionary = {
       personas: [
         {
           title: "For business owners",
-          quote: "“Know what's coming into your account and focus on what matters.”",
+          quote: "Know what's coming into your account and focus on what matters.",
           alt: "3D illustration of a business owner with a laptop",
         },
         {
           title: "For accountants and back office",
-          quote: "“Less chasing payments, checking due dates and manual work. More time for what makes sense.”",
+          quote: "Less chasing payments, checking due dates and manual work. More time for what makes sense.",
           alt: "3D illustration of an accountant holding folders",
         },
       ],
@@ -213,7 +213,7 @@ export const en: Dictionary = {
     switchAria: "Yearly billing: 2 months free",
     save: "2 months free",
     periodAria: "Billing period",
-    popular: "Most popular",
+    popular: "Recommended",
     perMonth: "/ month",
     billedYearly: (amount: string) => `${amount} per year, excl. VAT`,
     noVat: "excl. VAT",

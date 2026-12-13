@@ -907,7 +907,7 @@ export function OnboardingClient({ accountId, accountEmail, accountName, payment
                       <div className={styles.purchase}>
                         <Order plan={plan} period={period} setPlan={setPlan} setPeriod={setPeriod} disabled={Boolean(denied)||paymentState!=="idle"} immediate={denied?.dueNowHalere}/>
                       </div>
-                      {paymentInfo ? <p className={styles.notice}>{paymentInfo}</p> : null}
+                      {paymentInfo ? <p role="status" className={styles.notice}>{paymentInfo}</p> : null}
                       <p className={styles.hint}>Kartu zpracovává Stripe, Splatno číslo karty nikdy nevidí.</p>
                     </div>
                   )}
