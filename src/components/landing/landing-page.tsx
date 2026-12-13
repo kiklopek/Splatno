@@ -444,13 +444,13 @@ export function LandingPage({ locale }: { locale: Locale }) {
           {/* JAK TO FUNGUJE */}
           <section className={`${styles.section} ${styles.processSection}`} id="jak-to-funguje">
             <div className={styles.container}>
-              <div className={styles.center} data-reveal="">
-                <span className={styles.eyebrow}>{how.eyebrow}</span>
-                <h2 className={`${styles.h2} ${styles.processTitle}`}>{how.title}</h2>
-                <p className={styles.flowSub}>{how.sub}</p>
-              </div>
-
-              <FlowDemo english={locale === "en"} />
+              <FlowDemo english={locale === "en"}>
+                <div className={styles.center}>
+                  <span className={styles.eyebrow}>{how.eyebrow}</span>
+                  <h2 className={`${styles.h2} ${styles.processTitle}`}>{how.title}</h2>
+                  <p className={styles.flowSub}>{how.sub}</p>
+                </div>
+              </FlowDemo>
               <div className={styles.steps}>
                 <article className={styles.step}>
                   <div className={styles.stepCopy} data-reveal="process">

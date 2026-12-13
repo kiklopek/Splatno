@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Bank, Check, Mail, RibbonMark } from "./landing-icons";
 import "./flow-demo.css";
 
@@ -39,7 +39,13 @@ const en = [
     "The outstanding balance is zero. Splatno cancels the scheduled reminder and the customer receives no extra email.",
   ],
 ];
-export function FlowDemo({ english = false }: { english?: boolean }) {
+export function FlowDemo({
+  english = false,
+  children,
+}: {
+  english?: boolean;
+  children: ReactNode;
+}) {
   const root = useRef<HTMLDivElement>(null);
   const [step, setStep] = useState(0);
   const [enabled, setEnabled] = useState(false);
@@ -48,6 +54,9 @@ export function FlowDemo({ english = false }: { english?: boolean }) {
     if (!node) return;
     let frame = 0;
     let previous = -1;
+    const pin = node.querySelector<HTMLElement>(".fd-pin")!;
+    const header = node.closest("main")?.parentElement?.querySelector("header");
+    let top = 104;
     const reduced = matchMedia("(prefers-reduced-motion: reduce)");
     const draw = () => {
       frame = 0;
@@ -57,8 +66,7 @@ export function FlowDemo({ english = false }: { english?: boolean }) {
         1,
         Math.max(
           0,
-          (100 - rect.top) /
-            Math.max(1, rect.height - node.children[0].clientHeight),
+          (top - rect.top) / Math.max(1, rect.height - pin.clientHeight),
         ),
       );
       const next = p < 0.21 ? 0 : p < 0.48 ? 1 : p < 0.78 ? 2 : 3;
@@ -75,22 +83,15 @@ export function FlowDemo({ english = false }: { english?: boolean }) {
       setEnabled(!reduced.matches);
       queue();
     };
-    const pin = node.querySelector<HTMLElement>(".fd-pin")!;
-    const stage = node.querySelector<HTMLElement>(".fd-stage")!;
-    const caption = node.querySelector<HTMLElement>(".fd-caption")!;
-    // Keep the full sticky travel. Reclaim only empty space below the content.
     const resize = new ResizeObserver(() => {
-      const bottom = Math.max(
-        stage.offsetTop + stage.offsetHeight,
-        caption.offsetTop + caption.offsetHeight,
-      );
-      node.style.setProperty(
-        "--tail",
-        Math.max(0, pin.clientHeight - bottom) + "px",
-      );
+      top =
+        Math.ceil(header?.getBoundingClientRect().height ?? 76) +
+        (innerHeight <= 740 ? 10 : 24);
+      node.style.setProperty("--pin-top", top + "px");
       queue();
     });
-    [node, pin, stage, caption].forEach((element) => resize.observe(element));
+    resize.observe(node);
+    if (header) resize.observe(header);
     sync();
     reduced.addEventListener("change", sync);
     window.addEventListener("scroll", queue, { passive: true });
@@ -120,6 +121,7 @@ export function FlowDemo({ english = false }: { english?: boolean }) {
       data-motion-enabled={enabled}
     >
       <div className="fd-pin">
+        <div className="fd-intro">{children}</div>
         <div className="fd-caption">
           <ol className="fd-meter">
             {labels.map((text, i) => (
