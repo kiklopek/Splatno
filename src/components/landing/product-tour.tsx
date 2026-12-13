@@ -1,8 +1,8 @@
 "use client";
-import Image from "next/image";
+import { IncomeChart } from "./income-chart";
 import { useState, type ReactNode } from "react";
 import { useI18n } from "@/i18n/client";
-import { Chart, FileText, Bell, RibbonMark, Check } from "./landing-icons";
+import { FileText, Bell, RibbonMark, Check } from "./landing-icons";
 import s from "./product-tour.module.css";
 
 export function ProductTour({ children }: { children: ReactNode }) {
@@ -69,30 +69,7 @@ export function ProductTour({ children }: { children: ReactNode }) {
               {children}
             </>
           ) : tab === 1 ? (
-            <>
-              <h3>
-                <Chart />
-                {t.landing.dash.incomeTitle}
-              </h3>
-              <div className={s.graph}>
-                <Image
-                  src="/landing/income.png"
-                  width={780}
-                  height={250}
-                  alt={
-                    en
-                      ? "Invoice amounts by month, with the highest paid volume in November. Czech dashboard preview."
-                      : "Zaplacené faktury, pohledávky a částky po splatnosti. Nejvíc úhrad přišlo v listopadu."
-                  }
-                  unoptimized
-                />
-              </div>
-              <p>
-                {en
-                  ? "November had the highest paid volume."
-                  : "Nejvíc peněz z faktur přišlo v listopadu."}
-              </p>
-            </>
+            <IncomeChart />
           ) : (
             <>
               <h3>
