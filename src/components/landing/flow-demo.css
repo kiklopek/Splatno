@@ -54,3 +54,6 @@
  .fd-scroll{display:none}
  .fd-line{margin:14px 10px}
 }
+/* Keep the sticky scene in viewport coordinates when the landing page scales. */
+.flow-demo { zoom: calc(1 / var(--landing-scale, 1)) }
+.fd-pin { max-width:1440px; margin-inline:auto }
