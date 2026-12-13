@@ -22,6 +22,47 @@ type Choice = {
   setPeriod: (p: BillingPeriod) => void;
   english?: boolean;
 };
+function TrialDates({
+  english,
+  amount,
+  yearly,
+}: {
+  english: boolean;
+  amount: string;
+  yearly: boolean;
+}) {
+  const [first] = useState(() =>
+    new Intl.DateTimeFormat(english ? "en-GB" : "cs-CZ", {
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "Europe/Prague",
+    }).format(Date.now() + TRIAL_DAYS * 86400000),
+  );
+  return (
+    <ol className={s.dates}>
+      <li>
+        <b>{english ? "Card verification" : "Ověření karty"}</b>
+        <span>
+          {english
+            ? `If eligible, try up to ${TRIAL_INVOICE_LIMIT} invoices over ${TRIAL_DAYS} days.`
+            : `Při nároku na zkoušku máte ${TRIAL_DAYS} dní zdarma až pro ${TRIAL_INVOICE_LIMIT} faktur.`}
+        </span>
+      </li>
+      <li>
+        <b>
+          {english ? "First charge" : "První platba"} · {first}
+        </b>
+        <span>
+          {english
+            ? `If you start your trial today. Then ${amount} ${yearly ? "yearly" : "monthly"}. Cancel anytime.`
+            : `Při aktivaci zkoušky dnes. Potom ${amount} ${yearly ? "ročně" : "měsíčně"}. Zrušit můžete kdykoli.`}
+        </span>
+      </li>
+    </ol>
+  );
+}
+
 export function Order({
   plan,
   period,
@@ -141,14 +182,17 @@ export function Order({
           {t("Dnes zaplatíte", "Due today")}
           <strong>{money(immediate ?? 0)}</strong>
         </div>
-        <p>
-          {immediate != null
-            ? t("Další období se obnoví automaticky.", "Renews automatically.")
-            : t(
-                `Pokud máte nárok na zkoušku, prvních ${TRIAL_DAYS} dní máte zdarma až ${TRIAL_INVOICE_LIMIT} faktur. Poté se předplatné automaticky obnovuje. Zrušit můžete kdykoli.`,
-                `Eligible accounts get ${TRIAL_DAYS} days and up to ${TRIAL_INVOICE_LIMIT} invoices free. Subscription then renews automatically. Cancel anytime.`,
-              )}
-        </p>
+        {immediate != null ? (
+          <p>
+            {t("Další období se obnoví automaticky.", "Renews automatically.")}
+          </p>
+        ) : (
+          <TrialDates
+            english={!!english}
+            amount={money(total.grossHalere)}
+            yearly={yearly}
+          />
+        )}
         {children}
       </div>
     </div>
@@ -173,6 +217,16 @@ export function Checkout({
   const t = (cs: string, en: string) => (english ? en : cs);
   const [decline, setDecline] = useState(false);
   const [failed, setFailed] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+  useEffect(() => {
+    if (!verifying) return;
+    const id = window.setTimeout(() => {
+      setVerifying(false);
+      if (decline) setFailed(true);
+      else setPhase("done");
+    }, 550);
+    return () => window.clearTimeout(id);
+  }, [verifying, decline]);
   const demo = process.env.NEXT_PUBLIC_SPLATNO_PREVIEW === "1";
   useEffect(() => {
     const dialog = ref.current!;
@@ -198,7 +252,11 @@ export function Checkout({
         </span>
         <button
           type="button"
-          onClick={() => (phase === "card" ? setPhase("order") : close())}
+          onClick={() => {
+            setVerifying(false);
+            if (phase === "card") setPhase("order");
+            else close();
+          }}
         >
           <ArrowLeft />
           {phase === "card"
@@ -217,6 +275,9 @@ export function Checkout({
         {phase === "done" ? (
           <div className={s.done}>
             <Check />
+            <strong>
+              {t("Karta ověřena nanečisto", "Demo card verified")}
+            </strong>
             <h3>Splatno {PLANS.find((p) => p.id === plan)?.name}</h3>
             <p>
               {t(
@@ -224,6 +285,12 @@ export function Checkout({
                 "Simulation only. No charges or subscription were created.",
               )}
             </p>
+            <div className={s.receipt}>
+              {period === "yearly"
+                ? t("Roční předplatné", "Annual subscription")
+                : t("Měsíční předplatné", "Monthly subscription")}
+              <b>{t("Zaplaceno 0 Kč", "Paid CZK 0")}</b>
+            </div>
             <button className={s.primary} type="button" onClick={close}>
               {t("Zpět na ceník", "Back to pricing")}
             </button>
@@ -245,7 +312,7 @@ export function Checkout({
                       )}
                     </p>
                   </div>
-                  <fieldset>
+                  <fieldset disabled={verifying}>
                     <legend>{t("Průběh ukázky", "Demo scenario")}</legend>
                     {[false, true].map((f) => (
                       <label key={String(f)} data-selected={decline === f}>
@@ -310,18 +377,21 @@ export function Checkout({
                 <button
                   className={s.primary}
                   type="button"
+                  disabled={verifying}
+                  aria-busy={verifying}
                   onClick={() => {
                     if (failed) {
                       setDecline(false);
                       setFailed(false);
                       ref.current?.scrollTo(0, 0);
-                    } else if (decline) setFailed(true);
-                    else setPhase("done");
+                    } else setVerifying(true);
                   }}
                 >
-                  {failed
-                    ? t("Použít kartu •••• 4242", "Use card •••• 4242")
-                    : t("Simulovat ověření karty", "Simulate verification")}
+                  {verifying
+                    ? t("Ověřuji kartu…", "Verifying…")
+                    : failed
+                      ? t("Použít kartu •••• 4242", "Use card •••• 4242")
+                      : t("Simulovat ověření karty", "Simulate verification")}
                 </button>
               </>
             )}
