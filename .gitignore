@@ -41,3 +41,5 @@ backups/
 
 # Výstupy měření plynulosti scrollování (scripts/landing-scroll-*.mjs)
 artifacts/landing-scroll/
+
+/marketing-preview/

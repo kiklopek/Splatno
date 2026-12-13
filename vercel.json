@@ -1,15 +1,8 @@
 {
-  "regions": [
-    "dub1"
-  ],
-  "crons": [
-    {
-      "path": "/api/cron/reconcile-payments",
-      "schedule": "30 5 * * *"
-    },
-    {
-      "path": "/api/cron/check-due",
-      "schedule": "0 6 * * *"
-    }
+  "framework": null,
+  "buildCommand": "node scripts/marketing-preview.mjs",
+  "outputDirectory": "marketing-preview/out",
+  "headers": [
+    { "source": "/(.*)", "headers": [{"key":"X-Robots-Tag","value":"noindex, nofollow"}] }
   ]
 }
