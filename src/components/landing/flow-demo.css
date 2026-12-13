@@ -75,6 +75,7 @@
   font-weight: 600;
 }
 .fd-stage {
+  position: relative;
   display: grid;
   grid-template-columns: 46% 8% 46%;
   align-items: center;
@@ -441,5 +442,216 @@
 @media (max-height: 740px) and (max-width: 1050px) {
   .fd-pin .fd-text {
     min-height: 0;
+  }
+}
+
+/* Each scroll stop is complete even if scrolling pauses immediately. */
+.flow-demo[data-step="2"] {
+  --wire: 1;
+}
+.flow-demo[data-step="3"] {
+  --turn: 1;
+}
+.fd-meter span {
+  height: 18px;
+}
+.fd-meter svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 3;
+}
+.fd-meter li[aria-current] {
+  font-weight: 700;
+}
+.fd-seal {
+  position: absolute;
+  z-index: 2;
+  top: -8px;
+  left: 50%;
+  translate: -50% -50%;
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  color: white;
+  background: #186844;
+  border: 4px solid #f7faf6;
+}
+.fd-seal svg {
+  width: 76%;
+  height: 76%;
+  stroke-width: 2.6;
+}
+.fd-seal::before {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  border: 2px solid #329d65;
+  opacity: 0;
+}
+@media (max-width: 1050px) {
+  .fd-seal {
+    width: 42px;
+    height: 42px;
+    top: -2px;
+  }
+}
+@media (max-width: 680px) {
+  .fd-seal {
+    top: 48px;
+    width: 48px;
+    height: 48px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .flow-demo[data-forward="true"] .fd-meter li[aria-current] {
+    position: relative;
+  }
+  .flow-demo[data-forward="true"] .fd-meter li[aria-current]::before {
+    content: "";
+    position: absolute;
+    inset: -3px 0 auto;
+    height: 3px;
+    background: #b9dfa0;
+    transform-origin: right;
+    animation: fdAdvance 0.34s ease-out both;
+  }
+  .flow-demo[data-forward="true"][data-step="1"] .fd-bank .fd-field strong {
+    animation: fdReceive 0.42s 0.17s ease-out both;
+  }
+  .flow-demo[data-forward="true"][data-step="2"] .fd-wire div {
+    --hit: 90ms;
+  }
+  .flow-demo[data-forward="true"][data-step="2"] .fd-wire div + div {
+    --hit: 210ms;
+  }
+  .flow-demo[data-forward="true"][data-step="2"] .fd-wire i {
+    animation: var(--fd-connect, fdConnect) 0.18s ease-out both;
+  }
+  .flow-demo[data-forward="true"][data-step="2"] .fd-wire div + div i {
+    animation-delay: 0.12s;
+  }
+  .flow-demo[data-forward="true"][data-step="2"] .fd-wire svg {
+    animation: fdPop 0.33s var(--hit) both;
+  }
+  .flow-demo[data-forward="true"][data-step="2"] .fd-bank .fd-out svg {
+    animation: fdPop 0.34s 0.32s both;
+  }
+  .flow-demo[data-forward="true"][data-step="3"] .fd-doc {
+    animation: fdSettle 0.35s 0.27s both;
+  }
+  .flow-demo[data-forward="true"] .fd-seal {
+    animation: fdPop 0.38s 0.26s both;
+  }
+  .flow-demo[data-forward="true"] .fd-seal::before {
+    animation: fdEcho 0.48s 0.42s both;
+  }
+  .flow-demo[data-forward="true"] .fd-seal path {
+    stroke-dasharray: 24;
+    animation: fdTick 0.21s 0.39s ease-out both;
+  }
+  .flow-demo[data-forward="true"][data-step="3"] .fd-mail span:after {
+    animation: fdStrike 0.22s 0.32s ease-out both;
+  }
+}
+@keyframes fdAdvance {
+  to {
+    transform: scaleX(0);
+  }
+}
+@keyframes fdStrike {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes fdConnect {
+  from {
+    scale: 0 1;
+  }
+}
+@media (max-width: 680px) {
+  .fd-wire i {
+    --fd-connect: fdVertical;
+  }
+}
+@keyframes fdVertical {
+  from {
+    scale: 1 0;
+  }
+}
+@keyframes fdTick {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes fdReceive {
+  0% {
+    opacity: 0;
+    translate: 0 7px;
+  }
+  55% {
+    opacity: 1;
+    color: #c6fda9;
+    scale: 1.08;
+    translate: 0 -1px;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes fdPop {
+  0% {
+    opacity: 0;
+    scale: 0.35;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.24;
+  }
+  76% {
+    scale: 0.95;
+  }
+  100% {
+    scale: 1;
+  }
+}
+@keyframes fdSettle {
+  0%,
+  100% {
+    scale: 1;
+  }
+  28% {
+    scale: 0.982;
+  }
+  64% {
+    scale: 1.025;
+  }
+}
+@keyframes fdEcho {
+  from {
+    opacity: 0.7;
+    scale: 1;
+  }
+  to {
+    opacity: 0;
+    scale: 1.9;
+  }
+}
+@media (min-width: 681px) and (max-width: 1050px) and (max-height: 740px) {
+  .fd-pin {
+    gap: 36px;
+  }
+  .fd-stage {
+    --party: 54px;
+    --row: 54px;
+  }
+  .fd-person,
+  .fd-field {
+    gap: 0;
   }
 }
