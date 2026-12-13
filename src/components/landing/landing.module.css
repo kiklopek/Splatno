@@ -2830,11 +2830,16 @@
 .page .section .attTable:not(.attCompact) .attRow{font-size:13px;gap:6px;grid-template-columns:1.18fr 1fr 1fr 1fr 1.24fr}
 }
 
-/* The pinned demo has its own viewport padding. */
-.page .processSection:has(:global(.flow-demo[data-motion-enabled="true"])) > .container {display:flow-root}
+.page .problemSection{padding-bottom:clamp(16px,2vw,32px)}
+.page .processSection{padding-top:clamp(16px,2vw,32px)}
+.processSection .processTitle{margin-top:9px!important}
+.processSection .flowSub{margin-top:8px!important}
+.page .processSection + :global(#funkce){padding-top:clamp(36px,4vw,64px)}
 @media(min-height:600px) and (prefers-reduced-motion:no-preference){
  .page .processSection:has(:global(.flow-demo[data-motion-enabled="true"])){padding-bottom:0}
- .processSection :global(.flow-demo[data-motion-enabled="true"]){margin-bottom:calc(-1 * var(--tail,0px))}
+}
+@media(max-height:740px) and (max-width:1050px),(max-height:650px),(max-width:680px) and (max-height:820px){
+ .processSection .processTitle{margin-top:0!important}
 }
 .faq .comparison{margin:0 16px 16px;background:white;border-radius:10px}
 .faq .comparison table{min-width:560px;font-size:14px}

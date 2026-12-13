@@ -3,29 +3,48 @@
   --turn: 0;
   --green: #175c43;
   --ink: #14372b;
-  display: none;
   color: var(--ink);
   zoom: calc(1 / var(--landing-scale, 1));
 }
-@media (prefers-reduced-motion: no-preference) and (min-height: 600px) {
-  .flow-demo[data-motion-enabled="true"] {
-    display: block;
-    height: 260svh;
-  }
-  .flow-demo[data-motion-enabled="true"] + div {
-    display: none;
-  }
-}
+/* Keep the title in the same sticky block as the two panels. The spacer
+   preserves scroll travel independently of how tall the content is. */
 .fd-pin {
-  position: sticky;
-  top: 104px;
-  height: calc(100svh - 120px);
   display: grid;
   grid-template-columns: 32% 64%;
   align-items: center;
   justify-content: space-between;
   max-width: 1440px;
   margin: auto;
+}
+.fd-intro {
+  grid-column: 1/-1;
+  text-align: center;
+  margin-bottom: clamp(34px, 6svh, 64px);
+}
+@media (prefers-reduced-motion: no-preference) and (min-height: 600px) {
+  .flow-demo[data-motion-enabled="true"]::after {
+    content: "";
+    display: block;
+    height: calc(160svh + 120px);
+  }
+  .flow-demo[data-motion-enabled="true"] .fd-pin {
+    position: sticky;
+    top: var(--pin-top, 104px);
+  }
+  .flow-demo[data-motion-enabled="true"] + div {
+    display: none;
+  }
+}
+.flow-demo[data-motion-enabled="false"] .fd-pin > :not(.fd-intro) {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce), (max-height: 599px) {
+  .flow-demo .fd-pin > :not(.fd-intro) {
+    display: none;
+  }
+  .fd-pin .fd-intro {
+    margin-bottom: 0;
+  }
 }
 .fd-meter {
   display: flex;
@@ -267,8 +286,6 @@
     grid-template-columns: 100%;
     align-content: center;
     gap: 20px;
-    top: 100px;
-    height: calc(100svh - 110px);
   }
   .fd-caption,
   .fd-stage {
@@ -643,9 +660,6 @@
   }
 }
 @media (min-width: 681px) and (max-width: 1050px) and (max-height: 740px) {
-  .fd-pin {
-    gap: 36px;
-  }
   .fd-stage {
     --party: 54px;
     --row: 54px;
@@ -653,5 +667,73 @@
   .fd-person,
   .fd-field {
     gap: 0;
+  }
+}
+
+@media (max-width: 1050px) {
+  .fd-intro {
+    margin-bottom: 8px;
+  }
+  .fd-intro h2 {
+    font-size: clamp(22px, 5.6vw, 32px);
+  }
+}
+@media (max-height: 740px), (max-width: 680px) {
+  .fd-intro p {
+    display: none;
+  }
+}
+@media (max-height: 740px) and (max-width: 1050px), (max-height: 650px) {
+  .fd-intro span {
+    display: none;
+  }
+  .fd-intro h2 {
+    margin-top: 0 !important;
+    font-size: clamp(19px, 5vw, 28px);
+  }
+  .fd-intro {
+    margin-bottom: 0;
+  }
+}
+@media (max-height: 800px) and (min-width: 681px) and (max-width: 1050px) {
+  .fd-pin {
+    gap: 12px;
+  }
+  .fd-intro p {
+    display: none;
+  }
+  .fd-stage {
+    margin-top: 24px;
+    --head: 42px;
+    --party: 55px;
+    --row: 54px;
+  }
+}
+@media (max-width: 680px) and (max-height: 820px) {
+  .fd-intro span {
+    display: none;
+  }
+  .fd-intro h2 {
+    margin-top: 0 !important;
+  }
+}
+@media (max-width: 680px) and (max-height: 670px) {
+  .fd-stage {
+    --head: 36px;
+    --party: 34px;
+    --row: 34px;
+  }
+  .fd-bank .fd-field {
+    height: 36px;
+  }
+}
+@media (max-height: 650px) and (min-width: 1051px) {
+  .fd-stage {
+    --head: 48px;
+    --party: 64px;
+    --row: 58px;
+  }
+  .fd-intro {
+    margin-bottom: 40px;
   }
 }
