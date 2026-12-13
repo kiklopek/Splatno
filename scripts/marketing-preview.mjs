@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process';
 if (process.env.VERCEL_ENV && process.env.VERCEL_ENV !== 'preview') {
   throw new Error('This branch only supports previews.');
 }
+process.env.NEXT_PUBLIC_SPLATNO_PREVIEW = "1";
 const dir = 'marketing-preview';
 for (const path of [
   'tsconfig.json', 'postcss.config.js', 'src/app/layout.tsx', 'src/app/(landing)',
