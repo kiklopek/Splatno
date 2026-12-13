@@ -2793,21 +2793,8 @@
 .safeGrid dd:last-child{margin-bottom:0}
 .footer nav{flex-wrap:wrap;gap:12px 22px}
 .footer address{font-size:14px;font-style:normal}
-.findPlan,.findPlan label{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
-.findPlan{padding:18px 0;border-block:1px solid #d5e1d9;margin-top:24px;justify-content:space-between;font-size:15px}
-.findPlan label{font-weight:600}
-.findPlan input{font:inherit;font-size:16px;border:1px solid #adc5b7;padding:8px 10px;width:106px;min-height:44px;background:white;border-radius:9px;color:#123d2e}
-.findPlan button{padding:0;background:transparent;border:0;cursor:pointer;font:inherit;color:#145239;font-weight:650;min-height:44px}
-.findPlan button:hover{text-decoration:underline;text-underline-offset:4px}
 .saving{display:block;color:#17583c;font-weight:600;font-size:14px;margin-top:5px}
 .planFeatured .saving{color:#cef1ae}
-.planHelp{margin-top:28px}
-.planHelp details{border-bottom:1px solid #dbe5de}
-.planHelp summary{cursor:pointer;list-style:none;padding-block:19px;font-size:17px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:18px}
-.planHelp summary::-webkit-details-marker{display:none}
-.planHelp summary::after{content:"+";font-size:22px;color:#17583c}
-.planHelp details[open] summary::after{content:"−"}
-.planHelp p{max-width:74ch;padding-bottom:24px;color:#40584c}
 .comparison{overflow:auto}
 .comparison table{border-collapse:collapse;min-width:650px;width:100%;text-align:left;font-size:15px}
 .comparison caption{text-align:left;caption-side:bottom;padding:14px 0;font-size:14px}
@@ -2818,10 +2805,7 @@
 @media(min-width:1440px){.page .container{max-width:1500px}}
 @media(max-width:940px){
 .safeGrid{grid-template-columns:100%;gap:30px}
-.findPlan,.page .pricingHead,.page .trialLine,.page .planHelp{max-width:540px;margin-inline:auto}
-.findPlan{gap:4px}
-.findPlan label{width:100%;justify-content:space-between;flex-wrap:nowrap}
-.findPlan input{flex:none}
+.page .pricingHead,.page .trialLine{max-width:540px;margin-inline:auto}
 }
 @media(max-width:640px){
 .page .section{padding-block:38px}
@@ -2833,15 +2817,79 @@
 @media(prefers-reduced-motion:no-preference){
 .page .nav a::after{transition:transform .19s ease-out}
 .page :is(button,.btnPrimary,.btnOutline):active{scale:.98}
-.page :is(.planHelp,.faq) details[open] :is(p,.comparison){animation:priceIn .2s ease-out}
+.page .faq details[open] :is(p,.comparison){animation:priceIn .2s ease-out}
 @supports (interpolate-size:allow-keywords) {
-.page :is(.planHelp,.faq) details::details-content{interpolate-size:allow-keywords;block-size:0;overflow:clip;transition:block-size .22s ease,content-visibility .22s allow-discrete}
-.page :is(.planHelp,.faq) details[open]::details-content{block-size:auto}
+.page .faq details::details-content{interpolate-size:allow-keywords;block-size:0;overflow:clip;transition:block-size .22s ease,content-visibility .22s allow-discrete}
+.page .faq details[open]::details-content{block-size:auto}
 }
 }
 :global(html):has(.page){scroll-padding-top:0}
-.page .periodChoice button,.page .findPlan button{white-space:normal}
-.page .planHelp summary,.page .faq summary{white-space:normal}
+.page .periodChoice button{white-space:normal}
+.page .faq summary{white-space:normal}
 @media(min-width:641px) and (max-width:820px),(min-width:1151px) and (max-width:1260px){
 .page .section .attTable:not(.attCompact) .attRow{font-size:13px;gap:6px;grid-template-columns:1.18fr 1fr 1fr 1fr 1.24fr}
+}
+
+/* The pinned demo has its own viewport padding. */
+.page .processSection:has(:global(.flow-demo[data-motion-enabled="true"])) > .container {display:flow-root}
+@media(min-height:600px) and (prefers-reduced-motion:no-preference){
+ .page .processSection:has(:global(.flow-demo[data-motion-enabled="true"])){padding-bottom:0}
+ .processSection :global(.flow-demo[data-motion-enabled="true"]){margin-bottom:calc(-1 * var(--tail,0px))}
+}
+.faq .comparison{margin:0 16px 16px;background:white;border-radius:10px}
+.faq .comparison table{min-width:560px;font-size:14px}
+.faq .comparison caption{padding-left:12px}
+.faq .comparison :is(td,th){white-space:normal;overflow-wrap:anywhere}
+
+/* Keep both actions aligned and the three benefits in one group. */
+.hero .heroCtas{gap:12px;flex-wrap:nowrap}
+.hero .heroCtas :is(.btnLg,.playLink){min-height:52px;min-width:0;padding:0 20px;gap:10px;border-radius:11px;font-size:15px;justify-content:center;translate:none}
+.hero .heroCtas .playLink{background:#ffffff80;border:1px solid #c5d6cb;color:#174e39}
+.hero .heroCtas .playLink:hover{background:#e8f3ea;border-color:#94b6a2}
+.hero .playLink>span:last-child{display:inline-flex;align-items:center;gap:9px;position:static;width:auto;height:auto;clip:auto;overflow:visible}
+.hero .playIcon{width:20px;height:20px;border:0;background:transparent;font-size:18px}
+.hero .playLink small{padding-left:9px;border-left:1px solid #c5d6cb;color:#456153;font-size:13px}
+.hero .trustRow{margin-top:30px}
+.hero .trust{margin:0!important;translate:none}
+.hero .trust li{font-size:14px;gap:8px;align-items:flex-start}
+.hero .trust li>span{width:18px;height:18px;background:transparent;color:#1c6b47;font-size:18px}
+.hero .trust small{display:block;font-size:13px;margin-top:4px;color:#51665a}
+@media(min-width:841px){
+ .hero .trust{display:grid;grid-template-columns:1fr 1fr 1.12fr;gap:10px;border-top:1px solid #d5e0d9;padding-top:21px}
+ .hero .trust li{flex-direction:column;gap:9px}
+}
+@media(max-width:1180px){
+ .hero .heroCtas :is(.btnLg,.playLink){padding-inline:13px;font-size:14px;gap:7px;min-height:48px}
+ .hero .playLink small{display:none}
+}
+@media(max-width:960px){
+ .hero .heroCtas{gap:8px}
+ .hero .heroCtas :is(.btnLg,.playLink){padding-inline:10px;font-size:13px}
+ .hero .trust li{font-size:13px}
+ .hero .trust small{font-size:12px}
+}
+@media(max-width:840px){
+ .hero .trust{flex-direction:column;gap:14px}
+ .hero .trustRow{margin-top:25px}
+}
+@media(max-width:370px),(min-width:641px) and (max-width:760px){
+ .hero .heroCtas .btnLg svg{display:none}
+ .hero .heroCtas :is(.btnLg,.playLink){padding-inline:8px;font-size:13px;gap:4px}
+}
+@media(max-width:640px){
+ .hero .heroCtas :is(.btnLg,.playLink){flex:1;padding-inline:5px}
+ .hero .heroCtas{max-width:420px}
+}
+@media(min-width:641px) and (max-width:700px){
+ .hero .heroCtas .playLink>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0)}
+ .hero .heroCtas .playLink{width:48px}
+ .hero .heroCtas .btnLg{flex:1}
+}
+@media(max-width:700px){
+ .faq .comparison{margin:0 10px 12px}
+ .faq .comparison :is(table,tbody,tr,caption){display:block;width:100%;min-width:0}
+ .faq .comparison thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .faq .comparison tbody th:first-child{position:static;display:block;width:100%;background:#dfede2;color:#123d2e}
+ .faq .comparison tbody td{display:grid;grid-template-columns:74px minmax(0,1fr);gap:8px;width:100%;background:white;text-align:right;font-size:13px;padding:10px 9px}
+ .faq .comparison tbody td::before{content:attr(data-plan);text-align:left;color:#486154;font-weight:600}
 }

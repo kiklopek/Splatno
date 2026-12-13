@@ -75,8 +75,22 @@ export function FlowDemo({ english = false }: { english?: boolean }) {
       setEnabled(!reduced.matches);
       queue();
     };
-    const resize = new ResizeObserver(queue);
-    resize.observe(node);
+    const pin = node.querySelector<HTMLElement>(".fd-pin")!;
+    const stage = node.querySelector<HTMLElement>(".fd-stage")!;
+    const caption = node.querySelector<HTMLElement>(".fd-caption")!;
+    // Keep the full sticky travel. Reclaim only empty space below the content.
+    const resize = new ResizeObserver(() => {
+      const bottom = Math.max(
+        stage.offsetTop + stage.offsetHeight,
+        caption.offsetTop + caption.offsetHeight,
+      );
+      node.style.setProperty(
+        "--tail",
+        Math.max(0, pin.clientHeight - bottom) + "px",
+      );
+      queue();
+    });
+    [node, pin, stage, caption].forEach((element) => resize.observe(element));
     sync();
     reduced.addEventListener("change", sync);
     window.addEventListener("scroll", queue, { passive: true });
