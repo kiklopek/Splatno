@@ -1,3 +1,4 @@
+import { FlowDemo } from "./flow-demo";
 import type { CSSProperties } from "react";
 import Image, { getImageProps } from "next/image";
 import { preload } from "react-dom";
@@ -448,6 +449,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
                 <p className={styles.flowSub}>{how.sub}</p>
               </div>
 
+              <FlowDemo english={locale === "en"} />
               <div className={styles.steps}>
                 <article className={styles.step}>
                   <div className={styles.stepCopy} data-reveal="process">
