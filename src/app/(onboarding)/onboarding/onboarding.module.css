@@ -1065,3 +1065,9 @@
 .accountSwitch p { margin: 4px 0 0; color: #a53b3b; font-size: 12px; overflow-wrap: anywhere; }
 
 .accountSwitch button > svg { width: 16px; height: 16px; flex: 0 0 16px; }
+.purchase {container-type:inline-size;min-width:0;width:100%}
+.card[data-checkout] .art{display:none}
+.card[data-checkout] .content{max-width:980px}
+.card[data-checkout] .main{grid-column:2/-1}
+@media(min-width:1180px){.card[data-checkout]{grid-template-columns:304px minmax(0,1fr)}}
+@media(max-width:760px){.card[data-checkout] .main{grid-column:1/-1}}
