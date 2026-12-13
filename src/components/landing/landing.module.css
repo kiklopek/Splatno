@@ -1331,9 +1331,20 @@
 
 /* ---------- responzivita ---------- */
 @media (max-width: 1080px) {
-  .nav {
-    display: none;
+  .header .headerInner { height:auto; flex-wrap:wrap; gap:0 10px; padding-top:10px; }
+  .header .nav {
+    display:flex;
+    width:100%;
+    order:3;
+    justify-content:space-between;
+    font-size:clamp(12px,2.9vw,15px);
+    gap:4px;
+    flex-wrap:wrap;
+    padding-top:4px;
   }
+  .header .nav a { display:flex; align-items:center; min-height:40px; }
+  .page section[id] { scroll-margin-top:114px; }
+  .heroGrid .heroVisual .heroMascot { display:none; }
   .heroGrid,
   .problemGrid,
   .attentionGrid,
@@ -2792,26 +2803,7 @@
 .heroGrid .heroVisual { margin-right:0; min-width:0; }
 .heroVisual .heroMascot { width:clamp(90px,9vw,140px); right:0; bottom:0; }
 .heroVisual .heroHand { display:none; }
-@media(max-width:1080px) {
-  .header .headerInner { height:auto; flex-wrap:wrap; gap:0 10px; padding-top:10px; }
-  .header .nav {
-    display:flex;
-    width:100%;
-    order:3;
-    justify-content:space-between;
-    font-size:clamp(12px,2.9vw,15px);
-    gap:4px;
-    flex-wrap:wrap;
-    padding-top:4px;
-  }
-  .header .nav a { display:flex; align-items:center; min-height:40px; }
-  .page section[id] { scroll-margin-top:114px; }
-  .heroGrid .heroVisual .heroMascot { display:none; }
-}
-@media(max-width:640px) {
 
-  .receiptRow button { width:100%; }
-}
 
 .matchTrack {
   position:relative;
@@ -2840,6 +2832,7 @@
   .receipt[data-paid=true] .paymentStatus { animation-delay:.48s; animation-fill-mode:both; }
 }
 @media(max-width:640px) {
+  .receiptRow button { width:100%; }
   .hero .heroGrid { row-gap:0; }
   .heroGrid .heroCopy { display:contents; }
   .heroGrid .trustRow { order:3; margin-top:12px; }
