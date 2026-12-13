@@ -1,3 +1,4 @@
+import { PaymentExample } from "./payment-example";
 import type { CSSProperties } from "react";
 import Image, { getImageProps } from "next/image";
 import { preload } from "react-dom";
@@ -321,7 +322,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
             <div className={`${styles.container} ${styles.heroGrid}`}>
               <div className={styles.heroCopy}>
                 <div className={styles.heroTop}>
-                  <span className={styles.eyebrowSoft}>{hero.eyebrow}</span>
+                  <span className={styles.eyebrowSoft}>{locale === "en" ? "14-day free trial" : "14 dní zdarma"}</span>
                   <LanguageSwitcher className={styles.heroSwitcher} hrefs={HOME_HREF} />
                 </div>
                 <h1 className={styles.h1}>
@@ -369,7 +370,11 @@ export function LandingPage({ locale }: { locale: Locale }) {
               </div>
 
               <div className={styles.heroVisual}>
-                <DashboardPreview t={t} locale={locale} />
+                <PaymentExample english={locale === "en"} />
+                <details className={styles.dashboardToggle}>
+                  <summary>{locale === "en" ? "Explore the dashboard" : "Prohlédnout nástěnku"}</summary>
+                  <DashboardPreview t={t} locale={locale} />
+                </details>
                 <Image
                   src="/landing/mascot-wave.webp"
                   alt=""
