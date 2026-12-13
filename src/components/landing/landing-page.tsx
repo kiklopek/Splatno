@@ -30,7 +30,7 @@ import { landingStructuredData, serializeJsonLd } from "@/lib/seo";
 import { CountUp } from "./count-up";
 import { LandingMotion } from "./landing-motion";
 import { LandingVideo } from "./landing-video";
-import { Pricing } from "./pricing";
+import { Pricing, PlanComparison } from "./pricing";
 import styles from "./landing.module.css";
 
 // Landing je vstupní brána aplikace: výzvy vedou na registraci (založení
@@ -600,6 +600,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
                       <span className={styles.faqIcon} aria-hidden="true"><ChevronDown /></span>
                     </summary>
                     <p>{item.answer}</p>
+                    {"compare" in item && item.compare && <PlanComparison />}
                   </details>
                 ))}
               </div>
