@@ -9,7 +9,7 @@ for (const path of [
   'tsconfig.json', 'postcss.config.js', 'src/app/layout.tsx', 'src/app/(landing)',
   'src/app/globals.css', 'src/app/minimal.css', 'src/app/styles',
   'src/components/landing', 'src/components/close-icon.tsx', 'src/components/control-icons.css',
-  'src/components/modal.tsx', 'src/lib/plans.ts', 'src/lib/seo.ts',
+  'src/components/chevron-down.tsx', 'src/components/modal.tsx', 'src/lib/plans.ts', 'src/lib/seo.ts',
   'src/i18n/dictionaries', 'src/i18n/format.ts', 'src/i18n/locales.ts',
   'src/i18n/language-switcher.tsx', 'src/i18n/language-switcher.module.css', 'src/i18n/client.tsx',
   'public/landing', 'public/videos', 'public/fonts', 'public/favicon.ico', 'public/icon.png', 'public/apple-icon.png'
