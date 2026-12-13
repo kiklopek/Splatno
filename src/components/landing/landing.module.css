@@ -2779,6 +2779,8 @@
   .receipt[data-paid=true] .paymentStatus { animation:settlePayment .38s ease-out; }
   .receipt[data-paid=true] .receiptRow strong { animation:settlePayment .23s ease-out; }
 }
+.heroVisual::before { pointer-events:none; }
+.dashboardToggle { position:relative; }
 .dashboardToggle summary {
   padding: 18px 0;
   width:fit-content;
@@ -2807,6 +2809,45 @@
   .heroGrid .heroVisual .heroMascot { display:none; }
 }
 @media(max-width:640px) {
-  .heroGrid .heroVisual { grid-row:2; }
+
   .receiptRow button { width:100%; }
+}
+
+.matchTrack {
+  position:relative;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  isolation:isolate;
+  font-size:13px;
+  font-weight:600;
+  color:#325844;
+  margin-bottom:22px;
+}
+.matchTrack span { background:white; padding-right:10px; }
+.matchTrack span:last-child { padding:0 0 0 10px; }
+.matchTrack::before, .matchTrack::after {
+  content:"";
+  position:absolute;
+  z-index:-1;
+  inset-inline:0;
+  border-top:2px dashed #bbd2c3;
+}
+.matchTrack::after { border-top:3px solid #197950; transform-origin:left; transform:scaleX(0); }
+.receipt[data-paid=true] .matchTrack::after { transform:scaleX(1); }
+@media(prefers-reduced-motion:no-preference) {
+  .matchTrack::after { transition:transform .65s ease; }
+  .receipt[data-paid=true] .paymentStatus { animation-delay:.48s; animation-fill-mode:both; }
+}
+@media(max-width:640px) {
+  .hero .heroGrid { row-gap:0; }
+  .heroGrid .heroCopy { display:contents; }
+  .heroGrid .trustRow { order:3; margin-top:12px; }
+  .heroGrid .heroVisual { grid-row:auto; order:2; margin-top:26px; }
+  .heroGrid .heroVisual { padding-top:0; }
+  .heroGrid .heroText { margin-top:12px; }
+  .heroGrid .heroCtas { margin-top:20px; }
+  .heroGrid .receiptRow { padding-block:16px; }
+  .heroGrid .receiptRow strong { font-size:28px; }
+  .heroGrid .matchTrack { margin-bottom:14px; }
 }

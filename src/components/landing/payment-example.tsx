@@ -18,6 +18,10 @@ export function PaymentExample({ english }: { english: boolean }) {
           {paid ? label("Zkusit znovu", "Reset demo") : label("Přijmout platbu", "Receive payment")}
         </button>
       </div>
+      <div className={styles.matchTrack} aria-hidden="true">
+        <span>{label("Banka", "Bank")}</span>
+        <span>{label("Faktura", "Invoice")}</span>
+      </div>
       <div className={styles.paymentStatus} role="status">
         {paid ? label("✓ Zaplaceno · Upomínka zrušena", "✓ Paid · Reminder cancelled")
           : label("Čeká na platbu · Upomínka naplánována", "Awaiting payment · Reminder scheduled")}
