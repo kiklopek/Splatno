@@ -1,15 +1,12 @@
 {
-  "regions": [
-    "dub1"
-  ],
-  "crons": [
-    {
-      "path": "/api/cron/reconcile-payments",
-      "schedule": "30 5 * * *"
-    },
-    {
-      "path": "/api/cron/check-due",
-      "schedule": "0 6 * * *"
-    }
+  "framework": null,
+  "buildCommand": "node scripts/workspace-preview.mjs",
+  "outputDirectory": ".cache/workspace-out",
+  "rewrites": [{"source": "/((?!assets/|fonts/|brand/|landing/|payment-brands/|favicon.ico|icon.png).*)", "destination": "/index.html"}],
+  "headers": [
+    { "source": "/(.*)", "headers": [
+      { "key": "X-Robots-Tag", "value": "noindex, nofollow" },
+      { "key": "Content-Security-Policy", "value": "connect-src 'none'; form-action 'none'; base-uri 'none'; object-src 'none'" }
+    ] }
   ]
 }
