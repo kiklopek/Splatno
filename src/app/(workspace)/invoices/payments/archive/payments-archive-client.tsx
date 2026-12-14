@@ -28,10 +28,10 @@ const statusLabel = {
   ambiguous: "Vyžaduje kontrolu",
 };
 const matchStatusOrder: Record<SavedPayment["match_status"], number> = {
-  matched: 0,
-  split: 1,
-  ambiguous: 2,
-  unmatched: 3,
+  unmatched: 0,
+  ambiguous: 1,
+  matched: 2,
+  split: 3,
 };
 
 export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { initialData: PaymentsPageData; highlightPaymentId?: string }) {
@@ -293,7 +293,7 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
       </header>
 
       {message && <p className="form-error">{message}</p>}
-      {notice && <p className="form-success">{notice}</p>}
+      {notice && <p className="form-success" role="status">{notice}</p>}
       {highlightPaymentId && !history.some(payment => payment.id === highlightPaymentId) ? <p role="status">Vybraná platba už není dostupná.</p> : null}
 
       <section className="page-panel data-panel payments-history" id="historie-plateb" aria-label="Importované platby">
@@ -318,7 +318,7 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
           </label>
           <label className="payments-unmatched-toggle">
             <input type="checkbox" checked={unmatchedOnly} onChange={(event) => setUnmatchedOnly(event.target.checked)} />
-            <span>Jen nespárované</span>
+            <span>Nespárované ({history.filter(payment => payment.match_status === "unmatched").length})</span>
           </label>
         </div>
         {filteredHistory.length ? (

@@ -28,7 +28,7 @@ export function PaymentsClient({ initialData }: { initialData: PaymentsPageData 
         <div className="payments-hero-copy">
           <p>BANKOVNÍ PÁROVÁNÍ</p>
           <h1><span className={styles.desktopTitle}>Spárujte platby s fakturami</span><span className={styles.mobileTitle}>Nahrát bankovní výpis</span></h1>
-          <span>Nahrajte výpis z internetového bankovnictví a spárujte platby s vašimi fakturami.</span>
+          <span>Po nahrání výpisu zkontrolujete navržené přiřazení plateb k fakturám.</span>
         </div>
         <div className="payments-hero-side">
           <Link href="/invoices/payments/archive" className="payments-switch payments-switch-archive">
