@@ -1628,6 +1628,8 @@
 .card > summary svg, .extraFields > summary svg { width: 18px; height: 18px; flex: none; }
 .card[open] > summary svg, .extraFields[open] > summary svg { rotate: 180deg; }
 @media screen and (max-width: 1023px) {
+  /* Keep the viewport as the scroll container for the mobile review bar. */
+  main.page.page[data-workspace-layout] { overflow: clip visible; }
   .extraFields > summary { display: flex; font-size: 14px; }
   .extraFields { margin-top: 8px; border-top: 1px solid var(--creation-border); }
   .form fieldset, .layout { gap: var(--work-gap); }

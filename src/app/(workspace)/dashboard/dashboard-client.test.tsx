@@ -396,6 +396,22 @@ describe("dashboard UI with one server snapshot", () => {
     expect(container.querySelector('a[href="/reports"]')).not.toBeNull();
   });
 
+  it.each([false, true])("places KPIs first and prioritizes working lists on phones (mobile=%s)", async mobile => {
+    vi.stubGlobal("matchMedia", (query: string) => ({
+      matches: mobile && query === "(max-width: 767px)",
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+    }));
+    await render();
+    const order = Array.from(container.querySelectorAll(
+      '[aria-label="Souhrn pohledávek"], [aria-label="Grafy faktur"], #dashboard-invoices-heading',
+    ), node => node.id || node.getAttribute("aria-label"));
+    expect(order).toEqual([
+      "Souhrn pohledávek",
+      ...(mobile ? ["dashboard-invoices-heading", "Grafy faktur"] : ["Grafy faktur", "dashboard-invoices-heading"]),
+    ]);
+  });
+
   it("retains the last successful balances when a background refresh fails and offers retry", async () => {
     await render();
     failSnapshot = true;
