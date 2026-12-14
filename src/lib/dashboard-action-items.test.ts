@@ -13,7 +13,7 @@ describe("dashboard action counts", () => {
     expect(client()).not.toContain("Upomínky k odeslání");
   });
 
-  it("keeps the dashboard charts and working lists after the KPI summary", () => {
+  it("uses real recent invoices and scheduled reminders for the working lists", () => {
     const dashboard = client();
     expect(dashboard).toContain("summary.recent");
     expect(source("src/app/(workspace)/dashboard/dashboard-reminders.tsx")).toContain("summary.upcoming");

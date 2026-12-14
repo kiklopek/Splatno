@@ -648,4 +648,3 @@
   .shell main dialog[open] { animation: workEnter 180ms ease-out; }
   @keyframes workEnter { from { opacity: 0; translate: 0 4px; } }
 }
-
