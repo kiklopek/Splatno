@@ -632,7 +632,8 @@ select.pageSize {
   background: #f8faf8;
 }
 .empty {
-  padding: 64px 24px;
+  padding: clamp(24px, 5vw, 56px) 16px;
+  overflow-wrap: anywhere;
   text-align: center;
 }
 .empty strong {
@@ -640,7 +641,7 @@ select.pageSize {
   font-size: 20px;
 }
 .empty p {
-  color: #748078;
+  color: var(--state-muted, #52635a);
   font-size: 14px;
 }
 .emptyActions {
@@ -657,10 +658,11 @@ select.pageSize {
   flex-wrap: wrap;
   gap: 12px;
   margin: 12px 18px;
-  padding: 12px;
-  border: 1px solid #e8b8b3;
-  border-radius: 8px;
-  color: #a43830;
+  padding: var(--state-inset, 12px 14px);
+  background: var(--state-error-bg, #fff3f2);
+  border: 1px solid var(--state-error-line, #f0cdcc);
+  border-radius: 10px;
+  color: var(--state-error, #932e30);
   font-size: 13px;
 }
 .error button {
@@ -1538,4 +1540,8 @@ select.pageSize {
 @media (prefers-reduced-motion:no-preference) {
   .page :global(.form-success) { animation: confirmPayment 380ms ease-out; }
   @keyframes confirmPayment { from { background-color: #bceecf; translate: 0 3px; } }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .error button { min-height: 44px; white-space: normal; }
 }

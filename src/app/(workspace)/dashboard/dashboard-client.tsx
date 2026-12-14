@@ -339,7 +339,7 @@ function RecentInvoices({
                     onClick={(event) => {
                       if (window.getSelection()?.toString()) return;
                       if (
-                        event.target instanceof HTMLElement &&
+                        event.target instanceof Element &&
                         event.target.closest(
                           "a, button, input, select, textarea, summary, details",
                         )

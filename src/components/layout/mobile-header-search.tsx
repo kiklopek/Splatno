@@ -48,6 +48,7 @@ export function MobileHeaderSearch() {
       </button>
       {createPortal(
         <Modal
+          presentation="custom"
           open={open}
           onClose={close}
           labelledBy={`${id}-heading`}

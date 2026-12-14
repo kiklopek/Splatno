@@ -635,7 +635,6 @@
     scroll-margin-block: calc(var(--mobile-navigation-height, 64px) + 16px) 96px;
   }
   .shell.shell :global(.mobile-navigation-panel) { overscroll-behavior: contain; }
-  .shell.shell :global(.mobile-navigation-subitems a) { min-height: var(--work-target); }
 }
 @media screen and (width < 360px) {
   .shell { --work-inset: 14px; }

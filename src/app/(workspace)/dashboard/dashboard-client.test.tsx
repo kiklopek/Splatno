@@ -258,6 +258,12 @@ describe("dashboard UI with one server snapshot", () => {
     const menu = container.querySelector<HTMLDetailsElement>(
       'details[data-dashboard-popup]:has(a[href="/invoices/copy-1"])',
     )!;
+    await act(async () => {
+      menu.querySelector("summary svg")!.dispatchEvent(
+        new MouseEvent("click", { bubbles: true, cancelable: true }),
+      );
+    });
+    expect(state.push).not.toHaveBeenCalled();
     menu.open = true;
     await act(async () =>
       menu.querySelector<HTMLButtonElement>("button")!.click(),

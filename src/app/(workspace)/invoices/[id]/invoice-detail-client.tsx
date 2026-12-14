@@ -314,6 +314,7 @@ export function InvoiceDetailClient({ id, initialData }: { id: string; initialDa
       title: "Odeslat fakturu e-mailem?",
       description: `Faktura ${invoice?.invoice_number ?? ""} se odešle na ${invoice?.counterparty_email ?? "e-mail odběratele"}. Odeslaný e-mail už nelze vzít zpět.`,
       confirmLabel: "Odeslat",
+      confirmVariant: "primary",
     })) { emailAction.current.busy = false; return; }
     setSendingInvoice(true);
     setError("");

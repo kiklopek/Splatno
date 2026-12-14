@@ -950,12 +950,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 14px 16px;
+  padding: var(--state-inset, 12px 14px);
   margin-bottom: 14px;
-  border: 1px solid #edd5c2;
+  border: 1px solid var(--state-error-line, #f0cdcc);
   border-radius: 10px;
-  background: #fff9f2;
-  color: #83572f;
+  background: var(--state-error-bg, #fff3f2);
+  color: var(--state-error, #932e30);
 }
 .sectionError p {
   flex: 1 1 180px;
@@ -967,10 +967,10 @@
 .sectionError button {
   padding: 8px 10px;
   min-height: 36px;
-  border: 1px solid #e5cbb2;
+  border: 1px solid var(--state-error-line, #f0cdcc);
   border-radius: 8px;
   background: #fff;
-  color: #83572f;
+  color: var(--state-error, #932e30);
   font-size: 12px;
 }
 .skeleton,
@@ -1003,7 +1003,7 @@
   place-items: center;
   min-height: 140px;
   padding: 20px 10px;
-  color: #78857c;
+  color: var(--state-muted, #52635a);
   font-size: 13px;
   text-align: center;
   line-height: 1.7;
@@ -2985,4 +2985,8 @@
 }
 @media screen and (width < 390px) {
   .page.page .metricIcon { display: none; }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .sectionError button { min-height: 44px; white-space: normal; }
 }

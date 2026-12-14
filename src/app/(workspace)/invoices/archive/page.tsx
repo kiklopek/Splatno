@@ -160,7 +160,7 @@ export default function InvoiceArchivePage() {
                         // navigaci dvakrát (odkaz i řádek). Stejný vzor jako
                         // v seznamu faktur a na přehledu.
                         const target = event.target;
-                        if (target instanceof HTMLElement && target.closest("a, button, input, select, textarea")) return;
+                        if (target instanceof Element && target.closest("a, button, input, select, textarea")) return;
                         router.push(`/invoices/${invoice.id}`);
                       }}
                     >

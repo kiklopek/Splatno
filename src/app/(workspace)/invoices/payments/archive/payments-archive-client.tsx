@@ -106,6 +106,7 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
       title: "Přiřadit platbu k faktuře?",
       description: "Platba se zapíše k vybrané faktuře a změní její uhrazenou částku. Vrátit to lze uvolněním platby.",
       confirmLabel: "Přiřadit",
+      confirmVariant: "primary",
     }))) return;
     setWorking(true);
     setMessage("");

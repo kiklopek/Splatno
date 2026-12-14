@@ -147,7 +147,7 @@ export function MatchingPopover({ label, trigger, children, wide = false, classN
   }, [open, wide, setOpen]);
   return <span ref={anchor} className={`${styles.anchor} ${className}`}>
     <button type="button" aria-label={label} aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)}>{trigger}</button>
-    <Modal open={open} onClose={() => setOpen(false)} labelledBy={id} className={`${styles.popup} ${wide ? styles.wide : ""}`}>
+    <Modal presentation="custom" open={open} onClose={() => setOpen(false)} labelledBy={id} className={`${styles.popup} ${wide ? styles.wide : ""}`}>
       <header className={styles.popupHead}><h2 id={id}>{label}</h2><button type="button" aria-label="Zavřít" onClick={() => setOpen(false)}><CloseIcon width="16" height="16" /></button></header>
       {children(() => setOpen(false))}
     </Modal>

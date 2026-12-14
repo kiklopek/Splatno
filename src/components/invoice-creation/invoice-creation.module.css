@@ -1037,10 +1037,11 @@
   padding-block: 40px;
   font-size: 14px;
 }
-.dialog {
+.dialog.dialog {
   width: min(560px, calc(100vw - 24px));
   max-height: calc(100dvh - 32px);
-  padding: 22px;
+  padding: var(--dialog-gutter, 22px);
+  padding-bottom: max(var(--dialog-gutter, 22px), env(safe-area-inset-bottom));
   overflow: auto;
   border: 1px solid #dce6df;
   border-radius: 16px;
@@ -1128,6 +1129,11 @@
   width: 36px;
   height: 36px;
   border-radius: 9px;
+}
+@media (max-height: 500px) {
+  /* Let the entire form scroll when the header and actions leave too little room. */
+  .customerDialog.customerDialog .customerForm { overflow-y: auto; }
+  .customerForm .customerBody { flex: none; overflow: visible; }
 }
 .customerBody {
   min-height: 0;
@@ -1271,6 +1277,7 @@
 }
 .pdfDialog > header {
   flex: none;
+  margin-bottom: 0;
   align-items: center;
   gap: 12px;
   padding: 16px;
@@ -1653,4 +1660,9 @@
 @media (prefers-reduced-motion:no-preference) {
   details.card[open] > .cardBody { animation: revealSection 180ms ease-out; }
   @keyframes revealSection { from { opacity: .35; translate: 0 -3px; } }
+}
+
+@media (max-width: 380px) {
+  .dialog .secondaryActions { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .dialog .secondaryActions :global(.btn) { width: 100%; }
 }
