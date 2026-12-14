@@ -1032,9 +1032,9 @@ select.pageSize {
   .page .tableScroll { overflow:visible;border:0;background:transparent; }
   .page .table, .page .table tbody { display:block;min-width:0;width:100%; }
   .page .table { border-radius:16px; }
-  .page .table tbody { padding:10px 14px 2px; }
+  .page .table tbody { padding:0; }
   .page .table thead, .page .table colgroup { display:none; }
-  .page .table tr { display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-areas:"selection customer actions" "selection number actions" ". amount amount" ". due status" ". paid paid";gap:3px 8px;min-height:116px;margin:0 0 8px;padding:12px 10px;border:1px solid #e5ece7;border-radius:12px;background:#fff;cursor:pointer; }
+  .page .table tr { display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-areas:"selection customer actions" "selection number actions" ". amount amount" ". due status" ". paid paid";gap:2px 8px;min-height:108px;margin:0 0 8px;padding:10px;border:1px solid #e5ece7;border-radius:12px;background:#fff;cursor:pointer; }
   .page .table td { display:block;min-width:0;width:auto;max-width:100%;height:auto;padding:0;border:0;text-align:left;background:transparent; }
   .page .table td::before { display:none; }
   .page .table .selectionCell { grid-area:selection;position:relative;align-self:start;width:44px;height:44px; }
@@ -1523,4 +1523,19 @@ select.pageSize {
   .filterGrid {
     grid-template-columns: minmax(135px,156px) minmax(150px,168px) minmax(0,1fr) max-content max-content max-content;
   }
+}
+
+@media screen and (max-width: 1023px) {
+  .page .mobileSummaryLabel { display: block; font-size: 12px; color: #526b5b; }
+  .page .table .badge { font-size: 12px; }
+  .page .table .dueCell { color: #52665d; }
+}
+@media screen and (min-width: 1024px) {
+  .page .pagination { padding-block: 16px; }
+  .page .table tbody tr:hover { background-color: #f3f8f4; }
+}
+
+@media (prefers-reduced-motion:no-preference) {
+  .page :global(.form-success) { animation: confirmPayment 380ms ease-out; }
+  @keyframes confirmPayment { from { background-color: #bceecf; translate: 0 3px; } }
 }

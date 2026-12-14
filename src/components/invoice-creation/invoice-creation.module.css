@@ -1616,3 +1616,40 @@
     font-size: calc(13px + var(--form-grow) * 1 / 960);
   }
 }
+
+.extraFields { min-width: 0; margin-top: 16px; }
+.extraFields > summary { display: none; }
+.card > summary, .extraFields > summary {
+  font-weight: 650; cursor: pointer; list-style: none; align-items: center;
+  justify-content: space-between; gap: 8px; min-height: 44px;
+}
+.card > summary { display: flex; padding: 14px var(--work-inset); }
+.card > summary::-webkit-details-marker, .extraFields > summary::-webkit-details-marker { display:none; }
+.card > summary svg, .extraFields > summary svg { width: 18px; height: 18px; flex: none; }
+.card[open] > summary svg, .extraFields[open] > summary svg { rotate: 180deg; }
+@media screen and (max-width: 1023px) {
+  .extraFields > summary { display: flex; font-size: 14px; }
+  .extraFields { margin-top: 8px; border-top: 1px solid var(--creation-border); }
+  .form fieldset, .layout { gap: var(--work-gap); }
+  .customerDetails > summary { overflow-wrap: anywhere; min-height: 44px; }
+  .card > header, .cardBody { padding: 14px var(--work-inset); }
+  .heading { margin: 0 0 16px; gap: 8px; }
+  .back { min-height: 44px; }
+  .preview { scroll-margin-block-start: calc(var(--mobile-navigation-height,64px) + 12px); }
+  .reviewBar {
+    position: sticky; bottom: 0; z-index: 3; margin-top: 12px;
+    background: white; border: 1px solid var(--creation-border); border-radius: 14px;
+    padding: 10px 12px max(10px,env(safe-area-inset-bottom));
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    box-shadow: 0 -6px 18px #1037240a; font-size: 12px;
+  }
+  .reviewBar strong { display: block; font-size: 15px; overflow-wrap: anywhere; }
+  .reviewBar button { min-height: 44px; flex: none; }
+  .form:focus-within:has(input:focus,textarea:focus,select:focus) .reviewBar { position: static; }
+  .form :is(button,summary) { scroll-margin-bottom: 100px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  details.card[open] > .cardBody { animation: revealSection 180ms ease-out; }
+  @keyframes revealSection { from { opacity: .35; translate: 0 -3px; } }
+}
+

@@ -13,6 +13,7 @@ import useSWR from "swr";
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { apiFetch } from "@/lib/api-client";
+import { useStackedWorkspace } from "@/components/layout/mobile-header-slot";
 import { Icon } from "@/components/icons";
 import { ChevronDown } from "@/components/chevron-down";
 import { Modal } from "@/components/modal";
@@ -216,7 +217,25 @@ function ItemChoice({
   );
 }
 
-function Card({ title, children }: { title: string; children: ReactNode }) {
+function Card({
+  title,
+  children,
+  fold,
+}: {
+  title: string;
+  children: ReactNode;
+  fold?: boolean;
+}) {
+  if (fold !== undefined)
+    return (
+      <details className={styles.card} open={!fold}>
+        <summary>
+          {title}
+          <ChevronDown />
+        </summary>
+        <div className={styles.cardBody}>{children}</div>
+      </details>
+    );
   return (
     <section className={styles.card}>
       <header>
@@ -256,6 +275,13 @@ export function InvoiceCreation() {
   return <CreationEditor key={data.draft_scope} context={data} />;
 }
 function CreationEditor({ context }: { context: CreationContext }) {
+  const compact = useStackedWorkspace();
+  const review = useRef<HTMLElement>(null);
+  const buyer = useRef<HTMLDetailsElement>(null);
+  function openReview() {
+    review.current?.focus({ preventScroll: true });
+    review.current?.scrollIntoView({ block: "start" });
+  }
   const key = `issued-invoice:${context.draft_scope}`;
   const invalidate = useInvalidateWorkspaceData(["/api/invoices/creation"]);
   const [draft, setDraft] = useState<CreationDraft>(() => {
@@ -406,6 +432,7 @@ function CreationEditor({ context }: { context: CreationContext }) {
             ).customer
           : customer;
       update({ customer_id: detail.id, customer: party(detail) });
+      if (buyer.current) buyer.current.open = !detail.name || !detail.address;
       setQuery("");
     } catch (cause) {
       setError(
@@ -442,8 +469,13 @@ function CreationEditor({ context }: { context: CreationContext }) {
     if (!form.current?.reportValidity())
       throw new Error("Doplňte zvýrazněná pole formuláře.");
     creationDocument(parseCreationDraft(draft), context.supplier);
-    if (send && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.customer.email))
+    if (send && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.customer.email)) {
+      if (buyer.current) buyer.current.open = true;
+      buyer.current
+        ?.querySelector<HTMLInputElement>('input[type="email"]')
+        ?.focus();
       throw new Error("Pro odeslání doplňte platný e-mail odběratele.");
+    }
   }
   async function issue(send: boolean) {
     if (inFlight.current) return;
@@ -713,10 +745,16 @@ function CreationEditor({ context }: { context: CreationContext }) {
           ref={form}
           id={formId}
           className={styles.form}
+          onInvalidCapture={(event) => {
+            if (!(event.target instanceof Element)) return;
+            const section = event.target.closest("details");
+            if (section) section.open = true;
+          }}
           aria-describedby={error ? "creation-error" : undefined}
           onSubmit={(event) => {
             event.preventDefault();
-            void issue(false);
+            if (compact) openReview();
+            else void issue(false);
           }}
         >
           <fieldset disabled={Boolean(issued) || Boolean(busy)}>
@@ -848,10 +886,14 @@ function CreationEditor({ context }: { context: CreationContext }) {
               </div>
               <details
                 className={styles.customerDetails}
-                open={!draft.customer.name || undefined}
+                ref={buyer}
+                open={!draft.customer_id || !draft.customer.address}
               >
                 <summary>
-                  Fakturační údaje odběratele <Icon name="chevron-down" />
+                  {draft.customer_id
+                    ? draft.customer.name + " · Upravit údaje"
+                    : "Fakturační údaje odběratele"}{" "}
+                  <Icon name="chevron-down" />
                 </summary>
                 <div className={styles.fields}>
                   <Field label="Název / jméno *">
@@ -986,80 +1028,92 @@ function CreationEditor({ context }: { context: CreationContext }) {
                     }
                   />
                 </Field>
-                {context.supplier.vat_payer === true && (
-                  <Field label="DUZP *">
-                    <input
-                      required
-                      type="date"
-                      value={draft.tax_date}
-                      onChange={(event) =>
-                        update({ tax_date: event.target.value })
-                      }
-                    />
-                  </Field>
-                )}
-                <Field label="Měna">
-                  <select
-                    value={draft.currency}
-                    onChange={(event) =>
-                      update({
-                        currency: event.target.value,
-                        payment_account:
-                          organizationAccounts(
-                            context.supplier,
-                            context.supplier.bank_accounts,
-                          ).find((a) => a.currency === event.target.value)
-                            ?.account ?? "",
-                      })
-                    }
-                  >
-                    {INVOICE_CURRENCIES.map((code) => (
-                      <option
-                        key={code}
-                        disabled={
-                          context.supplier.vat_payer === true && code !== "CZK"
+              </div>
+              <details className={styles.extraFields} open={!compact}>
+                <summary>
+                  Daň a platba · {draft.currency} ·{" "}
+                  {draft.payment_method === "bank" ? "Převod" : "Hotově"}{" "}
+                  <ChevronDown />
+                </summary>
+                <div className={styles.fields}>
+                  {context.supplier.vat_payer === true && (
+                    <Field label="DUZP *">
+                      <input
+                        required
+                        type="date"
+                        value={draft.tax_date}
+                        onChange={(event) =>
+                          update({ tax_date: event.target.value })
                         }
-                      >
-                        {code}
-                      </option>
-                    ))}
-                  </select>
-                </Field>
-                <Field label="Způsob úhrady">
-                  <select
-                    value={draft.payment_method}
-                    onChange={(event) =>
-                      update({
-                        payment_method: event.target.value as "bank" | "cash",
-                      })
-                    }
-                  >
-                    <option value="bank">Bankovní převod</option>
-                    <option value="cash">Hotově</option>
-                  </select>
-                </Field>
-                {draft.payment_method === "bank" && (
-                  <Field label="Bankovní účet *">
+                      />
+                    </Field>
+                  )}
+                  <Field label="Měna">
                     <select
-                      required
-                      value={draft.payment_account}
+                      value={draft.currency}
                       onChange={(event) =>
-                        update({ payment_account: event.target.value })
+                        update({
+                          currency: event.target.value,
+                          payment_account:
+                            organizationAccounts(
+                              context.supplier,
+                              context.supplier.bank_accounts,
+                            ).find((a) => a.currency === event.target.value)
+                              ?.account ?? "",
+                        })
                       }
                     >
-                      <option value="">Vyberte firemní účet</option>
-                      {accounts.map((account) => (
-                        <option key={account.account}>{account.account}</option>
+                      {INVOICE_CURRENCIES.map((code) => (
+                        <option
+                          key={code}
+                          disabled={
+                            context.supplier.vat_payer === true &&
+                            code !== "CZK"
+                          }
+                        >
+                          {code}
+                        </option>
                       ))}
                     </select>
                   </Field>
-                )}
-              </div>
-              <p className={styles.help}>
-                {context.supplier.vat_payer === false
-                  ? "Neplátce DPH · daň se k položkám nepřipočítává."
-                  : "Sazbu DPH lze zvolit pro každou položku zvlášť. Zvláštní režimy DPH a kurzové přepočty nejsou součástí tohoto formuláře."}
-              </p>
+                  <Field label="Způsob úhrady">
+                    <select
+                      value={draft.payment_method}
+                      onChange={(event) =>
+                        update({
+                          payment_method: event.target.value as "bank" | "cash",
+                        })
+                      }
+                    >
+                      <option value="bank">Bankovní převod</option>
+                      <option value="cash">Hotově</option>
+                    </select>
+                  </Field>
+                  {draft.payment_method === "bank" && (
+                    <Field label="Bankovní účet *">
+                      <select
+                        required
+                        value={draft.payment_account}
+                        onChange={(event) =>
+                          update({ payment_account: event.target.value })
+                        }
+                      >
+                        <option value="">Vyberte firemní účet</option>
+                        {accounts.map((account) => (
+                          <option key={account.account}>
+                            {account.account}
+                          </option>
+                        ))}
+                      </select>
+                    </Field>
+                  )}
+                </div>
+                <p className={styles.help}>
+                  {context.supplier.vat_payer === false
+                    ? "Neplátce DPH · daň se k položkám nepřipočítává."
+                    : "Sazbu DPH lze zvolit pro každou položku zvlášť. Zvláštní režimy DPH a kurzové přepočty nejsou součástí tohoto formuláře."}
+                </p>
+              </details>
             </Card>
             <Card title="Položky faktury">
               <div className={styles.items}>
@@ -1247,7 +1301,15 @@ function CreationEditor({ context }: { context: CreationContext }) {
                 </dl>
               )}
             </Card>
-            <Card title="Poznámky">
+            <Card
+              title="Poznámky"
+              fold={
+                compact &&
+                !draft.internal_note &&
+                (!draft.public_note ||
+                  draft.public_note === "Děkujeme za spolupráci.")
+              }
+            >
               <div className={styles.fields}>
                 <Field label="Poznámka na faktuře">
                   <textarea
@@ -1275,7 +1337,7 @@ function CreationEditor({ context }: { context: CreationContext }) {
                 zákazníkovi.
               </p>
             </Card>
-            <Card title="Příloha">
+            <Card title="Příloha" fold={compact && !draft.attachment}>
               <div className={styles.attachment}>
                 <Icon name="document" />
                 <div>
@@ -1313,8 +1375,32 @@ function CreationEditor({ context }: { context: CreationContext }) {
               </div>
             </Card>
           </fieldset>
+          {compact && !issued && (
+            <div className={styles.reviewBar}>
+              <span>
+                Celkem k úhradě
+                <strong>
+                  {preview.document
+                    ? exactMoney(preview.document.totals.gross, draft.currency)
+                    : "Zkontrolujte položky"}
+                </strong>
+              </span>
+              <button
+                type="button"
+                className="btn primary"
+                onClick={openReview}
+              >
+                Ke kontrole
+              </button>
+            </div>
+          )}
         </form>
-        <aside className={styles.preview}>
+        <aside
+          ref={review}
+          tabIndex={-1}
+          aria-label="Náhled a dokončení faktury"
+          className={styles.preview}
+        >
           <div className={styles.previewHeading}>
             <h2>Náhled faktury</h2>
             <label>
@@ -1332,6 +1418,7 @@ function CreationEditor({ context }: { context: CreationContext }) {
               <p>Náhled se zobrazí po zadání platných položek.</p>
             </div>
           )}
+          {compact && error && <p className={styles.error}>{error}</p>}
           <div className={styles.actions}>
             <div className={styles.issueRow}>
               <button
