@@ -126,6 +126,7 @@ export function AppSidebar({
   const [eskoRequested, setEskoRequested] = useState(false);
   const { openAssistant, closeAssistant, open: eskoOpen } = useEskoAssistant();
   const mobileNavToggleRef = useRef<HTMLButtonElement>(null);
+  const menuScroll = useRef(0);
   const mobileNavPanelRef = useRef<HTMLDivElement>(null);
   const visibleItems = visibleNavForRole(role);
   const isChildActive = (href: string) =>
@@ -237,9 +238,11 @@ export function AppSidebar({
     const frame = window.requestAnimationFrame(() => {
       focusFrame = window.requestAnimationFrame(() => {
         (focusable()[0] ?? panel)?.focus({ preventScroll: true });
+        if (panel) panel.scrollTop = menuScroll.current;
       });
     });
     return () => {
+      if (panel) menuScroll.current = panel.scrollTop;
       document.body.classList.remove("mobile-navigation-lock");
       document.body.style.position = bodyStyle.position;
       document.body.style.top = bodyStyle.top;
