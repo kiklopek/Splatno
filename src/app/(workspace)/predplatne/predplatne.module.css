@@ -123,3 +123,15 @@
 .page .paymentCard img{background:white;border-radius:4px}
 .page .historyRow{padding-block:15px}
 .page .historyRow a{color:#145239;text-underline-offset:3px}
+
+.page .currentPrice, .page .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; font-variant-numeric: tabular-nums; }
+.page .available, .page :global(#subscription-history) { scroll-margin-top: calc(var(--mobile-navigation-height,0px) + 16px); }
+@media screen and (max-width: 1023px) {
+  .page .textButton, .page .management summary, .page .management button { min-height: 44px; }
+  .page .current { gap: var(--work-gap); }
+  .page .plan { padding: var(--work-inset); }
+  .page .features { row-gap: 8px; }
+}
+@media screen and (min-width: 1024px) {
+  .plan > p { min-height: 3em; }
+}

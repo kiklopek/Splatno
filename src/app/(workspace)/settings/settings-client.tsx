@@ -385,6 +385,15 @@ export function SettingsClient({
             </button>
           )}
         </header>
+        {!loading && (
+          <nav className={styles.jumpLinks} aria-label="Sekce nastavení">
+            <a href="#company-identity-title">Firma</a>
+            <a href="#company-contact-title">Kontakt</a>
+            <a href="#company-payment-title">Platby</a>
+            {canAdminister && <a href="#company-members">Přístupy</a>}
+            {dirty && !saving && <span role="status">Neuložené změny</span>}
+          </nav>
+        )}
         {message && (
           <p
             aria-live="polite"
@@ -612,7 +621,7 @@ export function SettingsClient({
       {canAdminister && (
         <>
           <div className="access-settings-grid">
-            <section className="page-panel members-settings">
+            <section id="company-members" className="page-panel members-settings">
               <header>
                 <div>
                   <h2>Přístupy účetního oddělení</h2>
