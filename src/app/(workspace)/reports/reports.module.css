@@ -1211,11 +1211,20 @@
   background: #dcece1;
 }
 
-@media (max-width: 1100px) {
-  .metrics {
-    grid-auto-columns: minmax(180px, 1fr);
-    padding-bottom: 6px;
+@media screen and (min-width: 768px) {
+  .page { container-type: inline-size; }
+  @container (max-width: 755px) {
+    .metrics { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+}
+.chartJumps { display: flex; justify-content: space-between; gap: 8px; }
+.chartJumps button {
+  min-height: var(--work-target); padding: 0 6px; border: 0; background: transparent;
+  color: #176247; font-size: 13px; font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .column i { transition: height 280ms ease-out; }
+  .chartScroll { scroll-behavior: smooth; }
 }
 
 /* Report-only mobile presentation; the desktop/tablet rules above stay intact. */

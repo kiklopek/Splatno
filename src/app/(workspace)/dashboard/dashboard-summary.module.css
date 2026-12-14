@@ -2958,3 +2958,31 @@
     font-size: calc(12px + var(--dash-grow) * 2 / 960);
   }
 }
+
+/* Make the existing date-filtered link cover the whole metric. */
+.metricLabel::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.metric:has(.metricLabel:focus-visible) { outline: 2px solid #27724c; outline-offset: 2px; }
+@media (hover: hover) {
+  .metric:has(.metricLabel:hover) { border-color: #9ebfae; }
+}
+@media screen and (max-width: 767px) {
+  .page.page .heading { margin: 0 0 16px; gap: 12px; }
+  .page.page .heading h1 { font-size: clamp(22px,6.6vw,28px); overflow-wrap: anywhere; }
+  .page.page > [data-workspace-topbar] { margin: 0 0 16px; }
+  .page.page .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; margin-bottom: var(--work-gap); }
+  .page.page .metric { padding: 12px; min-height: 106px; gap: 8px; }
+  .page.page .metricIcon { width: 30px; height: 30px; flex-basis: 30px; }
+  .page.page .metricIcon svg { width: 19px; height: 19px; }
+  .page.page .metricLabel { font-size: 12px; line-height: 16px; }
+  .page.page .metricValue { font-size: 26px; }
+  .page.page .metricDetail { font-size: 12px; line-height: 17px; }
+  .page.page .metric[data-tone="overdue"] { border-color: #efd1cb; }
+  .metric[data-tone="overdue"] .metricLabel { text-decoration: underline; text-underline-offset: 3px; }
+  .page.page .lists, .page.page .charts { gap: var(--work-gap); margin-bottom: var(--work-gap); }
+  .page.page .lists { grid-template-columns: minmax(0,1fr); }
+  .page.page .lists > .card { padding: var(--work-inset); }
+  .page.page .invoiceCard { padding-block: 12px; }
+}
+@media screen and (width < 390px) {
+  .page.page .metricIcon { display: none; }
+}

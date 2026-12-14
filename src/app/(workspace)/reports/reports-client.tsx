@@ -5,6 +5,7 @@ import { CloseIcon } from "@/components/close-icon";
 import { ChevronDown } from "@/components/chevron-down";
 import {
   useId,
+  useEffect,
   useRef,
   useState,
   type KeyboardEvent,
@@ -232,6 +233,24 @@ function Columns({
   const mobile = useSmallMobile();
   const [selected, setSelected] = useState<(typeof rows)[number] | null>(null);
   const chartId = useId();
+  const viewport = useRef<HTMLDivElement>(null);
+  const [overflow, setOverflow] = useState(false);
+  useEffect(() => {
+    const node = viewport.current;
+    if (!node) return;
+    const observer = new ResizeObserver(() => setOverflow(node.scrollWidth > node.clientWidth + 1));
+    observer.observe(node);
+    if (node.firstElementChild) observer.observe(node.firstElementChild);
+    return () => observer.disconnect();
+  }, []);
+  function jumpToMonth(last: boolean) {
+    const chart = viewport.current?.firstElementChild;
+    const column = last ? chart?.lastElementChild : chart?.firstElementChild;
+    if (column instanceof HTMLElement) {
+      column.focus({ preventScroll: true });
+      viewport.current?.scrollTo({ left: last ? chart?.scrollWidth : 0 });
+    }
+  }
   const max = Math.max(
     1,
     ...rows.flatMap((row) => [Math.abs(row.a), Math.abs(row.b)]),
@@ -259,7 +278,7 @@ function Columns({
             </span>
           ))}
         </div>
-        <div className={styles.chartScroll}>
+        <div ref={viewport} className={styles.chartScroll}>
           <div
             className={styles.chart}
             style={{
@@ -331,6 +350,12 @@ function Columns({
           </div>
         </div>
       </div>
+      {overflow && (
+        <div className={styles.chartJumps}>
+          <button type="button" onClick={() => jumpToMonth(false)}>← První měsíc</button>
+          <button type="button" onClick={() => jumpToMonth(true)}>Poslední měsíc →</button>
+        </div>
+      )}
       {mobile && (
         <ReportSheet
           open={selected !== null}
