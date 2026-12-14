@@ -3,16 +3,22 @@ import { Icon } from "@/components/icons";
 import { notificationStyle, notificationDate, notificationTime, safeNotificationHref, type Notification } from "@/lib/notifications";
 import styles from "./notifications.module.css";
 
+const historyDay = new Intl.DateTimeFormat("cs-CZ", { dateStyle: "long", timeZone: "Europe/Prague" });
+const historyTime = new Intl.DateTimeFormat("cs-CZ", { timeStyle: "short", timeZone: "Europe/Prague" });
+
 export function NotificationList({ items, activate, busy, history = false }: { items: Notification[]; activate: (item: Notification, navigate?: boolean) => Promise<void>; busy: boolean; history?: boolean }) {
-  return <ul className={styles.list} aria-label="Seznam oznámení">{items.map(item => {
+  return <ul className={styles.list} aria-label="Seznam oznámení">{items.map((item, index) => {
+    const day = history ? historyDay.format(new Date(item.created_at)) : "";
+    const newDay = history && (index === 0 || day !== historyDay.format(new Date(items[index-1].created_at)));
     const appearance = notificationStyle[item.type] ?? { icon: "bell" as const, tone: "neutral" };
     const href = safeNotificationHref(item.href);
     const contents = <>
       <span className={styles.icon} data-tone={appearance.tone}><Icon name={appearance.icon} />{!item.read_at && <i className={styles.rowDot} aria-hidden="true" />}</span>
       <span className={styles.body}><span className={styles.title}>{item.title}</span><span className={styles.message}>{item.message}</span><span className={styles.srOnly}>{item.read_at ? "Přečtené" : "Nepřečtené"}</span></span>
-      <time dateTime={item.created_at} title={notificationDate(item.created_at)}>{history ? notificationDate(item.created_at) : notificationTime(item.created_at)}</time>
+      <time dateTime={item.created_at} title={notificationDate(item.created_at)}>{history ? historyTime.format(new Date(item.created_at)) : notificationTime(item.created_at)}</time>
     </>;
     return <li key={item.id} data-unread={!item.read_at || undefined}>
+      {newDay && <h2 className={styles.day}>{day}</h2>}
       {href ? <a className={styles.row} href={href} onClick={event => {
         if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) { if (!item.read_at) void activate(item, false); return; }
         event.preventDefault(); void activate(item);
