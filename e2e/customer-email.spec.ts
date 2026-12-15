@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { requireWorkspaceSession, skipWithoutDesktopNavigation } from "./session";
+import { requireWorkspaceSession } from "./session";
 
 // Seznam zákazníků se vykresluje na serveru (customers/page.tsx), takže mock
 // /api/customers v prohlížeči se ho nedotkne. Spec proto pracuje s prvním
@@ -9,16 +9,20 @@ import { requireWorkspaceSession, skipWithoutDesktopNavigation } from "./session
 // Oprávnění čtenáře hlídá server (src/app/api/customers/[id]/route.test.ts:
 // role viewer dostane 403) a rozhraní čtenáři tlačítko úpravy vůbec
 // nevykreslí (customers-client.tsx), proto tu samostatný test nemá.
-test("úprava kontaktu zákazníka: zrušení, chyba a uložení e-mailu", async ({ page }, testInfo) => {
-  // Na užším displeji je kontakt schovaný v rozbalovací kartě zákazníka
-  // (pokrývá ji workspace-relayout.spec.ts).
-  skipWithoutDesktopNavigation(testInfo);
+test("úprava kontaktu zákazníka: zrušení, chyba a uložení e-mailu", async ({ page }) => {
   await page.goto("/customers");
   if (await requireWorkspaceSession(page, "úprava e-mailu zákazníka")) return;
-  const edit = page.getByRole("button", { name: /^Upravit e-mail zákazníka / }).first();
-  // Tabulka se dokreslí až po hydrataci; bez zákazníka tlačítko nepřijde.
-  await edit.waitFor({ timeout: 10_000 }).catch(() => undefined);
-  test.skip(!(await edit.count()), "Testovací firma nemá žádného zákazníka");
+  const row = page.locator(".customers-list-table tbody tr").first();
+  const empty = page.getByText("Zatím žádní zákazníci", { exact: true });
+  await expect(row.or(empty)).toBeVisible();
+  test.skip(await empty.isVisible(), "Testovací firma nemá žádného zákazníka");
+  const overview = row.locator(".customer-overview");
+  if (await overview.isVisible() && await overview.getAttribute("aria-expanded") === "false") {
+    await overview.click();
+    await expect(overview).toHaveAttribute("aria-expanded", "true");
+  }
+  const edit = row.getByRole("button", { name: /^Upravit e-mail zákazníka / });
+  await expect(edit).toBeEnabled();
   const label = (await edit.getAttribute("aria-label"))!;
   const name = label.replace("Upravit e-mail zákazníka ", "");
 
@@ -35,6 +39,10 @@ test("úprava kontaktu zákazníka: zrušení, chyba a uložení e-mailu", async
   await edit.click();
   const input = page.getByRole("textbox", { name: `E-mail zákazníka ${name}`, exact: true });
   await input.fill("discard@example.cz");
+  const contact = row.locator(".customer-contact-cell");
+  await expect(contact).toBeVisible();
+  expect(await contact.evaluate(cell => cell.scrollWidth - cell.clientWidth)).toBeLessThanOrEqual(1);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(1);
   await page.getByRole("button", { name: "Zrušit úpravu e-mailu", exact: true }).click();
   await expect(page.getByText("discard@example.cz")).toHaveCount(0);
   expect(requests).toHaveLength(0);

@@ -391,19 +391,7 @@
     grid-column: 1 / -1;
   }
 
-  /* Základních 940 px je širších než obsah vedle postranního panelu
-   * (~766 px na 1024 px), takže poslední sloupce se schovávaly za
-   * vodorovný posuv uvnitř karty. Ani bez něj se šest sloupců nevejde
-   * spolehlivě (nad 1180 px se navíc rozšíří panel), proto tu odpadá
-   * Kontakt -- stejný vedlejší sloupec, který schovává i tablet. */
-  .customers-list-table table {
-    min-width: 0;
-  }
-
-  .customers-list-table th:nth-child(2),
-  .customers-list-table td:nth-child(2) {
-    display: none;
-  }
+  .customers-list-table table { min-width: 0; }
 }
 
 /* Užší desktop má stále postranní navigaci. Profil musí zůstat v jednom
@@ -533,19 +521,34 @@
   .customers-list-table .customer-email-display { max-width: 100%; white-space: normal; }
 }
 
-@media screen and (min-width: 1024px) and (max-width: 1279px) {
-  .customers-list-table th:nth-child(1) { width: 28%; }
+/* Kontakt obsahuje i ovládání úprav. Na užších tabulkách se tlačítka
+ * přesunou pod pole, aby zůstalo dost místa pro zadání adresy. */
+@media screen and (min-width: 768px) and (max-width: 1279px) {
+  .customers-list-table th:nth-child(1) { width: 23%; }
+  .customers-list-table th:nth-child(2) { width: 23%; }
   .customers-list-table th:nth-child(3),
-  .customers-list-table th:nth-child(4),
-  .customers-list-table th:nth-child(5) { width: 19%; }
-  .customers-list-table th:nth-child(6) { width: 15%; }
+  .customers-list-table th:nth-child(4) { width: 15%; }
+  .customers-list-table th:nth-child(5) { width: 13%; }
+  .customers-list-table th:nth-child(6) { width: 11%; }
+  .customers-list-table :is(th, td) { padding-inline: 8px; overflow-wrap: anywhere; white-space: normal; }
+  .customers-list-table .customer-contact-cell { display: table-cell; min-width: 0; }
+  .customers-list-table :is(.customer-email-form, .customer-email-edit, .customer-phone-edit) {
+    width: 100%; min-width: 0; flex-wrap: wrap;
+  }
+  .customers-list-table :is(.customer-email-edit, .customer-phone-edit) input {
+    width: 100%; min-width: 0; height: 36px; font-size: 16px;
+  }
+  .customers-list-table :is(.customer-email-edit, .customer-phone-edit) button {
+    width: 44px; height: 44px;
+  }
 }
 
 @media screen and (min-width: 768px) and (max-width: 1023px) {
-  .customers-list-table th:nth-child(1) { width: 34%; }
+  .customers-list-table th:nth-child(1) { width: 25%; }
+  .customers-list-table th:nth-child(2) { width: 24%; }
   .customers-list-table th:nth-child(3),
   .customers-list-table th:nth-child(4),
-  .customers-list-table th:nth-child(5) { width: 22%; }
+  .customers-list-table th:nth-child(5) { width: 17%; }
 }
 
 /* Tablet ponechává tabulkovou hustotu desktopu. Starší pravidla do 780 px
@@ -607,8 +610,6 @@
 
   .dashboard-invoice-table th:nth-child(5),
   .dashboard-invoice-table td:nth-child(5),
-  .customers-list-table th:nth-child(2),
-  .customers-list-table td:nth-child(2),
   .customers-list-table th:nth-child(6),
   .customers-list-table td:nth-child(6) {
     display: none !important;
