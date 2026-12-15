@@ -1,0 +1,154 @@
+.page {
+  width: min(1080px, 92%);
+  margin: auto;
+  color: #14271d;
+  font:
+    16px/1.55 Inter,
+    system-ui,
+    sans-serif;
+  padding: 24px 0 70px;
+  overflow-wrap: anywhere;
+}
+.page nav,
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.page nav a {
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: -0.06em;
+  text-decoration: none;
+}
+.page a,
+.page summary,
+.page small,
+.page b[data-safe="true"] {
+  color: #145c40;
+  font-weight: 650;
+}
+.page small {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+.page h1 {
+  font-size: clamp(34px, 5vw, 62px);
+  line-height: 1.04;
+  letter-spacing: -0.05em;
+  max-width: 18ch;
+  margin: 12px 0;
+}
+.page h2 {
+  font-size: clamp(21px, 3vw, 26px);
+  line-height: 1.15;
+  letter-spacing: -0.03em;
+  margin: 0;
+}
+.page p {
+  color: #485d51;
+  margin: 12px 0 20px;
+  max-width: 80ch;
+}
+.page p:empty {
+  margin: 0;
+}
+.page section {
+  min-width: 0;
+  background: white;
+  border: 1px solid #d5e3db;
+  border-radius: 20px;
+  padding: clamp(16px, 3vw, 32px);
+  margin-bottom: 20px;
+}
+.grid,
+.line {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.line {
+  grid-template-columns: 1fr 1.6fr 1fr;
+  border-top: 1px solid #d5e3db;
+  padding: 18px 0;
+  font-size: 15px;
+}
+.page button,
+.page input:not([type="checkbox"]),
+.page select {
+  max-width: 100%;
+  border: 1px solid #a2bcae;
+  background: white;
+  color: #11412f;
+  border-radius: 10px;
+  font: inherit;
+  min-height: 44px;
+  padding: 10px 14px;
+}
+.page button,
+.page summary {
+  cursor: pointer;
+  font-weight: 600;
+  min-height: 44px;
+}
+.page summary {
+  padding: 10px 0;
+}
+.page button:hover {
+  background: #e8f4ec;
+}
+.page .primary,
+.actions button,
+.page .primary:hover,
+.actions button:hover {
+  background: #13593e;
+  color: white;
+  padding: 14px 22px;
+}
+.actions {
+  justify-content: flex-start;
+  gap: 22px;
+}
+.page input:not([type="checkbox"]),
+.page select {
+  display: block;
+  width: 100%;
+  margin: 6px 0 12px;
+}
+.page label {
+  display: block;
+  margin: 10px 0;
+  font-size: 15px;
+  font-weight: 600;
+}
+.page input[type="checkbox"] {
+  accent-color: #13593e;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+.page b {
+  color: #885413;
+}
+.page [role="alert"] {
+  color: #932f26;
+}
+@media (max-width: 700px) {
+  .grid,
+  .line {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .page nav {
+    margin-bottom: 22px;
+  }
+  .page section {
+    margin-bottom: 12px;
+  }
+  .page .primary {
+    width: 100%;
+  }
+}

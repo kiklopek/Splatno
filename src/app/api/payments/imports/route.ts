@@ -1,3 +1,4 @@
+import { pilotOrg, provisioned, pilotCandidate } from "@/lib/pilot/policy";
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api-response";
 import { logError } from "@/lib/structured-log";
@@ -258,6 +259,13 @@ export async function POST(request: Request) {
     // Co smí firma zaúčtovat bez člověka (nová firma jen podle VS); databáze
     // to při zaúčtování vynucuje znovu.
     const bookingPolicy = (company.auto_booking ?? "vs") as AutoBookingPolicy;
+    const pilot = pilotOrg(org);
+    const consent = pilot ? await identity.service.from("organizations")
+      .select("pilot_approved_at").eq("id", org).single() : null;
+    const approved = !!consent?.data?.pilot_approved_at && provisioned(org) && bookingPolicy === "vs" &&
+      gpc?.verified === true && gpc.bankCode === "0100" && gpc.dialect === "km" &&
+      !!parsed.accountNumber && parsed.totals.errors === 0 &&
+      !!statementCurrencyFor(parsed.accountNumber, company, extraAccounts);
     const assignments = applyAutoBookingPolicy(assignStatementPayments(
       parsed.entries.flatMap((entry) =>
         entry.payment && entry.disposition === "accepted" && !isOwnAccountTransfer(entry.payment)
@@ -303,7 +311,9 @@ export async function POST(request: Request) {
                 historyIcos,
               )
             : null);
-      const proposal = bookingPolicy === "off" && candidate?.confidence === "safe"
+      const proposal = pilot
+        ? pilotCandidate(candidate, entry.payment, vsMatches, approved && !!entry.payment && !isOwnAccountTransfer(entry.payment))
+        : bookingPolicy === "off" && candidate?.confidence === "safe"
         ? { ...candidate, confidence: "review" as const, reason: `Ke kontrole: ${candidate.reason}` }
         : candidate;
       return {
@@ -362,7 +372,7 @@ export async function POST(request: Request) {
           accepted_count: parsed.totals.accepted,
           ignored_count: parsed.totals.ignored,
           error_count: parsed.totals.errors,
-          automation_mode: sourceFormat !== "camt053" && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" ? "automatic" : "shadow",
+          automation_mode: (!pilot || (approved && !accountMismatch)) && sourceFormat !== "camt053" && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" ? "automatic" : "shadow",
         },
         entry_rows: entries as unknown as Json,
       },
@@ -387,7 +397,7 @@ export async function POST(request: Request) {
     };
     // Audit: z jaké banky a jakým klíčem se výpis četl.
     const { error: dialectError } = await identity.service.from("bank_statement_imports")
-      .update({ bank_code: gpc?.bankCode ?? null, format_dialect: gpc ? gpc.dialect : sourceFormat })
+      .update({ ...(pilot && !result.duplicate && approved && !accountMismatch && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" ? {pilot_metered:true} : {}), bank_code: gpc?.bankCode ?? null, format_dialect: gpc ? gpc.dialect : sourceFormat })
       .eq("id", result.id).eq("organization_id", org);
     if (dialectError) logError("Banku výpisu se nepodařilo zapsat", dialectError, { import_id: result.id });
     // Book the safe rows now, rather than leaving them for the cron.
@@ -398,11 +408,11 @@ export async function POST(request: Request) {
     // here makes the import itself the trigger; the cron stays as the retry for
     // whatever this pass could not finish. A failure must never fail the import:
     // the preview is already stored and the worker will come back to it.
-    // Deliberately NOT gated on `!result.duplicate`: re-uploading the same file
+    // Outside the pilot, deliberately NOT gated on `!result.duplicate`: re-uploading the same file
     // is the normal way to retry, and the second upload is exactly when a
     // statement that never got booked most needs to be. The RPC skips entries
     // that already carry a payment, so running it again is harmless.
-    if (sourceFormat !== "camt053" && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" && result.status === "review") {
+    if ((!pilot || (approved && !accountMismatch && !result.duplicate && !dialectError)) && sourceFormat !== "camt053" && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" && result.status === "review") {
       const { error: bookingError } = await identity.service.rpc("reconcile_bank_statement", {
         target_org: org,
         actor_user: identity.user.id,

@@ -387,11 +387,13 @@ function Columns({
 }
 
 export function ReportsClient({
+  pilot = false,
   initialData,
   initialFrom,
   initialTo,
   initialGeneratedAt: _initialGeneratedAt,
 }: {
+  pilot?: boolean;
   initialData: ReportPageData;
   initialFrom: string;
   initialTo: string;
@@ -540,7 +542,7 @@ export function ReportsClient({
         <header className={`${styles.heading} report-screen-header`}>
           <div>
             <h1>{reportTabs.find((tab) => tab.id === activeTab)?.label}</h1>
-            <p>{subtitles[activeTab]}</p>
+            <p>{subtitles[activeTab]} <Link href="/simulace">Vyzkoušet párování a odhad ceny →</Link> {pilot && <Link href="/reports/pilot">Dnes v pilotu →</Link>}</p>
           </div>
           <FinancialReportExport
             query={{

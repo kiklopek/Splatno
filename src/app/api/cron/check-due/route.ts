@@ -1,3 +1,4 @@
+import { pilotOrg } from "@/lib/pilot/policy";
 import { NextResponse } from "next/server";
 import { organizationsAllowedToSend } from "@/lib/billing";
 import { canManageInvoices, getRequestIdentity } from "@/lib/auth";
@@ -147,7 +148,7 @@ async function executeReminderAutomation(targetOrganizationId?: string, manualTr
     if (targetOrganizationId) organizationsQuery = organizationsQuery.eq("id", targetOrganizationId);
     const { data: page, error: organizationsError } = await organizationsQuery;
     if (organizationsError) return NextResponse.json({ error: "Organizace se nepodařilo načíst." }, { status: 500 });
-    organizations.push(...(page ?? []));
+    organizations.push(...(page ?? []).filter(({ id }) => !pilotOrg(id)));
     if ((page?.length ?? 0) < 1000) break;
   }
 

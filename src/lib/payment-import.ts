@@ -367,3 +367,5 @@ export function parseStatementCsv(text: string): CsvStatementRow[] {
     return { line: lineNumber, disposition: "accepted", payment };
   });
 }
+
+export { splitCsvRow, parseAmount as parseBankAmount, parseDate as parseBankDate };

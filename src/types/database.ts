@@ -371,6 +371,7 @@ export type Database = {
       }
       bank_statement_imports: {
         Row: {
+          pilot_metered: boolean
           bank_code: string | null
           format_dialect: string | null
           accepted_count: number
@@ -398,6 +399,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          pilot_metered?: boolean
           bank_code?: string | null
           format_dialect?: string | null
           accepted_count?: number
@@ -425,6 +427,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          pilot_metered?: boolean
           bank_code?: string | null
           format_dialect?: string | null
           accepted_count?: number
@@ -1316,6 +1319,8 @@ export type Database = {
           settings_revision: number
           allowed_email_domain: string | null
           auto_booking: string
+          pilot_approved_by: string | null
+          pilot_approved_at: string | null
           logo_path: string | null
           created_by: string | null
           onboarding_completed_at: string | null
@@ -1339,6 +1344,8 @@ export type Database = {
           settings_revision?: number
           allowed_email_domain?: string | null
           auto_booking?: string
+          pilot_approved_by?: string | null
+          pilot_approved_at?: string | null
           logo_path?: string | null
           created_by?: string | null
           onboarding_completed_at?: string | null
@@ -1362,6 +1369,8 @@ export type Database = {
           settings_revision?: number
           allowed_email_domain?: string | null
           auto_booking?: string
+          pilot_approved_by?: string | null
+          pilot_approved_at?: string | null
           logo_path?: string | null
           created_by?: string | null
           onboarding_completed_at?: string | null
@@ -2017,6 +2026,7 @@ export type Database = {
       search_document: { Args: { fields: (string | null)[] }; Returns: string }
       search_prefilter: { Args: { search_query: string | null }; Returns: string | null }
       run_bank_reconciliation_jobs: { Args: Record<PropertyKey, never>; Returns: Json }
+      pilot_usage: { Args: { target_org: string; month_start: string }; Returns: {issued:number; closed:number; late:number}[] }
       configure_payment_assistance: { Args: { target_org: string; new_mode: string; new_memory: boolean; new_reevaluation: boolean }; Returns: undefined }
       payment_assistance_overview: { Args: { target_org: string; actor_user: string }; Returns: Json }
       create_camt_statement_preview: { Args: { target_org: string; actor_user: string; import_data: Json; entry_rows: Json }; Returns: Json }
