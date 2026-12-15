@@ -157,6 +157,11 @@ test("nahrávací část importu výpisů je dostupná a vysvětluje postup", as
   const input = page.locator('input[type="file"][accept*=".gpc"]');
   await expect(input).toHaveCount(1);
 
-  // Kroky průvodce dávají uživateli vědět, co ho čeká, než potvrdí peníze.
-  await expect(page.locator(".import-steps")).toBeVisible();
+  // Uživatel musí před nahráním vědět, co ho čeká: návrhy shod ke kontrole,
+  // nic se nezaúčtuje samo. Dřív to říkal průvodce kroky (.import-steps),
+  // po redesignu poznámka pod nahráváním na desktopu a věta v hlavičce na
+  // mobilu. Tablet ukazuje obě. Žádná šířka nesmí zůstat bez vysvětlení.
+  const explanation = page.getByText("Po nahrání uvidíte návrhy shod", { exact: false })
+    .or(page.getByText("Po nahrání výpisu zkontrolujete navržené přiřazení", { exact: false }));
+  await expect(explanation.filter({ visible: true }).first()).toBeVisible();
 });
