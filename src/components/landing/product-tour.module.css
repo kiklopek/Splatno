@@ -1,0 +1,192 @@
+.showcase {
+  display: grid;
+  grid-template-columns: 31% minmax(0, 1fr);
+  align-items: center;
+  gap: 6%;
+}
+.showcase h2 {
+  font-size: clamp(30px, 3vw, 44px);
+  line-height: 1.1;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.showcase [role="group"] {
+  margin-top: 30px;
+}
+.showcase button {
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.showcase [role="group"] button {
+  display: grid;
+  gap: 5px;
+  width: 100%;
+  padding: 15px 20px;
+  text-align: left;
+  background: none;
+  border: 0;
+  border-left: 3px solid #dfe7df;
+}
+.showcase [role="group"] button[aria-pressed="true"] {
+  border-color: #175c43;
+  background: linear-gradient(90deg, #eaf3e9, transparent);
+}
+.showcase [role="group"] button b {
+  font-size: 18px;
+  letter-spacing: -0.02em;
+}
+.showcase [role="group"] button span,
+.window p {
+  color: #51665a;
+  font-size: 15px;
+  line-height: 1.5;
+}
+.surface {
+  min-width: 0;
+  background: #e6f0e9;
+  border-radius: 22px;
+  padding: 0 clamp(16px, 2.4vw, 36px) 32px;
+}
+.top,
+.window h3,
+.reminder,
+.path span {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.top {
+  height: 72px;
+  font-size: 21px;
+  letter-spacing: -0.05em;
+}
+.top small {
+  font-size: 13px;
+  color: #496452;
+  margin-left: auto;
+  letter-spacing: 0;
+}
+.window {
+  min-height: 320px;
+  background: white;
+  border-radius: 14px;
+  padding: 24px;
+  overflow: hidden;
+}
+.window h3 {
+  font-size: 20px;
+  letter-spacing: -0.03em;
+  padding-bottom: 18px;
+}
+.reminder {
+  justify-content: space-between;
+  padding: 18px 0;
+  border-block: 1px solid #dce5df;
+  flex-wrap: wrap;
+}
+.reminder button {
+  background: #154c37;
+  color: white;
+  padding: 10px 16px;
+  min-height: 44px;
+  font-size: 14px;
+  border: none;
+  border-radius: 9px;
+}
+.path {
+  display: grid;
+  gap: 18px;
+  margin-top: 24px;
+  font-size: 15px;
+}
+.path span {
+  color: #51705e;
+}
+.path b {
+  color: #175c43;
+}
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .showcase [role="group"] button:hover {
+    border-left-color: #669879;
+  }
+  .window {
+    animation: appear 0.24s ease-out;
+  }
+}
+@keyframes appear {
+  from {
+    opacity: 0.7;
+    transform: translateY(3px);
+  }
+}
+@media (max-width: 1150px) {
+  .showcase {
+    grid-template-columns: 100%;
+    gap: 24px;
+  }
+  .showcase [role="group"] {
+    display: flex;
+    gap: 10px;
+    margin-top: 22px;
+  }
+  .showcase [role="group"] button {
+    padding: 10px 12px;
+    border: 0;
+    border-bottom: 3px solid #dfe7df;
+  }
+  .showcase [role="group"] button span {
+    display: none;
+  }
+  .showcase [role="group"] button b {
+    font-size: 16px;
+  }
+}
+@media (max-width: 680px) {
+  .showcase [role="group"] {
+    gap: 3px;
+  }
+  .showcase [role="group"] button {
+    padding: 8px 3px;
+    text-align: center;
+    align-items: center;
+    min-height: 52px;
+  }
+  .showcase [role="group"] button b {
+    font-size: 13px;
+    overflow-wrap: anywhere;
+  }
+  .surface {
+    padding: 0 10px 10px;
+    border-radius: 16px;
+  }
+  .top {
+    height: 54px;
+    padding-inline: 5px;
+  }
+  .window {
+    padding: 16px 12px;
+    min-height: 305px;
+  }
+  .window h3 {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+}
+.showcase [role="group"] button,
+.showcase [role="group"] button :is(b, span) {
+  white-space: normal;
+  min-width: 0;
+  overflow: visible;
+  text-overflow: clip;
+  line-height: 1.45;
+}
+.showcase [role="group"] button {
+  grid-template-columns: minmax(0, 1fr);
+}
+@media (max-width: 370px) {
+  .showcase [role="group"] button b {
+    font-size: 12px;
+    letter-spacing: -0.03em;
+  }
+}

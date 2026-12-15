@@ -1,3 +1,5 @@
+import { ProductTour } from "./product-tour";
+import { FlowDemo } from "./flow-demo";
 import type { CSSProperties } from "react";
 import Image, { getImageProps } from "next/image";
 import { preload } from "react-dom";
@@ -28,7 +30,7 @@ import { landingStructuredData, serializeJsonLd } from "@/lib/seo";
 import { CountUp } from "./count-up";
 import { LandingMotion } from "./landing-motion";
 import { LandingVideo } from "./landing-video";
-import { Pricing } from "./pricing";
+import { Pricing, PlanComparison } from "./pricing";
 import styles from "./landing.module.css";
 
 // Landing je vstupní brána aplikace: výzvy vedou na registraci (založení
@@ -44,8 +46,8 @@ const HOME_HREF: Record<Locale, string> = { cs: "/", en: "/en" };
 const NAV = [
   { href: "#jak-to-funguje", key: "how" },
   { href: "#funkce", key: "features" },
-  { href: "#cenik", key: "pricing" },
   { href: "#pro-koho", key: "audience" },
+  { href: "#cenik", key: "pricing" },
 ] as const;
 
 function Logo({ inverted = false }: { inverted?: boolean }) {
@@ -281,7 +283,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
     media: "(max-width: 640px)",
   });
   const t = getDictionary(locale);
-  const { header, hero, problem, how, attention: attentionCopy, audience, final, footer } = t.landing;
+  const { header, hero, problem, how, audience, final, footer } = t.landing;
 
   return (
     <I18nProvider locale={locale}>
@@ -293,7 +295,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
             <Link href={HOME_HREF[locale]} aria-label={header.homeAria}>
               <Logo />
             </Link>
-            <nav className={styles.nav} aria-label={header.navAria}>
+            <nav data-sections="" className={styles.nav} aria-label={header.navAria}>
               {NAV.map((n) => (
                 <a key={n.href} href={n.href}>
                   {header.nav[n.key]}
@@ -442,12 +444,13 @@ export function LandingPage({ locale }: { locale: Locale }) {
           {/* JAK TO FUNGUJE */}
           <section className={`${styles.section} ${styles.processSection}`} id="jak-to-funguje">
             <div className={styles.container}>
-              <div className={styles.center} data-reveal="">
-                <span className={styles.eyebrow}>{how.eyebrow}</span>
-                <h2 className={`${styles.h2} ${styles.processTitle}`}>{how.title}</h2>
-                <p className={styles.flowSub}>{how.sub}</p>
-              </div>
-
+              <FlowDemo english={locale === "en"}>
+                <div className={styles.center}>
+                  <span className={styles.eyebrow}>{how.eyebrow}</span>
+                  <h2 className={`${styles.h2} ${styles.processTitle}`}>{how.title}</h2>
+                  <p className={styles.flowSub}>{how.sub}</p>
+                </div>
+              </FlowDemo>
               <div className={styles.steps}>
                 <article className={styles.step}>
                   <div className={styles.stepCopy} data-reveal="process">
@@ -524,21 +527,26 @@ export function LandingPage({ locale }: { locale: Locale }) {
 
           {/* POZORNOST */}
           <section className={styles.section} id="funkce">
-            <div className={`${styles.container} ${styles.attentionGrid}`}>
-              <div data-reveal="">
-                <span className={styles.eyebrowRed}>{attentionCopy.eyebrow}</span>
-                <h2 className={styles.h2}>{attentionCopy.title}</h2>
-                <p className={styles.lead}>{attentionCopy.lead}</p>
+            <div className={styles.container}>
+              <ProductTour><AttentionTable t={t} locale={locale}/></ProductTour>
+            </div>
+          </section>
+
+          <section className={`${styles.section} ${styles.trustBand}`} id="bezpecnost">
+            <div className={`${styles.container} ${styles.safeGrid}`}>
+              <div>
+                <span className={styles.eyebrow}>{locale==="en"?"Security":"Bezpečnost"}</span>
+                <h2 className={styles.h2}>{locale==="en"?"Your bank login stays with you.":"Přístup do banky si necháte pro sebe."}</h2>
+                <p>{locale==="en"?"Export a statement from your bank and upload it to Splatno. No banking password required.":"Výpis stáhnete v internetovém bankovnictví a nahrajete do Splatna. Heslo do banky při tom nezadáváte."}</p>
               </div>
-              <div className={`${styles.card} ${styles.attentionCard}`} data-reveal="" style={{ "--i": 1 } as CSSProperties}>
-                <div className={styles.dashCardHead}>
-                  <h3 className={styles.attentionTitle}>
-                    {attentionCopy.cardTitle} <span className={styles.count}>3</span>
-                  </h3>
-                  <span className={styles.link}>{attentionCopy.showAll}</span>
-                </div>
-                <AttentionTable t={t} locale={locale} />
-              </div>
+              <dl>
+              <dt>{locale==="en"?"Statement import":"Import výpisů"} <small>GPC · CSV</small></dt>
+              <dd>{locale==="en"?"Splatno checks incoming payments against your invoices. You decide how to assign unclear payments.":"Splatno porovná příchozí platby s fakturami. U nejasných plateb rozhodnete o přiřazení vy."}</dd>
+              <dt>{locale==="en"?"Team access":"Přístup kolegů"}</dt>
+              <dd>{locale==="en"?"Your administrator invites team members and assigns roles.":"Administrátor firmy zve kolegy a každému přiřadí roli podle toho, s čím má pracovat."}</dd>
+              <dt>{locale==="en"?"Subscription payments":"Platby za předplatné"} <span><Image src="/landing/icons/visa.svg" alt="Visa" width={36} height={24}/><Image src="/landing/icons/mastercard.svg" alt="Mastercard" width={36} height={24}/></span></dt>
+              <dd>{locale==="en"?"You enter card details with Stripe. Splatno only displays the brand, last four digits and expiry date.":"Údaje z karty zadáváte u Stripe. V předplatném vidíte značku karty, poslední čtyři číslice a platnost."}</dd>
+              </dl>
             </div>
           </section>
 
@@ -592,6 +600,7 @@ export function LandingPage({ locale }: { locale: Locale }) {
                       <span className={styles.faqIcon} aria-hidden="true"><ChevronDown /></span>
                     </summary>
                     <p>{item.answer}</p>
+                    {"compare" in item && item.compare && <PlanComparison />}
                   </details>
                 ))}
               </div>
@@ -621,8 +630,11 @@ export function LandingPage({ locale }: { locale: Locale }) {
             <nav aria-label={footer.navAria}>
               <a href="#funkce">{footer.product}</a>
               <a href="#cenik">{footer.pricing}</a>
-              <a href={CONTACT_HREF}>{footer.contact}</a>
+              <a href="#bezpecnost">{locale==="en"?"Security":"Bezpečnost"}</a>
+              <a href="#caste-otazky">FAQ</a>
+              <a href={CONTACT_HREF}>info@splatno.cz</a>
             </nav>
+            {process.env.SPLATNO_PUBLIC_OPERATOR ? <address>{process.env.SPLATNO_PUBLIC_OPERATOR}</address> : <span>{locale==="en"?"Splatno is in development.":"Splatno je v přípravě."}</span>}
             <small className={styles.muted}>© {new Date().getFullYear()} Splatno</small>
           </div>
         </footer>
