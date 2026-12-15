@@ -302,7 +302,7 @@
 .dialog .card p {
   margin-top: 20px;
 }
-@media (max-height: 780px) and (min-width: 880px) {
+@media (max-height: 760px) and (min-width: 768px) {
   .dialog .body {
     padding-block: 18px;
   }
