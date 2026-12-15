@@ -17,6 +17,20 @@ const statuses: Record<string, string> = {
   unmatched: "Bez přiřazení",
   ambiguous: "Nejasná shoda",
 };
+// Scoped CSV ukládá místo ID banky hash csv1-… (účet + měna + původní ID).
+// Celý hash by vypadal jako číslo transakce a k porovnání s výpisem nepomůže.
+// Původní ID je v účetním exportu; tady stačí zkrácená reference.
+function MovementId({ value }: { value: string | null }) {
+  if (!value) return <>Neuvedeno</>;
+  if (/^csv1-[0-9a-f]{64}$/.test(value))
+    return (
+      <span title={value}>
+        Pohyb z CSV · interní reference {value.slice(5, 13)}…
+      </span>
+    );
+  return <>{value}</>;
+}
+
 export function OverlapDetails({ entryId }: { entryId: string }) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<Result>();
@@ -69,7 +83,9 @@ export function OverlapDetails({ entryId }: { entryId: string }) {
           {result.items.map((row, index) => (
             <dl key={index}>
               <dt>ID pohybu</dt>
-              <dd>{row.external_id || "Neuvedeno"}</dd>
+              <dd>
+                <MovementId value={row.external_id} />
+              </dd>
               <dt>Datum</dt>
               <dd>{paymentDate(row.booked_on)}</dd>
               <dt>Částka</dt>

@@ -82,6 +82,6 @@ Rizika z revize měn podle priority:
 
 Další kroky v tomto pořadí:
 1. Hotovo: riziko 1. Test pokrývá jen čistou funkci, cestu POST až k automation_mode žádný test zatím neověřuje.
-2. Dokončit a ověřit osmou fázi (detail překryvu).
+2. Osmá fáze (detail překryvu) je funkčně hotová. GET bere firmu i uživatele ze session, vrací nejvýš 5 kandidátů a příznak more. Komponenta se načítá až po otevření detailu a umí znovu načíst po chybě. CSV hash csv1- se v porovnání zobrazuje jako zkrácená interní reference (overlap-details.test.tsx). Neověřeno: vzhled na telefonu (ukázka na 4491 neumí nahrát soubor) a SQL test overlap_isolation.sql (na stroji není PostgreSQL). Dobrá návaznost pro DB: statement_overlap_details by mohla vracet i csv_original_id. Změna typu návratu ale vyžaduje drop a create s novým grantem, proto až s ověřením na DB.
 3. Spustit SQL testy a migrace na dočasném PostgreSQL.
 4. Fio + POHODA, jen se syntetickými daty: profil importu Fio (GPC, CSV, CAMT) a export dokladů do XML pro POHODU jako soubor. Bez Fio API tokenu a bez zápisu do účetnictví.
