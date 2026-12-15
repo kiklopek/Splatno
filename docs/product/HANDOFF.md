@@ -19,3 +19,9 @@ Pracovat uvnitř aplikace na každodenní práci účetní. Vynechat marketing, 
 Použít node_modules/.bin/tsc --noEmit, node_modules/.bin/vitest run src --maxWorkers=4 --testTimeout=45000, node scripts/check-migrations.mjs a ESLint změněných souborů. Lokální testovací kopie Plateb používá .cache/bank-demo.mjs, .cache/bank-serve.mjs a .cache/bank-browser.cjs, tyto pomocné soubory nejsou součástí commitu. Syntetická data bez zápisu, port 4491. Next dev na 4488 je samostatný.
 
 Codex integruje. Claude Desktop ve vlákně Splatno estimate() testy Vitest připravil testovací případy. Při předání vždy zapsat nejnovější výsledek, zbývající rizika a vlastníka dalšího kroku. Po výslovném převzetí nepokračovat souběžně ve stejných souborech.
+
+## Kontrolní bod po třetí fázi
+
+- d0c2cb9 je fáze importu. Navazující commit doplňuje editor na /reports/pilot a POST /api/work-items, stránkování po 50 a posledních 5 událostí. Příslib nebo spor zastaví upomínky, spor blokuje automatické přiřazení z bankovního importu. Vyřešení nezapne komunikaci. Před nasazením aplikovat také 20261215020000_pilot_invoice_followups.sql.
+- Lokálně prošlo 2 363 testů, tsc, ESLint a kontrola 71 migrací. Izolovaný PGlite ověřil revize, zamítnutí cizího uživatele, aktivní odesílání a spor. Nový supabase/tests/pilot_followups.sql čeká na běh v úplné Supabase. Náhledy na portu 4491 jsou syntetické, bez ukládání. Pro aktuální obě stránky použít .cache/today-demo.mjs. Kontrola Chrome a WebKit prošla na šesti šířkách včetně otevřených ovládacích prvků.
+- Další konkrétní práce pro Claude po převzetí je ověřit transakční testy v izolované Supabase, doplnit případy souběžných importů stejné platby, připravit profil další banky podle skutečného vzorku. Před aktivací řešit limit rozpočtu na serveru, více účtů a stav posledního úplného výpisu pro každý účet zvlášť. Neopírat automatické odesílání o jediný čas posledního importu.

@@ -1,8 +1,9 @@
+import { followupLabel } from "./followup";
 import type { RequestIdentity } from "@/lib/auth";
 import { todayInTimeZone } from "../reminders";
 import { provisioned } from "./policy";
 
-export async function today(identity: RequestIdentity) {
+export async function today(identity: RequestIdentity, page = 1) {
   const { service, membership } = identity;
   const org = membership.organization_id;
   const [company, last, payments, review, bills] = await Promise.all([
@@ -33,7 +34,7 @@ export async function today(identity: RequestIdentity) {
     service
       .from("invoices")
       .select(
-        "id,invoice_number,due_date,counterparty_email,reminders_paused",
+        "id,invoice_number,due_date,counterparty_email,reminders_paused,updated_at,counterparty_name,amount,paid_amount,currency",
         { count: "exact" },
       )
       .eq("organization_id", org)
@@ -41,13 +42,19 @@ export async function today(identity: RequestIdentity) {
       .lt("due_date", todayInTimeZone())
       .order("due_date")
       .order("id")
-      .limit(50),
+      .range((page - 1) * 50, page * 50 - 1),
   ]);
   if (
     !company.data ||
     [company, last, payments, review, bills].some((x) => x.error)
   )
     throw Error("Pilot nelze načíst.");
+  const history = await service.rpc("pilot_followup_history", {
+    target_org: org,
+    targets: (bills.data ?? []).map((b) => b.id),
+  });
+  if (history.error) throw Error("Historii nelze ověřit.");
+  const day = todayInTimeZone();
   const statement = last.data?.[0];
   const age = statement?.committed_at
     ? Date.now() - Date.parse(statement.committed_at)
@@ -72,17 +79,27 @@ export async function today(identity: RequestIdentity) {
     payments: payments.count,
     review: review.count,
     total: bills.count,
-    items: (bills.data ?? []).map((b) => ({
-      id: b.id,
-      number: b.invoice_number,
-      due: b.due_date,
-      reason: b.reminders_paused
-        ? "Pozastaveno"
-        : !b.counterparty_email?.trim()
-          ? "Doplnit kontakt"
-          : stale || payments.count || review.count
-            ? "Ověřit úhradu"
-            : "Zkontrolovat splatnost",
-    })),
+    items: (bills.data ?? []).map((b) => {
+      const events = (history.data ?? []).filter((h) => h.invoice_id === b.id);
+      return {
+        events,
+        updated: b.updated_at,
+        customer: b.counterparty_name,
+        balance: Math.round((b.amount - b.paid_amount) * 100) / 100,
+        currency: b.currency,
+        id: b.id,
+        number: b.invoice_number,
+        due: b.due_date,
+        reason:
+          followupLabel(events[0], day) ??
+          (b.reminders_paused
+            ? "Pozastaveno"
+            : !b.counterparty_email?.trim()
+              ? "Doplnit kontakt"
+              : stale || payments.count || review.count
+                ? "Ověřit úhradu"
+                : "Zkontrolovat splatnost"),
+      };
+    }),
   };
 }

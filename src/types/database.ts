@@ -2026,6 +2026,8 @@ export type Database = {
       search_document: { Args: { fields: (string | null)[] }; Returns: string }
       search_prefilter: { Args: { search_query: string | null }; Returns: string | null }
       run_bank_reconciliation_jobs: { Args: Record<PropertyKey, never>; Returns: Json }
+      save_pilot_followup: { Args: { target_org:string; target_invoice:string; actor_user:string; expected_revision:number; expected_update:string; new_kind:string; new_date:string|null; new_note:string }; Returns:number }
+      pilot_followup_history: { Args: {target_org:string;targets:string[]}; Returns:{invoice_id:string;revision:number;kind:string;follow_on:string|null;note:string;created_at:string}[] }
       pilot_usage: { Args: { target_org: string; month_start: string }; Returns: {issued:number; closed:number; late:number}[] }
       configure_payment_assistance: { Args: { target_org: string; new_mode: string; new_memory: boolean; new_reevaluation: boolean }; Returns: undefined }
       payment_assistance_overview: { Args: { target_org: string; actor_user: string }; Returns: Json }

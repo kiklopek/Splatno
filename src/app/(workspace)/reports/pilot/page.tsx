@@ -1,3 +1,4 @@
+import { FollowupEditor } from "./followup";
 import { estimate } from "@/lib/pilot/model";
 import { todayInTimeZone } from "@/lib/reminders";
 import Link from "next/link";
@@ -8,7 +9,15 @@ import { pilotOrg } from "@/lib/pilot/policy";
 import { today } from "@/lib/pilot/today";
 import { Switch } from "./switch";
 import s from "@/app/simulace/pilot.module.css";
-export default async function Today() {
+export default async function Today({
+  searchParams,
+}: {
+  searchParams: Promise<{ page?: string }>;
+}) {
+  const page = Math.min(
+    10000,
+    Math.max(1, parseInt((await searchParams).page ?? "1", 10) || 1),
+  );
   const identity = await getCachedRequestIdentity();
   if (
     !identity ||
@@ -16,9 +25,10 @@ export default async function Today() {
     !canManageInvoices(identity.membership.role)
   )
     notFound();
-  const month = todayInTimeZone().slice(0, 7);
+  const day = todayInTimeZone();
+  const month = day.slice(0, 7);
   const [data, { data: usage }] = await Promise.all([
-    today(identity),
+    today(identity, page),
     identity.service
       .rpc("pilot_usage", {
         target_org: identity.membership.organization_id,
@@ -47,27 +57,42 @@ export default async function Today() {
         </section>
         <section>
           <h2>Po splatnosti · {data.total}</h2>
-          <p>Nejvýše 50 nejstarších dokladů</p>
+          <p>Strana {page} · od nejstarší splatnosti</p>
           {data.items.map((item) => (
             <div key={item.id} className={s.line}>
-              <Link href={"/invoices/" + item.id}>{item.number}</Link>
-              <span>{item.reason}</span>
+              <div>
+                <Link href={"/invoices/" + item.id}>{item.number}</Link>
+                <br />
+                {item.customer}
+                <br />
+                {item.balance.toLocaleString("cs-CZ")} {item.currency}
+              </div>
+              <div>
+                <strong>{item.reason}</strong> {item.events[0]?.follow_on}
+                <FollowupEditor
+                  key={item.events[0]?.revision ?? 0}
+                  org={data.organization}
+                  id={item.id}
+                  day={day}
+                  updated={item.updated}
+                  events={item.events}
+                  readOnly={!!identity.support}
+                />
+              </div>
               <span>{item.due}</span>
             </div>
           ))}
+          <nav>
+            {page > 1 && (
+              <Link href={"/reports/pilot?page=" + (page - 1)}>
+                ← Předchozí
+              </Link>
+            )}
+            {page * 50 < (data.total ?? 0) && (
+              <Link href={"/reports/pilot?page=" + (page + 1)}>Další →</Link>
+            )}
+          </nav>
           <Link href="/invoices">Všechny faktury →</Link>
-        </section>
-        <section>
-          <h2>Odhad za {month}</h2>
-          {usage && offer ? (
-            <p>
-              {usage.closed} automaticky uzavřených faktur, z toho {usage.late}{" "}
-              po splatnosti. Model {offer.price} Kč · paušál {offer.plan}{" "}
-              {offer.flat} Kč bez DPH. Pouze simulace, bez účtování.
-            </p>
-          ) : (
-            <p>Odhad se nepodařilo načíst.</p>
-          )}
         </section>
         <section>
           <h2>Automatické párování</h2>
@@ -81,8 +106,19 @@ export default async function Today() {
             (data.ready || data.mode === "vs") && (
               <Switch org={data.organization} enabled={data.mode === "vs"} />
             )}
-          <Link href="/simulace">Nezávazně porovnat cenu →</Link>
         </section>
+        <details>
+          <summary>Statistika automatického párování za {month}</summary>
+          {usage && offer ? (
+            <p>
+              Uzavřeno automaticky {usage.closed} · z toho po splatnosti{" "}
+              {usage.late}. Simulovaný náklad {offer.price} Kč, paušál{" "}
+              {offer.plan} {offer.flat} Kč bez DPH. Nic se neúčtuje.
+            </p>
+          ) : (
+            <p>Statistika není dostupná.</p>
+          )}
+        </details>
       </div>
     </AppFrame>
   );
