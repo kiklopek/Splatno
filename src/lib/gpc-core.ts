@@ -103,6 +103,9 @@ function formatAccount(edition: string, bankCode: string) {
 
 type ReadAccountResult = { value: string; verified: boolean };
 
+/** Banks whose GPC spec puts the currency code ("0203" = CZK) at bytes 119-122. */
+const GPC_CZK_CURRENCY_FIELD_BANKS = new Set(["2010"]);
+
 /** "km" = KB's klientský formát KM (permuted accounts), "edition" = plain. */
 export type GpcDialect = "km" | "edition";
 
@@ -220,6 +223,21 @@ export function parseGpcWithFingerprint(sha256: (value: Uint8Array | string) => 
         ...base,
         disposition: "ignored",
         reason,
+        transactionCode,
+      });
+      return;
+    }
+    // Fio documents bytes 119-122 as the currency code, "0203" for CZK
+    // (docs/bank-formats/fio-gpc.md). Any other value means the movement is
+    // not in koruny; reading it as CZK would silently book a wrong amount,
+    // so it is rejected visibly instead. Banks without such a spec (KB keeps
+    // a bank code there) are not checked.
+    const currencyCode = line.slice(118, 122);
+    if (GPC_CZK_CURRENCY_FIELD_BANKS.has(ownBankCode) && currencyCode !== "0203") {
+      entries.push({
+        ...base,
+        disposition: "error",
+        reason: `Pohyb není v korunách (kód měny ${currencyCode}). Nahrajte výpis tohoto účtu jako CSV nebo CAMT.`,
         transactionCode,
       });
       return;

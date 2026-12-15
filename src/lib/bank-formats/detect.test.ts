@@ -97,7 +97,9 @@ describe('výběr banky při více účtech',()=>{
  expect(result).toMatchObject({bankCode:'0800',dialect:'edition',verified:false,parsed:{accountNumber:'19-2000145399/0800'}})
  })
  it.each(['0300','0600','0800','2010','2700','3030','5500','6210','9999'])('čte syntetický ediční výpis %s bez důvěry v protiúčet',code=>{
- const bytes=gpc(header('0000192000145399'),line('0000000117840513','0300'))
+ // Pozice 119–122 = "0203" (Kč): Fio tam podle své specifikace nese měnu a jiný kód odmítne.
+ const row=line('0000000117840513','0300')
+ const bytes=gpc(header('0000192000145399'),row.slice(0,118)+'0203'+row.slice(122))
  const result=resolveGpcStatement(bytes,[{...accounts[0],account:'19-2000145399/'+code}])
  expect(result.bankCode).toBe(code)
  expect(result.verified).toBe(false)
