@@ -37,3 +37,11 @@ describe("payment matching presentation preserves actual state meanings", () => 
     expect(paymentMatchesQuery(entry, query)).toBe(true);
   });
 });
+
+it("keeps a late overlap actionable without displaying a raw error code", () => {
+  const overlap = { ...entry, overlap_warning: true, processing_error: "possible_duplicate", proposal_confidence: "review" as const };
+  expect(matchingState(overlap, [invoice.id], false).label).toBe("Možná duplicita");
+  const checked = { ...overlap, overlap_acknowledged_by: "actor" };
+  expect(matchingState(checked, [invoice.id], false).tone).toBe("review");
+  expect(matchingState({ ...checked, processing_error: "invoice_balance_changed" }, [], false).detail).toContain("Zůstatek faktury");
+});

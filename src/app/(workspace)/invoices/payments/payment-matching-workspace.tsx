@@ -11,7 +11,7 @@ import { OWN_TRANSFER_LABEL, UNRELATED_LABEL } from "@/lib/payment-unrelated-row
 import { reconciliationError } from "@/lib/reconciliation-errors";
 import { MatchingDropdown, MatchingPopover, MatchingStatus } from "./payment-matching-popover";
 import { MatchingNotice } from "./payment-matching-notice";
-import { isOpenPayment, matchingState, paymentDate, paymentMatchesQuery, paymentMoney } from "./payment-matching-presentation";
+import { activeProcessingError, isOpenPayment, matchingState, paymentDate, paymentMatchesQuery, paymentMoney } from "./payment-matching-presentation";
 import type { Invoice, Preview, PreviewEntry, PersistedPreviewEntry } from "./payment-matching-types";
 import styles from "./payment-matching.module.css";
 
@@ -60,8 +60,8 @@ function PaymentDetails({ entry, data }: { entry: PreviewEntry; data: Props }) {
       {entry.proposal_reason && <><dt>Důvod návrhu</dt><dd>{entry.proposal_reason}</dd></>}
       {reason && <><dt>Automatické zaúčtování</dt><dd>{reason}</dd></>}
       {own && <><dt>Vlastní převod</dt><dd>{own}</dd></>}
-      {entry.processing_error && <><dt>Chyba zpracování</dt><dd>{reconciliationError(entry.processing_error).error}</dd></>}
-      {entry.overlap_warning && <><dt>Možná duplicita</dt><dd>{entry.overlap_acknowledged_by ? "Kontrola původní transakce potvrzena." : "Ověřte původní transakci z jiného formátu výpisu."}</dd></>}
+      {entry.processing_error && activeProcessingError(entry) && <><dt>Chyba zpracování</dt><dd>{reconciliationError(entry.processing_error).error}</dd></>}
+      {entry.overlap_warning && <><dt>Možná duplicita</dt><dd>{entry.overlap_acknowledged_by ? "Kontrola původní transakce potvrzena." : "Porovnejte ID pohybu, datum, částku a účet s původním výpisem."}</dd></>}
     </dl>
     {entry.proposed_invoice_ids.length > 0 && <div className={styles.proposalDetails}><strong>Navržené faktury</strong>{entry.proposed_invoice_ids.map(id => {
       const invoice = data.invoiceById.get(id);

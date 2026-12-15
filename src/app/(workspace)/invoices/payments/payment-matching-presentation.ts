@@ -1,3 +1,4 @@
+import { reconciliationError } from "@/lib/reconciliation-errors";
 import { minorUnits } from "@/lib/money";
 import type { Invoice, PreviewEntry } from "./payment-matching-types";
 
@@ -8,12 +9,15 @@ export function paymentDate(value?: string | null) {
   return Number.isNaN(date.valueOf()) ? "—" : date.toLocaleDateString("cs-CZ");
 }
 export const isOpenPayment = (entry: PreviewEntry) => entry.disposition === "accepted" && !entry.bank_payment_id;
+export function activeProcessingError(entry: PreviewEntry) {
+  return entry.processing_error === "possible_duplicate" && entry.overlap_warning && entry.overlap_acknowledged_by ? null : entry.processing_error;
+}
 export function matchingState(entry: PreviewEntry, ids: string[], unrelated: boolean, manualAdjustment = false) {
   if (entry.bank_payment_id) return { tone: "booked", label: "Již zaúčtováno", detail: "Platba už je zaúčtovaná. Změnu provedete uvolněním přiřazení." };
   if (entry.disposition === "ignored") return { tone: "muted", label: "Ignorováno", detail: entry.reason || "Položka není příchozí platbou určenou k párování." };
   if (entry.disposition === "duplicate") return { tone: "danger", label: "Duplicita", detail: entry.reason || "Duplicitní položka se znovu nezaúčtuje." };
-  if (entry.disposition === "error" || entry.processing_error) return { tone: "danger", label: "Vyžaduje kontrolu", detail: entry.processing_error || entry.reason || "Položku nelze bezpečně zpracovat." };
-  if (entry.overlap_warning && !entry.overlap_acknowledged_by) return { tone: "danger", label: "Možná duplicita", detail: "Před zaúčtováním ověřte původní transakci z jiného formátu výpisu." };
+  if (entry.overlap_warning && !entry.overlap_acknowledged_by) return { tone: "danger", label: "Možná duplicita", detail: "Porovnejte pohyb s původním výpisem. Potvrďte jen samostatnou platbu." };
+  if (entry.disposition === "error" || activeProcessingError(entry)) return { tone: "danger", label: "Vyžaduje kontrolu", detail: entry.processing_error ? reconciliationError(entry.processing_error).error : entry.reason || "Položku nelze bezpečně zpracovat." };
   if (unrelated) return { tone: "muted", label: "Nesouvisí s fakturami", detail: "Řádek je označený jako nesouvisející. Rozhodnutí se uloží při potvrzení kontroly." };
   if (!manualAdjustment && entry.proposal_confidence === "safe" && ids.length > 0 && ids.length === entry.proposed_invoice_ids.length && ids.every(id => entry.proposed_invoice_ids.includes(id))) {
     return { tone: "safe", label: "Vysoká shoda", detail: "Jednoznačně navržená shoda. Jde o návrh přiřazení, nikoli potvrzení zaúčtování." };

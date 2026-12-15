@@ -46,3 +46,11 @@ Dnes → Statistika automatického párování obsahuje upravitelný rozpočet p
 Prošlo 2 395 testů ve 274 souborech, tsc, ESLint, 74 migrací a 36 SQL testů na lokálním PostgreSQL s náhradou auth/storage. Testovací databáze je vypnutá. Chromium a WebKit na 320 až 2 560 px prošly přes syntetický přehled a simulované uložení i odstranění rozpočtu. Pomocný skript .cache/budget-browser.cjs.
 
 Další práce pro Codex nebo po převzetí pro Claude je otestovat souběžné nahrání přes skutečnou reconcile_bank_statement na plném schématu. Využít existující scripts/payment-assistance-db-fixture.mjs a .cache/bank-postgres/full.mjs na izolovaném lokálním PostgreSQL. Zaměřit se na dva různé formáty stejného pohybu, novou revizi a na opakování po vrácení transakce. Nesahejte do produkce.
+
+## Sedmá fáze · souběžné potvrzení výpisů
+
+Podařilo se reprodukovat chybu při opačném pořadí importů. Pokud byl náhled CSV otevřený před dokončením GPC, jeho ruční potvrzení mohlo pod jiným ID zapsat stejný pohyb znovu. Migrace 20261215050000_stale_manual_bank_review.sql nově kontroluje překryv i při ručním zápisu. U různých referencí musí účetní potvrdit samostatný pohyb, shodné ID zůstává blokované. V rozhraní se ukazuje přesná výzva místo technického kódu.
+
+Na jednorázovém PostgreSQL se všemi 75 migracemi prošel scripts/test-bank-rpc-concurrency.mjs se dvěma připojeními přes skutečné RPC. Kontroluje blokování druhé transakce pomocí pg_blocking_pids, opakovaný náhled a potvrzení stejného souboru, pořadí CSV/GPC i GPC/CSV, staré revize, výslovné potvrzení další platby, rollback a opakování. Běh pouze na izolovaném lokálním clusteru se socketem na portu 56441 a NODE_PATH ukazujícím na adresář s pg. Databáze testu se po doběhnutí odstraní. PostgreSQL vypnut. Prošlo všech 36 SQL testů, 2 396 aplikačních testů včetně 52 z plateb, tsc a ESLint. Produkční nasazení neproběhlo.
+
+Další práce pro Codex nebo při převzetí pro Claude. Upozornění na překryv doplnit o bezpečné porovnání původního pohybu přímo v detailu platby (datum, měna, VS, ID, účet, stav, odkaz na fakturu, jen vlastní organizace). Prověřit přístupová práva, stavy načítání a ovládání na mobilu. Zkontrolovat, jestli zahozený nebo nesouvisející výpis nemůže v původním assistance_overlap_booking_guard blokovat budoucí zápisy.
