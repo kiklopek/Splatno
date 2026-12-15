@@ -58,3 +58,10 @@
     width: 100%;
   }
 }
+.exceptions ul {
+  max-height: min(45vh, 24rem);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding-inline-start: 1.4rem;
+}
+.exceptions li + li { margin-top: 0.5rem; }

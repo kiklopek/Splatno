@@ -5,20 +5,22 @@ import styles from "./accounting-export.module.css";
 
 export function AccountingExport() {
   const [month, setMonth] = useState(() => todayInTimeZone().slice(0, 7));
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"csv" | "pohoda" | null>(null);
+  const [exported, setExported] = useState(0);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
   const [skipped, setSkipped] = useState<{ invoice_number: string; reason: string }[]>([]);
   async function download(kind: "csv" | "pohoda" = "csv") {
     if (busy || !/^20\d{2}-(0[1-9]|1[0-2])$/.test(month)) return;
-    setBusy(true);
+    setBusy(kind);
+    setExported(0);
     setError("");
     setDone(false);
     setSkipped([]);
     const pohoda = kind === "pohoda";
     try {
       const response = await fetch(
-        (pohoda ? "/api/invoices/pohoda-export?month=" : "/api/payments/accounting-export?month=") + month,
+        (pohoda ? "/api/invoices/pohoda-export?report=full&month=" : "/api/payments/accounting-export?month=") + month,
         { cache: "no-store" },
       );
       if (!response.ok) {
@@ -31,15 +33,23 @@ export function AccountingExport() {
         throw Error();
       }
       const type = response.headers.get("content-type") ?? "";
-      if (!type.startsWith(pohoda ? "application/xml" : "text/csv")) throw Error();
+      let file: Blob;
       if (pohoda) {
-        try {
-          setSkipped(JSON.parse(decodeURIComponent(response.headers.get("X-Splatno-Skipped") ?? "[]")));
-        } catch {
-          setSkipped([]);
-        }
+        const body = await response.formData();
+        const xml = body.get("xml");
+        const count = Number(body.get("exported"));
+        const items = JSON.parse(String(body.get("skipped")));
+        if (!(xml instanceof Blob) || !xml.size || xml.type !== "application/xml" ||
+            !Number.isSafeInteger(count) || count < 1 || !Array.isArray(items) ||
+            !items.every(item => typeof item?.invoice_number === "string" && typeof item.reason === "string")) throw Error();
+        file = xml;
+        setSkipped(items);
+        setExported(count);
+      } else {
+        if (!type.startsWith("text/csv")) throw Error();
+        file = await response.blob();
       }
-      const url = URL.createObjectURL(await response.blob());
+      const url = URL.createObjectURL(file);
       const link = document.createElement("a");
       link.href = url;
       link.download = pohoda
@@ -55,7 +65,7 @@ export function AccountingExport() {
         "Přehled se nepodařilo stáhnout. Ověřte připojení a přihlášení.",
       );
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
   return (
@@ -77,7 +87,7 @@ export function AccountingExport() {
         }}
       >
         <label>
-          Měsíc zaúčtování
+          Měsíc přehledu
           <input
             type="month"
             min="2000-01"
@@ -85,20 +95,22 @@ export function AccountingExport() {
             required
             placeholder="RRRR-MM"
             pattern="20[0-9]{2}-(0[1-9]|1[0-2])"
-            disabled={busy}
+            disabled={!!busy}
             value={month}
             onChange={(event) => {
               setMonth(event.target.value);
+              setSkipped([]);
+              setExported(0);
               setError("");
               setDone(false);
             }}
           />
         </label>
-        <button type="submit" disabled={busy || !month}>
-          {busy ? "Připravuji…" : "Stáhnout CSV"}
+        <button type="submit" disabled={!!busy || !month}>
+          {busy === "csv" ? "Připravuji…" : "Stáhnout CSV"}
         </button>
-        <button type="button" disabled={busy || !month} onClick={() => void download("pohoda")}>
-          XML pro POHODU
+        <button type="button" disabled={!!busy || !month} onClick={() => void download("pohoda")}>
+          {busy === "pohoda" ? "Připravuji XML…" : "XML pro POHODU"}
         </button>
       </form>
       {error && (
@@ -106,18 +118,18 @@ export function AccountingExport() {
           {error}
         </p>
       )}
-      {done && <p role="status">Soubor je připravený ke stažení.</p>}
+      {done && <p role="status">{exported ? `V XML pro POHODU je ${exported} faktur. Vynecháno: ${skipped.length}.` : "Soubor je připravený ke stažení."}</p>}
       {skipped.length > 0 && (
-        <div role="status">
-          <p>Tyto faktury v souboru nejsou:</p>
+        <details className={styles.exceptions}>
+          <summary>Vynechané faktury ({skipped.length}) a důvody</summary>
           <ul>
-            {skipped.map((item) => (
-              <li key={item.invoice_number}>
+            {skipped.map((item, index) => (
+              <li key={index}>
                 {item.invoice_number}: {item.reason}
               </li>
             ))}
           </ul>
-        </div>
+        </details>
       )}
     </details>
   );

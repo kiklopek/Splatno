@@ -105,3 +105,6 @@ Další kroky:
 2. Zkušební import XML do POHODY (testovací účetní jednotka).
 3. Vizuální kontrola UI (CSV přiřazení u Fio, panel pro účetní) na telefonu i desktopu.
 4. Případně položky faktury a adresa odběratele v exportu POHODA (dnes jen souhrn podle sazeb, bez adresy).
+
+## Jedenáctá fáze · kontrola měsíčního exportu
+Panel účetní vyžádá report=full. Jeden multipart obsahuje XML, počet zahrnutých faktur a všechny výjimky pro vystavené faktury. Přímý export dál vrací XML, náhled výjimek v hlavičce do 4096 znaků a celkový počet X-Splatno-Skipped-Count. Test se 75 výjimkami porovnává i shodu bajtů XML. Zbývá ověřit v reálné POHODĚ a s výpisem pilotní firmy.

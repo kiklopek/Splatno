@@ -83,13 +83,25 @@ export async function GET(request: Request) {
     const allSkipped = [...skipped, ...result.skipped];
     if (!result.exported.length)
       return problem("V tomto měsíci nejsou žádné faktury vystavené ve Splatnu, které jde exportovat.", 404, allSkipped);
+    // Jeden snímek dat pro XML i kompletní seznam výjimek. Dlouhé seznamy
+    // se nevejdou do HTTP hlaviček a druhý dotaz by mohl vrátit jiné doklady.
+    if (new URL(request.url).searchParams.get("report") === "full") {
+      const body = new FormData();
+      body.set("xml", new Blob([result.xml as BlobPart], { type: "application/xml" }), "faktury.xml");
+      body.set("exported", String(result.exported.length));
+      body.set("skipped", JSON.stringify(allSkipped));
+      return new Response(body, { headers });
+    }
+    const preview = allSkipped.slice(0, 50);
+    while (encodeURIComponent(JSON.stringify(preview)).length > 4096) preview.pop();
     return new Response(result.xml as BodyInit, {
       headers: {
         ...headers,
         "Content-Type": "application/xml; charset=windows-1250",
         "Content-Disposition": `attachment; filename="splatno-pohoda-faktury-${month}.xml"`,
         "X-Splatno-Exported": String(result.exported.length),
-        "X-Splatno-Skipped": encodeURIComponent(JSON.stringify(allSkipped.slice(0, 50))),
+        "X-Splatno-Skipped": encodeURIComponent(JSON.stringify(preview)),
+        "X-Splatno-Skipped-Count": String(allSkipped.length),
       },
     });
   } catch {

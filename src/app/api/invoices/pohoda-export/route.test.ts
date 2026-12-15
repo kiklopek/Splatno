@@ -75,6 +75,22 @@ describe("POHODA export", () => {
     expect(xml).not.toContain(">PDF<");
   });
 
+  it("includes every exception with the same XML even past the header limit", async () => {
+    const data = [row("A1"), ...Array.from({ length: 75 }, (_, i) => row("ST" + i, { status: "cancelled" }))];
+    query.range.mockResolvedValue({ count: data.length, data });
+    const direct = await request();
+    expect(direct.headers.get("X-Splatno-Skipped-Count")).toBe("75");
+    expect(direct.headers.get("X-Splatno-Skipped")!.length).toBeLessThanOrEqual(4096);
+    const report = await request("2026-12&report=full");
+    const body = await report.formData();
+    expect(body.get("exported")).toBe("1");
+    const skipped = JSON.parse(String(body.get("skipped")));
+    expect(skipped).toHaveLength(75);
+    expect(skipped[74].invoice_number).toBe("ST74");
+    expect(new Uint8Array(await (body.get("xml") as Blob).arrayBuffer()))
+      .toEqual(new Uint8Array(await direct.arrayBuffer()));
+  });
+
   it("refuses without the company's IČO and when the data changes between pages", async () => {
     query.single.mockResolvedValueOnce({ data: { ico: null }, error: null });
     expect((await request()).status).toBe(409);
