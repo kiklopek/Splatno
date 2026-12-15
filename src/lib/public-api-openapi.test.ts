@@ -1,5 +1,5 @@
 import { readFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
+import { join, sep } from "node:path";
 import { describe, expect, it } from "vitest";
 import { API_KEY_SCOPES } from "./api-key-policy";
 import { publicApiOpenApi } from "./public-api-openapi";
@@ -23,6 +23,8 @@ describe("public API OpenAPI contract", () => {
     >;
     for (const file of routeFiles("src/app/api/v1")) {
       const path = file
+        .split(sep)
+        .join("/")
         .replace("src/app/api/v1", "")
         .replace("/route.ts", "")
         .replace(/\[([^\]]+)\]/g, "{$1}");
