@@ -281,6 +281,7 @@ export type Database = {
           created_at: string
           currency: string | null
           disposition: string
+          csv_original_id: string | null
           external_id: string | null
           fingerprint: string
           id: string
@@ -305,6 +306,7 @@ export type Database = {
           created_at?: string
           currency?: string | null
           disposition: string
+          csv_original_id?: string | null
           external_id?: string | null
           fingerprint: string
           id?: string
@@ -329,6 +331,7 @@ export type Database = {
           created_at?: string
           currency?: string | null
           disposition?: string
+          csv_original_id?: string | null
           external_id?: string | null
           fingerprint?: string
           id?: string
@@ -2054,6 +2057,10 @@ export type Database = {
       configure_payment_assistance: { Args: { target_org: string; new_mode: string; new_memory: boolean; new_reevaluation: boolean }; Returns: undefined }
       payment_assistance_overview: { Args: { target_org: string; actor_user: string }; Returns: Json }
       create_camt_statement_preview: { Args: { target_org: string; actor_user: string; import_data: Json; entry_rows: Json }; Returns: Json }
+      statement_overlap_details: {
+        Args: { target_org: string; actor_user: string; target_entry: string }
+        Returns: Array<{ external_id: string | null; booked_on: string; amount: number; currency: string; variable_symbol: string | null; counterparty_account: string | null; match_status: string; invoice_id: string | null; invoice_number: string | null }>
+      }
       acknowledge_statement_overlap: { Args: { target_org: string; actor_user: string; target_entry: string; expected_revision: number }; Returns: undefined }
       payment_assistance_inputs: { Args: { target_org: string }; Returns: Json }
       claim_payment_assistance_job: { Args: { target_org: string }; Returns: Json }
@@ -2195,6 +2202,15 @@ export type Database = {
           target_window_seconds: number
         }
         Returns: boolean
+      }
+      create_csv_statement_preview: {
+        Args: {
+          actor_user: string
+          entry_rows: Json
+          import_data: Json
+          target_org: string
+        }
+        Returns: Json
       }
       create_bank_statement_preview: {
         Args: {

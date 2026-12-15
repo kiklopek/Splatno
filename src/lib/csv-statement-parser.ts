@@ -11,7 +11,13 @@ function sha256(value: Uint8Array | string) {
 // (which only applies to structured formats like GPC) is skipped for this format.
 export function parseCsvStatement(bytes: Uint8Array, custom?: {headerLine:number; map:Mapping}): GpcParseResult {
   if (bytes.byteLength === 0) throw new Error("Soubor CSV je prázdný.");
-  if(!custom && csvSource(bytes).map.direction!==undefined)throw Error("Výpis rozlišuje směr platby. Použijte volbu Jiný formát CSV a zkontrolujte sloupec směru.");
+  if (!custom) {
+    const source = csvSource(bytes);
+    if (source.split)
+      throw Error("Výpis rozlišuje příjmy a výdaje. Použijte volbu Jiný formát CSV a zkontrolujte oba sloupce.");
+    if (source.map.direction !== undefined)
+      throw Error("Výpis rozlišuje směr platby. Použijte volbu Jiný formát CSV a zkontrolujte sloupec směru.");
+  }
   const rows = parseStatementCsv(custom ? mappedCsv(bytes,custom.headerLine,custom.map) : decodeStatement(bytes).text);
 
   const entries: GpcPreviewEntry[] = rows.map((row) => ({

@@ -181,6 +181,51 @@ describe("shared workspace navigation", () => {
     expect(state.confirm).toHaveBeenCalledOnce();
     expect(state.signOut).not.toHaveBeenCalled();
   });
+  it("checks the active firm and asks before leaving for another account", async () => {
+    await render("accounting");
+    const button = container.querySelector<HTMLButtonElement>('.user-card button[aria-haspopup="dialog"]')!;
+    expect(button.getAttribute("aria-label")).toContain("Ukázková firma, Účetní");
+    await act(async () => button.click());
+    expect(state.confirm).toHaveBeenCalledWith(expect.objectContaining({
+      description: expect.stringContaining("Ukázková firma pod účtem anna@example.invalid"),
+      confirmLabel: "Odhlásit a změnit účet",
+    }));
+    expect(state.signOut).not.toHaveBeenCalled();
+  });
+  it("does not invalidate other tabs or proceed to login if changing accounts fails", async () => {
+    state.confirm.mockResolvedValue(true);
+    state.signOut.mockRejectedValue(new Error("Odhlášení se nepodařilo."));
+    await render("accounting");
+    const before = localStorage.getItem("splatno:account-change");
+    const button = container.querySelector<HTMLButtonElement>('.user-card button[aria-haspopup="dialog"]')!;
+    await act(async () => button.click());
+    expect(state.signOut).toHaveBeenCalledOnce();
+    expect(localStorage.getItem("splatno:account-change")).toBe(before);
+    expect(button.disabled).toBe(false);
+    expect(container.querySelector(".sidebar-logout-error")?.textContent).toBe("Odhlášení se nepodařilo.");
+  });
+  it("invalidates other tabs only after a successful logout and navigates to the generic login", async () => {
+    state.confirm.mockResolvedValue(true);
+    state.signOut.mockResolvedValue(undefined);
+    await render("accounting");
+    const button = container.querySelector<HTMLButtonElement>('.user-card button[aria-haspopup="dialog"]')!;
+    const replace = vi.fn();
+    const browser = window;
+    vi.stubGlobal("window", new Proxy(browser, {
+      get(target, key) {
+        return key === "location" ? {...target.location, replace} : Reflect.get(target, key, target);
+      },
+    }));
+    try {
+      await act(async () => button.click());
+      expect(state.signOut).toHaveBeenCalledOnce();
+      expect(replace).toHaveBeenCalledWith("/login");
+      expect(localStorage.getItem("splatno:account-change")).toMatch(/^\d+$/);
+    } finally {
+      vi.stubGlobal("window", browser);
+      localStorage.removeItem("splatno:account-change");
+    }
+  });
   it("reports sign-out failure and allows retrying", async () => {
     state.confirm.mockResolvedValue(true);
     state.signOut.mockRejectedValue(new Error("Odhlášení se nepodařilo."));

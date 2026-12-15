@@ -10,6 +10,8 @@ export type Invoice = {
   counterparty_ico?: string | null;
 };
 export type PreviewEntry = {
+  csv_original_id?: string | null;
+  external_id?: string | null;
   overlap_warning?: boolean;
   overlap_acknowledged_by?: string | null;
   bank_payment_id?: string | null;

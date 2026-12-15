@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountingExport } from "./accounting-export";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppFrame } from "@/components/layout/app-shell";
@@ -67,6 +68,7 @@ export function PaymentsClient({ initialData }: { initialData: PaymentsPageData 
           <Link href="/invoices/payments/archive">Platby a archiv</Link>.
         </p>
       )}
+      {!reviewActive && initialData.can_manage && <AccountingExport />}
       </div>
     </AppFrame>
   );

@@ -308,3 +308,23 @@ describe("payment matching review and existing transports", () => {
     expect(scoped(1).textContent).toContain("Firma invoice-1");
   });
 });
+
+it("loads comparisons only in open details and allows retry after a transient failure", async () => {
+  preview.entries[0].overlap_warning = true;
+  const original = mocks.fetch.getMockImplementation()!;
+  const comparison = vi.fn().mockRejectedValueOnce(Error("offline")).mockResolvedValueOnce({
+    items: [{ external_id: "TRANS-8", booked_on: "2026-12-01", amount: 100, currency: "CZK", variable_symbol: "123", counterparty_account: "123/0100", match_status: "matched", invoice_id: "invoice-1", invoice_number: "INV-888" }],
+    more: true,
+  });
+  mocks.fetch.mockImplementation((url: string, options?: { method?: string }) => url.includes("/overlap?") ? comparison(url) : original(url, options));
+  await upload();
+  expect(comparison).not.toHaveBeenCalled();
+  await action("Detail platby · řádek 1");
+  expect(comparison).toHaveBeenCalledWith("/api/payments/imports/overlap?entry_id=entry-1");
+  const button = [...document.querySelectorAll("button")].find(el=>el.textContent==="Zkusit znovu")!;
+  await act(async()=>button.click());
+  expect(document.body.textContent).toContain("TRANS-8");
+  expect(document.body.textContent).toContain("prvních 5");
+  expect(document.querySelector('a[href="/invoices/invoice-1"]')?.textContent).toContain("INV-888");
+  expect(mutations()).toEqual([]);
+});

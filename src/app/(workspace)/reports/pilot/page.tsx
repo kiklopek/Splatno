@@ -77,8 +77,8 @@ export default async function Today({
             </div>
           ))}
           <p>
-            {data.payments} nevyřešených plateb · {data.review} výpisů ke
-            kontrole
+            {data.payments ?? "?"} nevyřešených plateb · {data.review ?? "?"}{" "}
+            výpisů ke kontrole
           </p>
           <Link href="/invoices/payments">Otevřít párování plateb →</Link>
         </section>
@@ -96,6 +96,39 @@ export default async function Today({
               </div>
               <div>
                 <strong>{item.reason}</strong> {item.events[0]?.follow_on}
+                <details>
+                  <summary>
+                    {item.reminder.preview
+                      ? "Náhled upomínky"
+                      : "Co ještě ověřit"}
+                    <span style={{ fontWeight: 400 }}>
+                      {" "}
+                      · {item.reminder.blockers.length || "bez odeslání"}
+                    </span>
+                  </summary>
+                  {item.reminder.preview ? (
+                    <>
+                      <p>{item.reminder.preview}</p>
+                      <small>
+                        Ukázka bez odeslání. Před kontaktem znovu ověřte
+                        příjemce a poslední platby.
+                      </small>
+                    </>
+                  ) : (
+                    <>
+                      <ul style={{ paddingInlineStart: "1.2em" }}>
+                        {item.reminder.blockers.map((reason) => (
+                          <li key={reason}>{reason}</li>
+                        ))}
+                      </ul>
+                      {item.reminder.checkPayments && (
+                        <Link href="/invoices/payments">
+                          Zkontrolovat platby →
+                        </Link>
+                      )}
+                    </>
+                  )}
+                </details>
                 <FollowupEditor
                   key={item.events[0]?.revision ?? 0}
                   org={data.organization}

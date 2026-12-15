@@ -6,7 +6,7 @@ import {
   csvSource,
   columns,
   keys,
-  required,
+  requiredFields,
   mappedCsv,
   type Mapping,
 } from "@/lib/bank-formats/mapped-csv";
@@ -20,10 +20,34 @@ export function BankCsv({
   upload: (file: File, layout: string) => void;
   disabled: boolean;
 }) {
+  const [accounts, setAccounts] = useState<string[]>();
+  const [account, setAccount] = useState("");
+  const [accountError, setAccountError] = useState(false);
+  const [loading, setLoading] = useState(false);
+  async function loadAccounts() {
+    if (loading || accounts) return;
+    setLoading(true);
+    setAccountError(false);
+    try {
+      const response = await fetch("/api/payments/imports?accounts=1", {
+        cache: "no-store",
+      });
+      if (!response.ok) throw Error();
+      const data = await response.json();
+      if (!Array.isArray(data.accounts)) throw Error();
+      setAccounts(data.accounts);
+    } catch {
+      setAccountError(true);
+    } finally {
+      setLoading(false);
+    }
+  }
   const [file, setFile] = useState<File>();
   const [line, setLine] = useState(1);
   const [source, setSource] = useState<Source>();
   const [map, setMap] = useState<Mapping>({});
+  const [split, setSplit] = useState(false);
+  const required = requiredFields(split);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [review, setReview] = useState<{
@@ -48,6 +72,7 @@ export function BankCsv({
       if (!check) {
         const next = csvSource(bytes, line);
         setSource(next);
+        setSplit(next.split);
         setMap(next.map);
         return;
       }
@@ -59,7 +84,7 @@ export function BankCsv({
       const first = payments[0];
       if (!first) throw Error("Ve výpisu nejsou žádné příjmy.");
       setReview({
-        layout: JSON.stringify({ headerLine: line, map }),
+        layout: JSON.stringify({ headerLine: line, map, account }),
         count: payments.length,
         skipped: rows.length - payments.length,
         example: [
@@ -75,7 +100,12 @@ export function BankCsv({
     }
   }
   return (
-    <details className={s.panel}>
+    <details
+      className={s.panel}
+      onToggle={(event) => {
+        if (event.currentTarget.open) void loadAccounts();
+      }}
+    >
       <summary>Jiný formát CSV? Přiřadit sloupce</summary>
       <p>
         Vyberte export jedné banky a jednoho účtu. Kontrola proběhne v
@@ -89,11 +119,44 @@ export function BankCsv({
             accept=".csv,.txt,.tsv,text/csv"
             onChange={(e) => {
               setFile(e.target.files?.[0]);
+              setAccount("");
               setSource(undefined);
               clear();
             }}
           />
         </label>
+        {loading && <p role="status">Načítám účty firmy…</p>}
+        {accountError && (
+          <p role="alert">
+            Účty nelze načíst.{" "}
+            <button type="button" onClick={() => void loadAccounts()}>
+              Zkusit znovu
+            </button>
+          </p>
+        )}
+        {!!accounts?.length && (
+          <label>
+            Vlastní účet výpisu
+            <select
+              value={account}
+              onChange={(event) => {
+                setAccount(event.target.value);
+                clear();
+              }}
+            >
+              <option value="">Bez rozlišení účtu</option>
+              {accounts.map((value) => (
+                <option value={value} key={value}>
+                  {value}
+                </option>
+              ))}
+            </select>
+            <small>
+              Vyberte účet uvedený na výpisu. Stejná ID z jiných účtů se tím
+              odliší.
+            </small>
+          </label>
+        )}
         <label>
           Číslo řádku s názvy sloupců
           <input
@@ -122,36 +185,69 @@ export function BankCsv({
               {source.encoding.toUpperCase()} · {source.rows.length} pohybů.
               Hvězdička označuje povinná pole.
             </p>
+            <label>
+              Rozložení částek
+              <select
+                value={split ? "split" : "single"}
+                disabled={source.split}
+                onChange={(e) => {
+                  clear();
+                  const separate = e.target.value === "split";
+                  setSplit(separate);
+                  const next = { ...map };
+                  delete next.credit;
+                  delete next.debit;
+                  delete next.amount;
+                  if (!separate && source.map.amount !== undefined)
+                    next.amount = source.map.amount;
+                  setMap(next);
+                }}
+              >
+                <option value="single">Jeden sloupec s částkou</option>
+                <option value="split">Příjem a výdaj zvlášť</option>
+              </select>
+            </label>
             <div className={s.grid}>
-              {keys.map((k) => (
-                <label key={k}>
-                  {columns[k]}
-                  {required.includes(k) ? " *" : ""}
-                  <select
-                    value={map[k] ?? ""}
-                    onChange={(e) => {
-                      clear();
-                      const next = { ...map };
-                      if (e.target.value === "") delete next[k];
-                      else next[k] = Number(e.target.value);
-                      setMap(next);
-                    }}
-                  >
-                    <option value="">
-                      {required.includes(k) ? "Vyberte sloupec" : "Nepoužít"}
-                    </option>
-                    {source.headers.map((h, i) => (
-                      <option value={i} key={i}>
-                        {i + 1}. {h}
+              {keys
+                .filter((k) =>
+                  split ? k !== "amount" : k !== "credit" && k !== "debit",
+                )
+                .map((k) => (
+                  <label key={k}>
+                    {columns[k]}
+                    {required.includes(k) ? " *" : ""}
+                    <select
+                      value={map[k] ?? ""}
+                      disabled={
+                        (k === "direction" ||
+                          k === "debit" ||
+                          k === "credit") &&
+                        source.map[k] !== undefined
+                      }
+                      onChange={(e) => {
+                        clear();
+                        const next = { ...map };
+                        if (e.target.value === "") delete next[k];
+                        else next[k] = Number(e.target.value);
+                        setMap(next);
+                      }}
+                    >
+                      <option value="">
+                        {required.includes(k) ? "Vyberte sloupec" : "Nepoužít"}
                       </option>
-                    ))}
-                  </select>
-                </label>
-              ))}
+                      {source.headers.map((h, i) => (
+                        <option value={i} key={i}>
+                          {i + 1}. {h}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                ))}
             </div>
             <p>
-              U výpisu s kladnými částkami výdajů přiřaďte i směr platby. Jinak
-              budou kladné částky považované za příjmy.
+              {split
+                ? "Výdaje přeskočíme bez ohledu na znaménko. U každého pohybu ponechte druhý sloupec prázdný nebo nulový."
+                : "U výpisu s kladnými částkami výdajů přiřaďte i směr platby. Jinak budou kladné částky považované za příjmy."}
             </p>
             <button
               type="button"
@@ -166,6 +262,8 @@ export function BankCsv({
           <div role="status">
             <p>
               Příjmy {review.count} · přeskočeno {review.skipped}
+              <br />
+              Účet · {account || "bez rozlišení"}
               <br />
               První příjem · {review.example}
             </p>

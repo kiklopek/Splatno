@@ -1,3 +1,4 @@
+import { scopeCsv } from "@/lib/bank-formats/scope-csv";
 import { statementProblem } from "@/lib/bank-formats/preflight";
 import { overlapWarnings } from "@/lib/bank-formats/overlap";
 import { pilotOrg, provisioned, pilotCandidate } from "@/lib/pilot/policy";
@@ -8,7 +9,7 @@ import { canManageInvoices, getRequestIdentity } from "@/lib/auth";
 import { detectStatementFormat, resolveGpcStatement } from "@/lib/bank-formats/detect";
 import { kbEvidence, statementCurrencies } from "@/lib/bank-formats/coverage";
 import { todayInTimeZone } from "@/lib/reminders";
-import { organizationAccounts } from "@/lib/bank-accounts";
+import { canonicalAccount, organizationAccounts } from "@/lib/bank-accounts";
 import { detectOwnTransfer } from "@/lib/payment-unrelated-rows";
 import { bankName } from "@/lib/bank-formats/registry";
 import { parseCsvStatement } from "@/lib/csv-statement-parser";
@@ -41,6 +42,21 @@ export async function GET(request: Request) {
       { status: 401 },
     );
   const url = new URL(request.url);
+  if (url.searchParams.get("accounts")==="1") {
+    if (!canManageInvoices(identity.membership.role) || identity.support) return new Response(null,{status:403});
+    const org=identity.membership.organization_id;
+    const [main,other]=await Promise.all([
+      identity.service.from("organizations").select("bank_account_czk,bank_account_eur").eq("id",org).single(),
+      identity.service.from("organization_bank_accounts").select("account,currency",{count:"exact"}).eq("organization_id",org),
+    ]);
+    if(main.error||other.error||!main.data||other.count!==other.data?.length)return apiError(request,"Účty firmy nelze načíst.",503,"statement_accounts_unavailable");
+    const choices=new Map<string,string>();
+    for(const row of organizationAccounts(main.data,other.data??[])){
+      const iban=canonicalAccount(row.account);
+      if(iban)choices.set(iban,row.account);
+    }
+    return NextResponse.json({accounts:Array.from(choices.values())},{headers:{"Cache-Control":"private, no-store"}});
+  }
   const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
   const pageSize = 20;
   const from = (page - 1) * pageSize;
@@ -155,6 +171,7 @@ export async function POST(request: Request) {
     // (eurový účet → EUR). Dřív byl každý GPC výpis v CZK, takže 1 000 EUR
     // zaplatilo fakturu na 1 000 Kč. Neznámý účet zůstává v CZK, ale import
     // hlásí neshodu účtu a automatika ho bez člověka nezaúčtuje.
+    const csvIds=sourceFormat==="csv" ? scopeCsv(parsed,custom?.account,organizationAccounts(company,extraAccounts)) : null;
     const currencies = statementCurrencies(parsed.accountNumber, organizationAccounts(company, extraAccounts));
     const statementCurrency = currencies.length === 1 ? currencies[0] : null;
     const evidence = gpc?.verified && gpc.bankCode === "0100" && gpc.dialect === "km" ? kbEvidence(bytes) : null;
@@ -363,6 +380,7 @@ export async function POST(request: Request) {
         ...(sourceFormat === "camt053" ? { bank_reference: entry.payment?.bank_reference ?? null, provenance: entry.provenance ?? null } : {}),
         disposition: entry.disposition,
         reason: entry.reason ?? null,
+        ...(csvIds?.size && entry.payment ? {csv_original_id:csvIds.get(entry.payment.external_id)} : {}),
         external_id: entry.payment?.external_id ?? null,
         booked_on: entry.payment?.booked_on ?? null,
         amount: entry.payment?.amount ?? null,
@@ -398,7 +416,7 @@ export async function POST(request: Request) {
         "Originální soubor se nepodařilo uložit do soukromého archivu.",
       );
     const { data, error } = await identity.service.rpc(
-      sourceFormat === "camt053" ? "create_camt_statement_preview" : "create_bank_statement_preview",
+      sourceFormat === "camt053" ? "create_camt_statement_preview" : sourceFormat==="csv" ? "create_csv_statement_preview" : "create_bank_statement_preview",
       {
         target_org: org,
         actor_user: identity.user.id,
@@ -420,6 +438,7 @@ export async function POST(request: Request) {
       },
     );
     if (error) {
+      if(error.message.includes("csv_account_changed")) throw Error("Tento soubor již byl nahrán s jinou volbou účtu. Zkontrolujte původní výpis v historii.");
       // Content-addressed paths are shared by concurrent imports. A failed
       // request must not delete the original another request just committed.
       throw new Error(

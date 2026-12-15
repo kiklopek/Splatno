@@ -647,3 +647,43 @@
   .shell main dialog[open] { animation: workEnter 180ms ease-out; }
   @keyframes workEnter { from { opacity: 0; translate: 0 4px; } }
 }
+
+.shell.shell :global(.sidebar) button.companySwitch {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  min-height: 24px;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: #17613f;
+  letter-spacing: normal;
+  text-align: left;
+}
+.shell.shell button.companySwitch small {
+  min-width: 0;
+  margin: 0;
+}
+.shell.shell button.companySwitch::after {
+  content: "⇄";
+  flex: none;
+  font-size: 15px;
+}
+.shell.shell button.companySwitch:hover small {
+  text-decoration: underline;
+}
+.shell.shell button.companySwitch:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+@media (pointer: coarse) {
+  .shell.shell :global(.sidebar) button.companySwitch {
+    min-height: 44px;
+  }
+}

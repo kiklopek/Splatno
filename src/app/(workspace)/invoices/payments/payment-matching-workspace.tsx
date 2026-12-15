@@ -1,5 +1,6 @@
 "use client";
 
+import { OverlapDetails } from "./overlap-details";
 import { ExactMoney } from "@/components/money-amount";
 
 import { CloseIcon } from "@/components/close-icon";
@@ -44,12 +45,13 @@ function SelectAll({ checked, mixed, disabled, onChange }: { checked: boolean; m
   return <input ref={ref} type="checkbox" aria-label="Vybrat vše na aktuální stránce" checked={checked} disabled={disabled} onChange={event => onChange(event.target.checked)}/>;
 }
 
-function PaymentDetails({ entry, data }: { entry: PreviewEntry; data: Props }) {
+function PaymentDetails({ entry, data, interactive = false }: { entry: PreviewEntry; data: Props; interactive?: boolean }) {
   const reason = entry.bank_payment_id ? data.matchReasons[entry.bank_payment_id] : null;
   const persisted = data.loadedEntries[entry.fingerprint];
   const own = persisted ? data.ownTransfers[persisted.id] : null;
   return <div className={styles.paymentDetail}>
     <dl>
+      {entry.overlap_warning && <><dt>ID pohybu</dt><dd>{persisted?.csv_original_id || entry.csv_original_id || persisted?.external_id || entry.external_id || "Neuvedeno"}</dd></>}
       <dt>Datum</dt><dd>{paymentDate(entry.booked_on)}</dd>
       <dt>Částka</dt><dd>{entry.amount == null ? "—" : entry.currency ? <ExactMoney value={Number(entry.amount)} currency={entry.currency} /> : `${Number(entry.amount).toLocaleString("cs-CZ")} · měna neuvedena`}</dd>
       <dt>Protistrana</dt><dd>{entry.counterparty_name || "Neznámý plátce"}</dd>
@@ -63,6 +65,7 @@ function PaymentDetails({ entry, data }: { entry: PreviewEntry; data: Props }) {
       {entry.processing_error && activeProcessingError(entry) && <><dt>Chyba zpracování</dt><dd>{reconciliationError(entry.processing_error).error}</dd></>}
       {entry.overlap_warning && <><dt>Možná duplicita</dt><dd>{entry.overlap_acknowledged_by ? "Kontrola původní transakce potvrzena." : "Porovnejte ID pohybu, datum, částku a účet s původním výpisem."}</dd></>}
     </dl>
+    {interactive && data.canManage && persisted && entry.overlap_warning && !entry.bank_payment_id && !entry.unrelated_at && data.preview.import.status === "review" && <OverlapDetails key={persisted.id} entryId={persisted.id}/>}
     {entry.proposed_invoice_ids.length > 0 && <div className={styles.proposalDetails}><strong>Navržené faktury</strong>{entry.proposed_invoice_ids.map(id => {
       const invoice = data.invoiceById.get(id);
       return <p key={id}>{invoice ? <>{invoice.invoice_number} · {invoice.counterparty_name} · <ExactMoney value={Number(invoice.amount) - Number(invoice.paid_amount)} currency={invoice.currency} /></> : id}</p>;
@@ -102,7 +105,7 @@ function PaymentRow({ entry, data, checked, onToggle }: { entry: PreviewEntry; d
     </div>
     <span className={styles.infoWrap}>
       <MatchingPopover label={`Detail platby · řádek ${entry.line_number}`} className={styles.infoButton} trigger={<span aria-hidden="true">i</span>}>
-        {() => <PaymentDetails entry={entry} data={data}/>}
+        {() => <PaymentDetails entry={entry} data={data} interactive/>}
       </MatchingPopover>
       <span id={hoverId} role="tooltip" className={styles.hoverInfo}><PaymentDetails entry={entry} data={data}/></span>
     </span>
@@ -161,7 +164,7 @@ function PaymentRow({ entry, data, checked, onToggle }: { entry: PreviewEntry; d
       {open ? <button type="button" className={styles.primary} disabled={!eligible} title="Uložit kontrolu přiřazení. Samotné zaúčtování provedete akcí Zaúčtovat výpis." onClick={() => data.onSaveRows([key])}>{saved ? "Potvrzeno" : data.working ? "Čekejte…" : "Potvrdit"}</button> : <span className={styles.finished}>{entry.bank_payment_id ? "Zaúčtováno" : dispositionLabels[entry.disposition]}</span>}
       <MatchingPopover label={`Akce platby · řádek ${entry.line_number}`} trigger={<Icon name="more"/>} className={styles.rowMenu}>
         {close => <div className={styles.menu}>
-          <MatchingPopover label={`Detail platby · řádek ${entry.line_number}`} trigger="Zobrazit detail platby">{() => <PaymentDetails entry={entry} data={data}/>}</MatchingPopover>
+          <MatchingPopover label={`Detail platby · řádek ${entry.line_number}`} trigger="Zobrazit detail platby">{() => <PaymentDetails entry={entry} data={data} interactive/>}</MatchingPopover>
           {editable && <>
             <button type="button" onClick={() => { close(); edit(); }}>Změnit přiřazení</button>
             {ids.length > 0 && <button type="button" disabled={Boolean(data.blockedReason)} onClick={() => { close(); data.onClearAssignment(entry); }}>Odstranit přiřazení</button>}

@@ -60,3 +60,28 @@ Další práce pro Codex nebo při převzetí pro Claude. Upozornění na překr
 Noční automatizace ukončena po ověření času. Na pilotní větvi je připravena databázová část srovnání překryvů. Migrace 20261215060000_statement_overlap_details.sql omezuje blokaci na aktivní nevyřešené položky a přidává statement_overlap_details pro stejnou firmu, správce nebo účetní. Na dočasném PostgreSQL prošlo všech 76 migrací, 36 SQL testů i souběžné scénáře scripts/test-bank-rpc-concurrency.mjs. Testovací cluster vypnut.
 
 Zbývá typ v src/types/database.ts, GET pro přihlášeného člena s kontrolou role a organizace odvozenou ze session a komponenta v PaymentDetails. Nevolat API při hoveru ani v neviditelném tooltipu. Zobrazit pět kandidátů a při šestém upozornit na zkrácení. Doplnit test zahozeného a nesouvisejícího řádku, mezifiremní izolace a kontrolu na telefonu. Žádné produkční migrace ani nasazení.
+
+## Devátá fáze · identita CSV, export a připravenost upomínek (Claude, 15. 12. odpoledne)
+
+Codex narazil na limit využití hned na začátku úkolu Fio + POHODA. Proběhlo jen vyhledávání v dokumentaci, žádný kód pro Fio ani POHODU nevznikl.
+
+Hotovo a pokryto testy:
+- src/lib/bank-formats/csv-identity.ts: external_id = csv1- + sha256(kanonický IBAN, měna, původní ID). Bez ověřeného účtu nic nespočítá. classifyCsvIdentity vrací new / duplicate / legacy_review a starý pohyb nikdy tiše nesloučí. Používá ho scope-csv.ts.
+- Účetní export (payment-accounting.ts, api/payments/accounting-export): u scoped CSV ukazuje původní ID, na konci přibyly sloupce Interní reference a Účet výpisu. Původ se ověří přepočtem hashe, při nesouladu odpoví 503 a soubor nevznikne. Firma se filtruje v dotazu a znovu ověřuje u každého řádku i importu. Bez sloupce csv_original_id v DB (42703, PGRST200, PGRST204) se vrací starší formát, a to jen od první stránky. Nově se odmítá neznámý match_status, přiřazení u unmatched a stejná faktura dvakrát v jedné platbě.
+- reminder-readiness.ts: neplatné „dnes“ a nenačtené počty (undefined, NaN, záporné, neceločíselné) blokují náhled upomínky.
+
+Ověřeno: tsc, check-migrations (78), vitest 283 souborů / 2600 testů, ESLint změněných souborů. Embed sources (bank_statement_entries_bank_payment_id_fkey) ani migrace 20261215070000_csv_identity.sql a 20261215080000_pilot_corrections.sql zatím neprošly proti skutečné Supabase ani dočasnému PostgreSQL. SQL testy v supabase/tests nebyly spuštěny.
+
+Rozpracováno Codexem a commitováno beze změny (testy, tsc i lint procházejí, věcně nekontrolováno): overlap-details.tsx a overlap/route.ts, customer-preview.tsx, accounting-export.tsx, navigace v app-shell, pilot_corrections.
+
+Rizika z revize měn podle priority:
+1. Běžné CSV bez vybraného účtu není reviewOnly. U firmy mimo pilot s PAYMENT_RECONCILIATION_MODE=automatic by se mohlo automaticky zaúčtovat v měně, kterou účet nepřijal. Doporučení: neověřené CSV vždy jen ke kontrole.
+2. resolveConfiguredAccountForCurrencies ukazuje hlavní účet dané měny, ne účet výpisu.
+3. statementCurrencyFor u jednoho IBAN ve dvou měnách tiše vrátí první měnu, správně by měla vrátit null.
+4. accountHealth o víkendu nikdy neukáže zelenou.
+
+Další kroky v tomto pořadí:
+1. Opravit riziko 1 s testem.
+2. Dokončit a ověřit osmou fázi (detail překryvu).
+3. Spustit SQL testy a migrace na dočasném PostgreSQL.
+4. Fio + POHODA, jen se syntetickými daty: profil importu Fio (GPC, CSV, CAMT) a export dokladů do XML pro POHODU jako soubor. Bez Fio API tokenu a bez zápisu do účetnictví.

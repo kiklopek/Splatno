@@ -107,3 +107,13 @@ describe("parseCsvStatement s exportem banky", () => {
     expect(result.entries[0].reason).toMatch(/měn/i);
   });
 });
+
+it("requires explicit mapping for split directions even alongside an unsigned total", () => {
+  const data = bytes("ID transakce;Datum;Částka;Měna;Kredit;Debet\nTX1;1.12.2026;100;CZK;;100");
+  expect(() => parseCsvStatement(data)).toThrow(/příjmy a výdaje/);
+  const review = parseCsvStatement(data, {
+    headerLine: 1,
+    map: { id: 0, date: 1, currency: 3, credit: 4, debit: 5 },
+  });
+  expect(review.totals).toEqual({ accepted: 0, ignored: 1, errors: 0 });
+});

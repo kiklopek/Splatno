@@ -1,6 +1,6 @@
 import { accountHealth } from "../bank-formats/coverage";
 import { organizationAccounts } from "../bank-accounts";
-import { followupLabel } from "./followup";
+import { reminderReadiness } from "./reminder-readiness";
 import type { RequestIdentity } from "@/lib/auth";
 import { todayInTimeZone } from "../reminders";
 import { provisioned } from "./policy";
@@ -8,6 +8,8 @@ import { provisioned } from "./policy";
 export async function today(identity: RequestIdentity, page = 1) {
   const { service, membership } = identity;
   const org = membership.organization_id;
+  const now = new Date();
+  const day = todayInTimeZone(now);
   const [company, extra, statements, payments, review, bills] =
     await Promise.all([
       service
@@ -50,7 +52,7 @@ export async function today(identity: RequestIdentity, page = 1) {
         )
         .eq("organization_id", org)
         .in("status", ["pending", "overdue"])
-        .lt("due_date", todayInTimeZone())
+        .lt("due_date", day)
         .order("due_date")
         .order("id")
         .range((page - 1) * 50, page * 50 - 1),
@@ -65,21 +67,20 @@ export async function today(identity: RequestIdentity, page = 1) {
     targets: (bills.data ?? []).map((b) => b.id),
   });
   if (history.error) throw Error("Historii nelze ověřit.");
-  const day = todayInTimeZone();
   const limited =
     statements.count !== statements.data?.length ||
     extra.count !== extra.data?.length;
   const accounts = accountHealth(
     organizationAccounts(company.data, extra.data ?? []),
     statements.data ?? [],
-    new Date(),
+    now,
     limited,
   );
   const stale =
     !accounts.length ||
     accounts.some((account) => !account.current) ||
-    !!review.count ||
-    !!payments.count;
+    review.count !== 0 ||
+    payments.count !== 0;
   return {
     accounts,
     organization: org,
@@ -102,20 +103,16 @@ export async function today(identity: RequestIdentity, page = 1) {
         events,
         updated: b.updated_at,
         customer: b.counterparty_name,
-        balance: Math.round((b.amount - b.paid_amount) * 100) / 100,
         currency: b.currency,
         id: b.id,
         number: b.invoice_number,
         due: b.due_date,
-        reason:
-          followupLabel(events[0], day) ??
-          (b.reminders_paused
-            ? "Pozastaveno"
-            : !b.counterparty_email?.trim()
-              ? "Doplnit kontakt"
-              : stale || payments.count || review.count
-                ? "Ověřit úhradu"
-                : "Zkontrolovat splatnost"),
+        ...reminderReadiness(b, events[0], {
+          day,
+          accounts,
+          review: review.count,
+          payments: payments.count,
+        }),
       };
     }),
   };

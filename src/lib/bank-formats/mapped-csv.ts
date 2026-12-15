@@ -1,9 +1,15 @@
-import { splitCsvRow, MAX_GPC_IMPORT_ROWS } from "../payment-import";
+import {
+  parseBankAmount,
+  splitCsvRow,
+  MAX_GPC_IMPORT_ROWS,
+} from "../payment-import";
 
 export const columns = {
   id: "ID transakce",
   date: "Datum zaúčtování",
   amount: "Částka",
+  credit: "Příjem",
+  debit: "Výdaj",
   currency: "Měna",
   vs: "Variabilní symbol",
   name: "Protistrana",
@@ -13,7 +19,11 @@ export const columns = {
 };
 export type Key = keyof typeof columns;
 export const keys = Object.keys(columns) as Key[];
-export const required: Key[] = ["id", "date", "amount", "currency"];
+export function requiredFields(split: boolean): Key[] {
+  return split
+    ? ["id", "date", "credit", "debit", "currency"]
+    : ["id", "date", "amount", "currency"];
+}
 export type Mapping = Partial<Record<Key, number>>;
 const aliases: Record<Key, string[]> = {
   id: [
@@ -32,6 +42,24 @@ const aliases: Record<Key, string[]> = {
     "booking date",
     "datum provedení",
     "datum účtování",
+  ],
+  credit: [
+    "příjmy",
+    "kredit",
+    "kreditní částka",
+    "příchozí částka",
+    "credit",
+    "credit amount",
+    "money in",
+  ],
+  debit: [
+    "výdaje",
+    "debet",
+    "debetní částka",
+    "odchozí částka",
+    "debit",
+    "debit amount",
+    "money out",
   ],
   amount: ["amount", "objem", "částka transakce", "částka v měně účtu"],
   currency: ["currency", "měna účtu", "měna transakce"],
@@ -119,11 +147,13 @@ export function csvSource(bytes: Uint8Array, headerLine = 1) {
     const hits = headers.flatMap((h, i) =>
       names.includes(normalize(h)) ? [i] : [],
     );
-    if (key === "direction" && hits.length > 1)
+    if (["direction", "debit", "credit"].includes(key) && hits.length > 1)
       throw Error("Soubor obsahuje více sloupců směru platby.");
     if (hits.length === 1) map[key] = hits[0];
   }
-  return { headers, delimiter, rows, map, encoding };
+  const split = map.credit !== undefined || map.debit !== undefined;
+  if (split) delete map.amount;
+  return { headers, delimiter, rows, map, encoding, split };
 }
 export function mappedCsv(bytes: Uint8Array, headerLine: number, map: Mapping) {
   const source = csvSource(bytes, headerLine);
@@ -134,6 +164,10 @@ export function mappedCsv(bytes: Uint8Array, headerLine: number, map: Mapping) {
     Object.keys(map).some((k) => !keys.includes(k as Key))
   )
     throw Error("Neplatné nastavení CSV.");
+  const split = map.credit !== undefined || map.debit !== undefined;
+  if (split && map.amount !== undefined)
+    throw Error("Vyberte buď společnou částku, nebo příjem a výdaj zvlášť.");
+  const required = requiredFields(split);
   const used = Object.values(map);
   if (
     used.some(
@@ -144,12 +178,15 @@ export function mappedCsv(bytes: Uint8Array, headerLine: number, map: Mapping) {
   )
     throw Error("Přiřaďte každému povinnému poli jiný sloupec.");
   if (
-    source.map.direction !== undefined &&
-    map.direction !== source.map.direction
+    (["direction", "credit", "debit"] as const).some(
+      (k) => source.map[k] !== undefined && map[k] !== source.map[k],
+    )
   )
     throw Error("Zkontrolujte přiřazení směru platby.");
   const quote = (s: string) => '"' + s.replaceAll('"', '""') + '"';
-  const output = keys.filter((k) => k !== "direction");
+  const output = keys.filter(
+    (k) => k !== "direction" && k !== "credit" && k !== "debit",
+  );
   const seen = new Set<string>();
   const rows = source.rows.map((line, i) => {
     const values = splitCsvRow(line, source.delimiter);
@@ -161,27 +198,71 @@ export function mappedCsv(bytes: Uint8Array, headerLine: number, map: Mapping) {
     if (!value("id") || seen.has(value("id")))
       throw problem("chybějící nebo duplicitní ID.");
     seen.add(value("id"));
-    const amount = value("amount").replace(/\s/g, "");
-    if (!/^[+-]?\d[\d.,]*$/.test(amount)) throw problem("nečitelná částka.");
-    let debit = false;
-    if (map.direction !== undefined) {
-      const d = normalize(value("direction"));
-      debit = ["debet", "debit", "d", "dbit", "odchozi", "vydej"].includes(d);
+    function readAmount(raw: string) {
+      const n = parseBankAmount(raw);
+      // The shared statement parser reports ambiguous signed amounts on
+      // their individual rows. Never coerce one side of a split into zero.
+      if (!split && /^[+-]?\d[\d.,]*$/.test(raw) && Number.isNaN(n)) return n;
+      // Never strip arbitrary characters or round fractional cents. A single
+      // thousands separator such as 1,000 remains ambiguous without a locale.
       if (
-        !debit &&
-        (!["kredit", "credit", "c", "crdt", "prichozi", "prijem"].includes(d) ||
-          amount.startsWith("-"))
+        !/^[+-]?(?:\d+|\d{1,3}(?:[ \u00a0\u202f]\d{3})+)(?:[.,]\d{1,2})?$|^[+-]?\d{1,3}(?:,\d{3})+(?:\.\d{1,2})?$|^[+-]?\d{1,3}(?:\.\d{3})+(?:,\d{1,2})?$/.test(
+          raw,
+        )
+      )
+        throw problem("nečitelná nebo nejednoznačná částka.");
+      if (!Number.isFinite(n) || Math.abs(n) > 999_999_999_999.99)
+        throw problem("neplatná nebo nejednoznačná částka.");
+      return n;
+    }
+    let amount = value("amount");
+    if (split) {
+      const credit = value("credit"),
+        debit = value("debit");
+      const incoming = credit ? readAmount(credit) : 0;
+      const outgoing = debit ? readAmount(debit) : 0;
+      if (
+        (!credit && !debit) ||
+        (incoming !== 0 && outgoing !== 0) ||
+        incoming < 0
+      )
+        throw problem(
+          "zkontrolujte příjem a výdaj. Částka smí být jen v jednom sloupci.",
+        );
+      amount =
+        outgoing !== 0 ? "-" + debit.replace(/^[+-]/, "") : credit || "0";
+    }
+    const n = readAmount(amount);
+    if (map.direction !== undefined) {
+      const raw = value("direction");
+      const d = normalize(raw);
+      const debit = [
+        "debet",
+        "debit",
+        "d",
+        "dbit",
+        "odchozi",
+        "vydej",
+      ].includes(d);
+      const credit = [
+        "kredit",
+        "credit",
+        "c",
+        "crdt",
+        "prichozi",
+        "prijem",
+      ].includes(d);
+      if (
+        !/^\p{L}+$/u.test(raw) ||
+        (!debit && !credit) ||
+        (credit && n < 0) ||
+        (debit && n > 0 && (split || amount.startsWith("+")))
       )
         throw problem("nejasný směr platby.");
+      if (debit) amount = "-" + amount.replace(/^[+-]/, "");
     }
     return output
-      .map((k) =>
-        quote(
-          k === "amount" && debit
-            ? "-" + amount.replace(/^[+-]/, "")
-            : value(k),
-        ),
-      )
+      .map((k) => quote(k === "amount" ? amount : value(k)))
       .join(";");
   });
   return [output.map((k) => columns[k]).join(";"), ...rows].join("\n");
