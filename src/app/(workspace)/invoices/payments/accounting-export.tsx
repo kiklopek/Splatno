@@ -8,30 +8,43 @@ export function AccountingExport() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
-  async function download() {
+  const [skipped, setSkipped] = useState<{ invoice_number: string; reason: string }[]>([]);
+  async function download(kind: "csv" | "pohoda" = "csv") {
     if (busy || !/^20\d{2}-(0[1-9]|1[0-2])$/.test(month)) return;
     setBusy(true);
     setError("");
     setDone(false);
+    setSkipped([]);
+    const pohoda = kind === "pohoda";
     try {
       const response = await fetch(
-        "/api/payments/accounting-export?month=" + month,
+        (pohoda ? "/api/invoices/pohoda-export?month=" : "/api/payments/accounting-export?month=") + month,
         { cache: "no-store" },
       );
       if (!response.ok) {
         const problem = await response.json().catch(() => null);
         if (typeof problem?.error === "string") {
           setError(problem.error);
+          if (Array.isArray(problem.skipped)) setSkipped(problem.skipped);
           return;
         }
         throw Error();
       }
-      if (!response.headers.get("content-type")?.startsWith("text/csv"))
-        throw Error();
+      const type = response.headers.get("content-type") ?? "";
+      if (!type.startsWith(pohoda ? "application/xml" : "text/csv")) throw Error();
+      if (pohoda) {
+        try {
+          setSkipped(JSON.parse(decodeURIComponent(response.headers.get("X-Splatno-Skipped") ?? "[]")));
+        } catch {
+          setSkipped([]);
+        }
+      }
       const url = URL.createObjectURL(await response.blob());
       const link = document.createElement("a");
       link.href = url;
-      link.download = "splatno-platby-" + month + ".csv";
+      link.download = pohoda
+        ? "splatno-pohoda-faktury-" + month + ".xml"
+        : "splatno-platby-" + month + ".csv";
       document.body.append(link);
       link.click();
       link.remove();
@@ -52,6 +65,10 @@ export function AccountingExport() {
         Bankovní i ručně zadané úhrady podle data zaúčtování. CSV obsahuje
         aktuální přiřazení k fakturám a nepřiřazené částky. U rozdělené platby
         je celková částka jen na prvním řádku.
+      </p>
+      <p>
+        XML pro POHODU obsahuje faktury vystavené ve Splatnu podle data
+        vystavení. Faktury, které už v POHODĚ jsou, POHODA při importu odmítne.
       </p>
       <form
         onSubmit={(event) => {
@@ -80,6 +97,9 @@ export function AccountingExport() {
         <button type="submit" disabled={busy || !month}>
           {busy ? "Připravuji…" : "Stáhnout CSV"}
         </button>
+        <button type="button" disabled={busy || !month} onClick={() => void download("pohoda")}>
+          XML pro POHODU
+        </button>
       </form>
       {error && (
         <p className="form-error" role="alert">
@@ -87,6 +107,18 @@ export function AccountingExport() {
         </p>
       )}
       {done && <p role="status">Soubor je připravený ke stažení.</p>}
+      {skipped.length > 0 && (
+        <div role="status">
+          <p>Tyto faktury v souboru nejsou:</p>
+          <ul>
+            {skipped.map((item) => (
+              <li key={item.invoice_number}>
+                {item.invoice_number}: {item.reason}
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </details>
   );
 }
