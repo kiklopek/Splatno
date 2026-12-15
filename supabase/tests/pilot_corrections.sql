@@ -42,12 +42,22 @@ begin
    end if;
    outcome:=public.reconcile_bank_statement(org,actor,imp,1,k<>2,false);
    if outcome->>'imported' is distinct from '1' then raise exception 'import failed %',outcome; end if;
+   -- The assignment has to be on record from the first successful reconcile, not
+   -- only once the idempotent repeat below has run over the same entry.
+   if k>=3 and not exists(select 1 from public.pilot_corrections
+     where organization_id=org and invoice_id=bill and event_type='allocated')
+   then raise exception 'assignment not captured on first reconcile %',k; end if;
    perform public.reconcile_bank_statement(org,actor,imp,1,k<>2,false);
    select id,bank_payment_id into strict allocation,pay from public.bank_payment_allocations
      where statement_entry_id=entry and is_committed;
    update public.bank_payment_allocations set amount=amount where id=allocation;
    if k=3 then perform public.release_statement_entry(org,actor,entry);
    else perform public.unassign_bank_payment_allocations(org,pay,actor); end if;
+   -- The allocation is removed before the payment, even on release.
+   if (select array_agg(snapshot->>'currency') from public.payment_allocation_events
+         where organization_id=org and allocation_id=allocation and operation='DELETE'
+           and snapshot->>'is_committed'='true') is distinct from array['CZK']
+   then raise exception 'missing or repeated reversal currency %',k; end if;
    if k<=2 then
      if exists(select 1 from public.pilot_corrections where organization_id=org) then raise exception 'non-pilot event'; end if;
    elsif (select array_agg(event_type order by id) from public.pilot_corrections where organization_id=org

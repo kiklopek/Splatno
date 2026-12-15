@@ -88,6 +88,19 @@ export type Database = {
         }
         Relationships: []
       }
+      payment_allocation_events: {
+        Row: {
+          id: number
+          organization_id: string
+          allocation_id: string
+          operation: string
+          recorded_at: string
+          snapshot: Json
+        }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       bank_payment_allocations: {
         Row: {
           amount: number

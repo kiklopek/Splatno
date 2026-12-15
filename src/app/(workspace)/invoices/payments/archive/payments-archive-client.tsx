@@ -13,6 +13,7 @@ import { apiFetch } from "@/lib/api-client";
 import type { PaymentsPageData, PaymentsPagePayment, PaymentsPageOpenInvoice } from "@/lib/payments-page-data";
 import { proposePaymentMatch } from "@/lib/payment-matching";
 import { StatementArchive } from "./statement-archive";
+import { ReversalHistory } from "./reversal-history";
 import { PaymentAssistancePanel } from "./payment-assistance-panel";
 
 type SavedPayment = PaymentsPagePayment;
@@ -373,6 +374,7 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
       </section>
 
       {canManage && initialData.assistance_flags && initialData.assistance_flags.mode !== "off" && <PaymentAssistancePanel flags={initialData.assistance_flags} payments={history} onConfirmed={refreshPayments} />}
+      {canManage && <ReversalHistory />}
       <StatementArchive />
     </AppFrame>
   );
