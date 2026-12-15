@@ -108,3 +108,6 @@ Další kroky:
 
 ## Jedenáctá fáze · kontrola měsíčního exportu
 Panel účetní vyžádá report=full. Jeden multipart obsahuje XML, počet zahrnutých faktur a všechny výjimky pro vystavené faktury. Přímý export dál vrací XML, náhled výjimek v hlavičce do 4096 znaků a celkový počet X-Splatno-Skipped-Count. Test se 75 výjimkami porovnává i shodu bajtů XML. Zbývá ověřit v reálné POHODĚ a s výpisem pilotní firmy.
+
+## Dvanáctá fáze · kontrola návrhů plateb
+Přesný součet bez odkazu na doklad s odpovídajícím VS nemá přebít jeho částečnou úhradu ani přeplatek. Při změně výběru se ruší souhlas a skryté rozdělení částek. UI vypisuje doplatek či nepřiřazený přebytek. 186 cílených testů, lint a tsc prošly. Další kontrola v oddělené DB má ověřit souběh více úhrad téže faktury a vrácení přiřazení.

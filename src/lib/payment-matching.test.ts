@@ -141,3 +141,15 @@ describe("payment matching", () => {
     ).toEqual(["9999"]);
   });
 });
+
+it.each([60, 140])("keeps the referenced invoice for a payment of %i even if another balance fits", amount => {
+  expect(proposePaymentMatch({ amount, currency: "CZK", variable_symbol: "42" }, [
+    invoice("A", 125, { paid_amount: 25 }), invoice("B", amount, { variable_symbol: "99" }),
+  ])).toMatchObject({ kind: "manual", confidence: "review", invoiceIds: ["A"] });
+});
+
+it("does not substitute payer history for multiple matching symbols", () => {
+  expect(proposePaymentMatch({ amount: 40, currency: "CZK", variable_symbol: "42" }, [
+    invoice("A", 100), invoice("B", 80), invoice("C", 40, { variable_symbol: "99" }),
+  ], ["123"])).toMatchObject({ kind: "ambiguous", confidence: "review", invoiceIds: [] });
+});

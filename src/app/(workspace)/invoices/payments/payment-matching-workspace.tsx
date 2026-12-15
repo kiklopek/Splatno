@@ -12,7 +12,7 @@ import { OWN_TRANSFER_LABEL, UNRELATED_LABEL } from "@/lib/payment-unrelated-row
 import { reconciliationError } from "@/lib/reconciliation-errors";
 import { MatchingDropdown, MatchingPopover, MatchingStatus } from "./payment-matching-popover";
 import { MatchingNotice } from "./payment-matching-notice";
-import { activeProcessingError, isOpenPayment, matchingState, paymentDate, paymentMatchesQuery, paymentMoney } from "./payment-matching-presentation";
+import { allocationLabel, activeProcessingError, isOpenPayment, matchingState, paymentDate, paymentMatchesQuery, paymentMoney } from "./payment-matching-presentation";
 import type { Invoice, Preview, PreviewEntry, PersistedPreviewEntry } from "./payment-matching-types";
 import styles from "./payment-matching.module.css";
 
@@ -160,7 +160,7 @@ function PaymentRow({ entry, data, checked, onToggle }: { entry: PreviewEntry; d
             <p className={styles.hint}>Součet částek musí odpovídat platbě.</p>
             {info.values.map(invoice => <label key={invoice.id}><span>Faktura {invoice.invoice_number}</span><input aria-label={`Částka k faktuře ${invoice.invoice_number}`} type="number" min="0.01" step="0.01" max={Math.max(0, Number(invoice.amount) - Number(invoice.paid_amount))} value={data.allocationAmounts[key]?.[invoice.id] ?? Math.max(0, Number(invoice.amount) - Number(invoice.paid_amount))} disabled={!editable} onChange={event => data.onAllocation(key, invoice.id, Number(event.target.value))}/></label>)}
           </fieldset>}
-          {info.values.length === 1 && (info.difference !== 0 || data.partial[key]) && <label className={styles.partial}><input type="checkbox" checked={Boolean(data.partial[key])} disabled={!editable} onChange={event => data.onPartial(key, event.target.checked)}/>Povolit výslovnou částečnou úhradu této faktury</label>}
+          {info.values.length === 1 && (info.difference !== 0 || data.partial[key]) && <label className={styles.partial}><input type="checkbox" checked={Boolean(data.partial[key])} disabled={!editable} onChange={event => data.onPartial(key, event.target.checked)}/>{allocationLabel(Number(entry.amount), info.values[0])}</label>}
           <p className={`${styles.balance} ${info.difference !== 0 ? styles.unbalanced : ""}`}>{info.values.length ? `Platba ${paymentMoney(Number(entry.amount), entry.currency || "CZK")} · vybráno ${paymentMoney(info.allocated, entry.currency || "CZK")} · rozdíl ${paymentMoney(info.difference, entry.currency || "CZK")}` : "Vyberte fakturu, nebo při konečném zaúčtování ponechte platbu nespárovanou."}</p>
           <button type="button" className={styles.primary} onClick={close}>Hotovo</button>
         </>}

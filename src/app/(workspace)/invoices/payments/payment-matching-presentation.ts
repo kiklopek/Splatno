@@ -39,3 +39,11 @@ export function paymentMatchesQuery(entry: PreviewEntry, query: string) {
   return [entry.counterparty_name, entry.variable_symbol, entry.counterparty_account, entry.amount == null ? null : String(entry.amount), entry.amount == null ? null : paymentMoney(Number(entry.amount), entry.currency || "CZK")]
     .some(value => value != null && normalize(value).includes(needle));
 }
+
+export function allocationLabel(payment: number, invoice: Invoice) {
+  const difference = minorUnits(payment) - (minorUnits(invoice.amount) - minorUnits(invoice.paid_amount));
+  const amount = paymentMoney(Math.abs(difference) / 100, invoice.currency);
+  if (difference > 0) return `Uhradit fakturu a ponechat přeplatek ${amount} nepřiřazený`;
+  if (difference < 0) return `Potvrdit částečnou úhradu. K doplacení zůstane ${amount}.`;
+  return "Potvrdit přiřazení platby";
+}

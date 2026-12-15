@@ -677,7 +677,18 @@ export function GpcImportPanel({
     onAcknowledgeOverlap={entry => void acknowledgeOverlap(entry)}
     onClearAssignment={entry => void clearAssignment(entry)}
     allocationInfo={allocationInfo} canConfirm={canConfirm}
-    onSelected={(key, ids) => { touch(key); setSelected(current => ({ ...current, [key]: ids })); }}
+    onSelected={(key, ids) => {
+      touch(key);
+      setSelected(current => ({ ...current, [key]: ids }));
+      // Souhlas patří konkrétnímu výběru, ne celému řádku výpisu.
+      setPartial(current => ({ ...current, [key]: false }));
+      setAllocationAmounts(current => ({
+        ...current,
+        [key]: ids.length > 1
+          ? Object.fromEntries(Object.entries(current[key] ?? {}).filter(([id]) => ids.includes(id)))
+          : {},
+      }));
+    }}
     onPartial={(key, value) => { touch(key); setPartial(current => ({ ...current, [key]: value })); }}
     onAllocation={(key, invoiceId, value) => { touch(key); setAllocationAmounts(current => ({ ...current, [key]: { ...current[key], [invoiceId]: value } })); }}
     onUnrelated={(key, value) => {
