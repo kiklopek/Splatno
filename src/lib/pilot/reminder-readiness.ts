@@ -1,7 +1,12 @@
 import { isValidEmail } from "../auth-policy";
 import { minorUnits } from "../money";
 import { isRealPaymentDate } from "../payment-import";
-import { followupLabel, type Followup } from "./followup";
+import {
+  followupLabel,
+  followupSchedule,
+  isActiveFollowup,
+  type Followup,
+} from "./followup";
 
 type Bill = {
   invoice_number: string;
@@ -24,6 +29,18 @@ type Context = {
 const known = (count: number | null | undefined): count is number =>
   typeof count === "number" && Number.isInteger(count) && count >= 0;
 
+// minorUnits() na vadné částce (NaN, Infinity, text, mimo rozsah) vyhazuje.
+// Výpadek celého přehledu kvůli jednomu rozbitému řádku není přijatelný, a
+// tiché 0 by vypadalo jako uhrazeno -- zůstatek je proto NaN a doprovází ho
+// blokující kontrola.
+function outstanding(amount: number, paid: number): number {
+  try {
+    return (minorUnits(amount) - minorUnits(paid)) / 100;
+  } catch {
+    return Number.NaN;
+  }
+}
+
 // A read-only checklist. This snapshot must never authorize an email or
 // alter a scheduled reminder, even if the checklist currently has no issues.
 export function reminderReadiness(
@@ -33,21 +50,24 @@ export function reminderReadiness(
 ) {
   const { day, accounts, review, payments } = context;
   const blockers: string[] = [];
-  const active = last && last.kind !== "resolved";
-  const balance =
-    (minorUnits(bill.amount) - minorUnits(bill.paid_amount)) / 100;
+  const active = isActiveFollowup(last);
+  const balance = outstanding(bill.amount, bill.paid_amount);
   const validContact = isValidEmail(bill.counterparty_email);
   // Data se porovnávají jako text, proto musí být obě platná RRRR-MM-DD.
   const validDay = isRealPaymentDate(day);
   const overdue =
     validDay && isRealPaymentDate(bill.due_date) && bill.due_date < day;
   if (active) {
+    const schedule = followupSchedule(last, day);
     if (last.kind === "promise")
       blockers.push(
-        last.follow_on && last.follow_on < day
+        schedule === "overdue"
           ? "Termín příslibu uplynul. Ověřte úhradu a zaznamenejte další krok."
-          : "Odběratel slíbil úhradu. Před dalším kontaktem ověřte dohodu.",
+          : schedule === "unknown"
+            ? "U příslibu chybí platný termín úhrady. Doplňte ho v historii jednání."
+            : "Odběratel slíbil úhradu. Před dalším kontaktem ověřte dohodu.",
       );
+    // Spor smí být bez termínu -- blokuje tak jako tak, dokud se neuzavře.
     else blockers.push("Nejdřív prověřte a uzavřete spor v historii jednání.");
   }
   if (bill.reminders_paused)
@@ -60,7 +80,8 @@ export function reminderReadiness(
     blockers.push("Dnešní datum nelze ověřit. Obnovte přehled.");
   if (!overdue)
     blockers.push("Ověřte datum splatnosti. Faktura nemusí být po termínu.");
-  if (balance <= 0 || bill.paid_amount < 0)
+  // !(balance > 0) chytá i NaN z nečitelné částky; `balance <= 0` by ho pustilo.
+  if (!(balance > 0) || !(bill.paid_amount >= 0))
     blockers.push("Ověřte zůstatek faktury a přiřazené platby.");
   if (!bill.invoice_number.trim()) blockers.push("Doplňte číslo faktury.");
   const paymentChecks: string[] = [];

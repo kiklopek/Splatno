@@ -119,3 +119,6 @@ Pro další kontroly použij z kořene projektu `node scripts/claude-review.mjs 
 
 ## 13 · Archiv zrušených přiřazení
 Archiv plateb čte potvrzená zrušení ze společné historie payment_allocation_events po 25 událostech. Migrace 20261215090000 zachovává měnu při odstranění přiřazení. Staré záznamy bez měny zůstávají označené. Testovací PostgreSQL prošel 39 SQL testy a čtyřmi scénáři souběhu. Migrace není nasazena do produkce. Zrušení přiřazení nevrací peníze plátci.
+
+## 14 · Kontrola upomínek
+Nedostupná historie není totéž co prázdná historie. Rozhoduje poslední jednoznačná revize. Neplatné termíny a zůstatky se označí k ruční kontrole. Pilot stále neumí z tohoto přehledu odeslat e-mail, automatické odesílání není povolené. K aktivaci je třeba znovu zkontrolovat stav přímo při odesílání a ověřit čerstvost výpisů v pilotní firmě.

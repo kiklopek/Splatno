@@ -4,6 +4,28 @@ import { reminderReadiness } from "./reminder-readiness";
 import type { RequestIdentity } from "@/lib/auth";
 import { todayInTimeZone } from "../reminders";
 import { provisioned } from "./policy";
+import type { Followup } from "./followup";
+
+type HistoryRow = Followup & { invoice_id: string };
+
+/**
+ * Historie jednání rozhodne, jestli faktura blokuje upomínku (slib, spor).
+ * Nečitelná historie se proto nesmí tvářit jako „žádné jednání“ -- to je přesně
+ * ten stav, ve kterém by se upomínka odeslala přes otevřený spor.
+ *
+ * Pořadí řádků z RPC není součástí kontraktu, nejnovější záznam je ten
+ * s nejvyšší revizí. Chybějící nebo neceločíselná revize i shodné maximum
+ * (dva různé záznamy se stejnou revizí) znamenají, že nejnovější záznam
+ * nelze určit -- v obou případech se selhává, ne hádá.
+ */
+function orderedHistory(events: HistoryRow[]): Followup[] {
+  if (!events.every((e) => Number.isInteger(e.revision)))
+    throw Error("Historii jednání nelze ověřit.");
+  const sorted = [...events].sort((a, b) => b.revision - a.revision);
+  if (sorted.length > 1 && sorted[0].revision === sorted[1].revision)
+    throw Error("Historii jednání nelze ověřit.");
+  return sorted;
+}
 
 export async function today(identity: RequestIdentity, page = 1) {
   const { service, membership } = identity;
@@ -67,6 +89,10 @@ export async function today(identity: RequestIdentity, page = 1) {
     targets: (bills.data ?? []).map((b) => b.id),
   });
   if (history.error) throw Error("Historii nelze ověřit.");
+  // Prázdné pole = ověřeně žádné jednání. null/undefined = odpověď chybí;
+  // `?? []` by z ní udělalo totéž a odblokovalo upomínku.
+  if (!Array.isArray(history.data)) throw Error("Historii nelze ověřit.");
+  const rows = history.data as HistoryRow[];
   const limited =
     statements.count !== statements.data?.length ||
     extra.count !== extra.data?.length;
@@ -98,7 +124,7 @@ export async function today(identity: RequestIdentity, page = 1) {
     review: review.count,
     total: bills.count,
     items: (bills.data ?? []).map((b) => {
-      const events = (history.data ?? []).filter((h) => h.invoice_id === b.id);
+      const events = orderedHistory(rows.filter((h) => h.invoice_id === b.id));
       return {
         events,
         updated: b.updated_at,

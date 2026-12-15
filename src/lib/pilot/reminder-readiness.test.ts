@@ -76,6 +76,84 @@ describe("pilot reminder checklist", () => {
       reminderReadiness(bill, undefined, { ...context, ...change }).reminder,
     ).toMatchObject({ preview: null, checkPayments: true });
   });
+  it.each([
+    { follow_on: null },
+    { follow_on: "" },
+    { follow_on: "2026-02-31" },
+    { follow_on: "15.12.2026" },
+    { follow_on: "2026-12-1" },
+  ])("blocks a promise whose date cannot be read %j", (change) => {
+    const result = reminderReadiness(bill, { ...event, ...change }, context);
+    expect(result.reminder.preview).toBeNull();
+    expect(result.reason).toBe("Slib bez termínu");
+    expect(result.reminder.blockers[0]).toContain("chybí platný termín");
+  });
+  it("does not call an unreadable promise date overdue", () => {
+    const unreadable = reminderReadiness(
+      bill,
+      { ...event, follow_on: "2026-02-31" },
+      context,
+    );
+    const overdue = reminderReadiness(bill, event, context);
+    expect(overdue.reason).toBe("Slib po termínu");
+    expect(overdue.reminder.blockers[0]).toContain("Termín příslibu uplynul");
+    expect(unreadable.reminder.blockers[0]).not.toBe(
+      overdue.reminder.blockers[0],
+    );
+  });
+  it("cannot judge a promise date against an unverifiable today", () => {
+    const result = reminderReadiness(bill, event, {
+      ...context,
+      day: "2026-13-01",
+    });
+    expect(result.reason).toBe("Slib bez termínu");
+    expect(result.reminder.preview).toBeNull();
+  });
+  it.each([
+    { follow_on: null },
+    { follow_on: "2026-02-31" },
+    { follow_on: "2026-12-17" },
+  ])("keeps a dispute blocking with or without a date %j", (change) => {
+    const result = reminderReadiness(
+      bill,
+      { ...event, kind: "dispute", ...change },
+      context,
+    );
+    expect(result.reminder.preview).toBeNull();
+    expect(result.reminder.blockers).toContain(
+      "Nejdřív prověřte a uzavřete spor v historii jednání.",
+    );
+  });
+  it.each([
+    { amount: Number.NaN },
+    { amount: Number.POSITIVE_INFINITY },
+    { amount: "abc" as unknown as number },
+    { paid_amount: Number.NaN },
+    { paid_amount: undefined as unknown as number },
+    { amount: 1e30 },
+  ])("fails closed on an unreadable amount %j", (change) => {
+    const broken = { ...bill, ...change };
+    expect(() => reminderReadiness(broken, undefined, context)).not.toThrow();
+    const result = reminderReadiness(broken, undefined, context);
+    expect(result.reminder.preview).toBeNull();
+    expect(result.reminder.blockers).toContain(
+      "Ověřte zůstatek faktury a přiřazené platby.",
+    );
+  });
+  it("never enables sending from a snapshot, even with nothing to fix", () => {
+    const result = reminderReadiness(
+      bill,
+      { ...event, kind: "resolved" },
+      context,
+    );
+    expect(result.reminder.blockers).toHaveLength(0);
+    expect(result.reminder).not.toHaveProperty("send");
+    expect(Object.keys(result.reminder).sort()).toEqual([
+      "blockers",
+      "checkPayments",
+      "preview",
+    ]);
+  });
   it("shows simultaneous issues and keeps overdue promise first", () => {
     const result = reminderReadiness(
       { ...bill, counterparty_email: "", reminders_paused: true },

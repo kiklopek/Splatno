@@ -92,7 +92,7 @@ export default async function Today({
                 <br />
                 {item.customer}
                 <br />
-                {item.balance.toLocaleString("cs-CZ")} {item.currency}
+                {Number.isFinite(item.balance) ? `${item.balance.toLocaleString("cs-CZ")} ${item.currency}` : "Zůstatek nelze ověřit"}
               </div>
               <div>
                 <strong>{item.reason}</strong> {item.events[0]?.follow_on}
