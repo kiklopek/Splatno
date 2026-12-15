@@ -4,8 +4,12 @@ test.use({ contextOptions: { reducedMotion: "no-preference" } });
 
 for (const route of ["/", "/en"]) {
   for (const width of [390, 768, 1024, 1440, 1920]) {
+    // Od výšky 600 px statické kroky nahrazuje scrollovaná ukázka (FlowDemo,
+    // pravidlo `.flow-demo[data-motion-enabled="true"] + div` v
+    // landing.module.css). Postupné odkrývání kroků se proto ověřuje na nízké
+    // obrazovce, třeba telefonu na šířku, kde se kroky skutečně zobrazují.
     test(`${route}: process reveals on scroll at ${width}px`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 600 });
+      await page.setViewportSize({ width, height: 560 });
       await page.goto(route);
       await expect(page.locator("html")).toHaveAttribute("data-motion", "");
       const process = page.locator("#jak-to-funguje");
@@ -37,6 +41,19 @@ for (const route of ["/", "/en"]) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1)).toBe(true);
     });
   }
+
+  test(`${route}: on taller screens the scroll demo replaces the static steps`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto(route);
+    const demo = page.locator('#jak-to-funguje .flow-demo');
+    await expect(demo).toHaveAttribute("data-motion-enabled", "true");
+    await expect(demo).toBeVisible();
+    await expect(page.locator('#jak-to-funguje [class*="stepCopy"]').first()).toBeHidden();
+    // Bez animací (reduced motion) se vrátí statické kroky, celé a čitelné.
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await expect(demo).toHaveAttribute("data-motion-enabled", "false");
+    await expect(page.locator('#jak-to-funguje [class*="stepCopy"]').first()).toBeVisible();
+  });
 
   test(`${route}: changing motion preference immediately reveals the process`, async ({ page }) => {
     await page.goto(route);
