@@ -76,8 +76,8 @@ Rozpracováno Codexem a commitováno beze změny (testy, tsc i lint procházejí
 
 Rizika z revize měn podle priority:
 1. VYŘEŠENO (src/lib/bank-formats/review-policy.ts, importRequiresReview): import bez účtu výpisu jde vždy ke kontrole. Původně: běžné CSV bez vybraného účtu nebylo reviewOnly. U firmy mimo pilot s PAYMENT_RECONCILIATION_MODE=automatic by se mohlo automaticky zaúčtovat v měně, kterou účet nepřijal. Doporučení: neověřené CSV vždy jen ke kontrole.
-2. resolveConfiguredAccountForCurrencies ukazuje hlavní účet dané měny, ne účet výpisu.
-3. statementCurrencyFor u jednoho IBAN ve dvou měnách tiše vrátí první měnu, správně by měla vrátit null.
+2. VYŘEŠENO: s účtem výpisu se vrací ten, jinak hlavní účet měny. Původně: resolveConfiguredAccountForCurrencies ukazovala hlavní účet dané měny, ne účet výpisu.
+3. VYŘEŠENO: při dvou měnách vrací null, takže pilot automatiku neschválí. Původně: statementCurrencyFor u jednoho IBAN ve dvou měnách tiše vrátí první měnu, správně by měla vrátit null.
 4. accountHealth o víkendu nikdy neukáže zelenou.
 
 Další kroky v tomto pořadí:

@@ -1,4 +1,4 @@
-import { matchOrganizationAccount, organizationAccounts, paymentAccountFor } from "./bank-accounts";
+import { canonicalAccount, matchOrganizationAccount, organizationAccounts, paymentAccountFor } from "./bank-accounts";
 
 export const MAX_PAYMENT_IMPORT_ROWS = 500;
 export const MAX_GPC_IMPORT_ROWS = 10_000;
@@ -13,10 +13,20 @@ export function resolveConfiguredAccountForCurrencies(
   paymentCurrencies: string[],
   company: PrimaryAccounts,
   extraAccounts: ExtraAccounts = [],
+  statementAccountNumber?: string | null,
 ): string | null {
   const distinctCurrencies = new Set(paymentCurrencies);
   const statementCurrency = distinctCurrencies.size === 1 ? [...distinctCurrencies][0] : null;
-  return statementCurrency ? paymentAccountFor(statementCurrency, company, extraAccounts) : null;
+  if (!statementCurrency) return null;
+  // Firma může mít víc účtů v jedné měně. Je-li účet výpisu jedním z nich,
+  // očekávaný je právě on, ne hlavní účet měny.
+  const wanted = canonicalAccount(statementAccountNumber);
+  const own = wanted
+    ? organizationAccounts(company, extraAccounts).find(
+        (item) => item.currency === statementCurrency && canonicalAccount(item.account) === wanted,
+      )
+    : undefined;
+  return own?.account ?? paymentAccountFor(statementCurrency, company, extraAccounts);
 }
 
 /**
@@ -43,7 +53,15 @@ export function statementCurrencyFor(
   company: PrimaryAccounts,
   extraAccounts: ExtraAccounts = [],
 ) {
-  return matchOrganizationAccount(statementAccountNumber, organizationAccounts(company, extraAccounts))?.currency ?? null;
+  // Jeden účet vedený ve dvou měnách: měnu výpisu nelze z účtu určit.
+  const wanted = canonicalAccount(statementAccountNumber);
+  if (!wanted) return null;
+  const currencies = new Set(
+    organizationAccounts(company, extraAccounts)
+      .filter((item) => canonicalAccount(item.account) === wanted)
+      .map((item) => item.currency),
+  );
+  return currencies.size === 1 ? [...currencies][0] : null;
 }
 
 export interface PaymentImportRow {

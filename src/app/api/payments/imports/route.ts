@@ -411,7 +411,7 @@ export async function POST(request: Request) {
       company,
       extraAccounts,
     });
-    const expectedAccount = resolveConfiguredAccountForCurrencies(paymentCurrencies, company, extraAccounts);
+    const expectedAccount = resolveConfiguredAccountForCurrencies(paymentCurrencies, company, extraAccounts, parsed.accountNumber);
     const storagePath = `${org}/${parsed.fileHash}.${sourceFormat}`;
     const { error: storageError } = await identity.service.storage
       .from("bank-statements")
