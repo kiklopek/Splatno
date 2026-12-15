@@ -111,3 +111,8 @@ Panel účetní vyžádá report=full. Jeden multipart obsahuje XML, počet zahr
 
 ## Dvanáctá fáze · kontrola návrhů plateb
 Přesný součet bez odkazu na doklad s odpovídajícím VS nemá přebít jeho částečnou úhradu ani přeplatek. Při změně výběru se ruší souhlas a skryté rozdělení částek. UI vypisuje doplatek či nepřiřazený přebytek. 186 cílených testů, lint a tsc prošly. Další kontrola v oddělené DB má ověřit souběh více úhrad téže faktury a vrácení přiřazení.
+
+## Třináctá fáze · kontrola oprav a spolupráce přes terminál
+Ověřeno přes Claude Code CLI. DELETE /api/payments má nově test úspěchu i konfliktu pro účetní, včetně ověření identity předané RPC. Nejde o ověření souběhu v databázi.
+
+Pro další kontroly použij z kořene projektu `node scripts/claude-review.mjs logic src/app/api/payments/route.ts`. Profily design, react, testing a sql připojují vždy jen příslušný lokální podklad z Claude skills. Testing provádí statickou kontrolu. Skutečné testy spusť zvlášť. Před odesláním zkontroluj obsah, používej jen zdrojové soubory bez tajných údajů a dat zákazníků. Skript předává verzi z HEAD, nikoli necommitnuté úpravy. REVIEW_DRY_RUN=1 ověří vstup bez volání modelu. Limit 32 000 bajtů platí pro připravený vstup, ne pro celkovou spotřebu služby. Bez automatického spouštění při každém commitu.

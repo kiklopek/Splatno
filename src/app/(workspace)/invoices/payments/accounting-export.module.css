@@ -65,3 +65,10 @@
   padding-inline-start: 1.4rem;
 }
 .exceptions li + li { margin-top: 0.5rem; }
+.exportPanel :is(button, input, summary):focus-visible {
+  outline: 3px solid #11462f;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .exportPanel button:hover:not(:disabled) { background: #11462f; }
+}

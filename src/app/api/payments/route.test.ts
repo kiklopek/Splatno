@@ -89,4 +89,28 @@ describe("DELETE /api/payments (release a bank payment)", () => {
     );
     expect(response.status).toBe(403);
   });
+
+  it.each([200, 409])("uses only the authenticated accounting identity and executes once (%i)", async status => {
+    const rpc = vi.fn().mockResolvedValue(status === 200
+      ? { data: { released: true }, error: null }
+      : { data: null, error: { message: "private-db-detail" } });
+    const identity = fakeIdentity({ role: "accounting", service: { rpc } });
+    mocks.getRequestIdentity.mockResolvedValue(identity);
+    const response = await DELETE(fakeRequest(URL_, {
+      method: "DELETE",
+      body: JSON.stringify({ payment_id: OTHER_UUID, target_org: OTHER_UUID, actor_user: OTHER_UUID }),
+    }));
+    expect(rpc).toHaveBeenCalledExactlyOnceWith("unassign_bank_payment_allocations", {
+      target_org: identity.membership.organization_id,
+      target_payment: OTHER_UUID,
+      actor_user: identity.user.id,
+    });
+    expect(response.status).toBe(status);
+    const body = await response.json();
+    if (status === 200) expect(body).toEqual({ released: true });
+    else {
+      expect(body.error).toContain("bezpečně uvolnit");
+      expect(JSON.stringify(body)).not.toContain("private-db-detail");
+    }
+  });
 });

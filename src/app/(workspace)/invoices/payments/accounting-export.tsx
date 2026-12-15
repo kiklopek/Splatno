@@ -118,7 +118,7 @@ export function AccountingExport() {
           {error}
         </p>
       )}
-      {done && <p role="status">{exported ? `V XML pro POHODU je ${exported} faktur. Vynecháno: ${skipped.length}.` : "Soubor je připravený ke stažení."}</p>}
+      {done && <p role="status">{exported ? `Počet faktur v XML pro POHODU: ${exported}. Vynecháno: ${skipped.length}.` : "Soubor je připravený ke stažení."}</p>}
       {skipped.length > 0 && (
         <details className={styles.exceptions}>
           <summary>Vynechané faktury ({skipped.length}) a důvody</summary>
