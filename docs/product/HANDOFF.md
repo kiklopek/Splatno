@@ -75,13 +75,13 @@ Ověřeno: tsc, check-migrations (78), vitest 283 souborů / 2600 testů, ESLint
 Rozpracováno Codexem a commitováno beze změny (testy, tsc i lint procházejí, věcně nekontrolováno): overlap-details.tsx a overlap/route.ts, customer-preview.tsx, accounting-export.tsx, navigace v app-shell, pilot_corrections.
 
 Rizika z revize měn podle priority:
-1. Běžné CSV bez vybraného účtu není reviewOnly. U firmy mimo pilot s PAYMENT_RECONCILIATION_MODE=automatic by se mohlo automaticky zaúčtovat v měně, kterou účet nepřijal. Doporučení: neověřené CSV vždy jen ke kontrole.
+1. VYŘEŠENO (src/lib/bank-formats/review-policy.ts, importRequiresReview): import bez účtu výpisu jde vždy ke kontrole. Původně: běžné CSV bez vybraného účtu nebylo reviewOnly. U firmy mimo pilot s PAYMENT_RECONCILIATION_MODE=automatic by se mohlo automaticky zaúčtovat v měně, kterou účet nepřijal. Doporučení: neověřené CSV vždy jen ke kontrole.
 2. resolveConfiguredAccountForCurrencies ukazuje hlavní účet dané měny, ne účet výpisu.
 3. statementCurrencyFor u jednoho IBAN ve dvou měnách tiše vrátí první měnu, správně by měla vrátit null.
 4. accountHealth o víkendu nikdy neukáže zelenou.
 
 Další kroky v tomto pořadí:
-1. Opravit riziko 1 s testem.
+1. Hotovo: riziko 1. Test pokrývá jen čistou funkci, cestu POST až k automation_mode žádný test zatím neověřuje.
 2. Dokončit a ověřit osmou fázi (detail překryvu).
 3. Spustit SQL testy a migrace na dočasném PostgreSQL.
 4. Fio + POHODA, jen se syntetickými daty: profil importu Fio (GPC, CSV, CAMT) a export dokladů do XML pro POHODU jako soubor. Bez Fio API tokenu a bez zápisu do účetnictví.

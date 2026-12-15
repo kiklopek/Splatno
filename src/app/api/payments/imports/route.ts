@@ -1,4 +1,5 @@
 import { scopeCsv } from "@/lib/bank-formats/scope-csv";
+import { importRequiresReview } from "@/lib/bank-formats/review-policy";
 import { statementProblem } from "@/lib/bank-formats/preflight";
 import { overlapWarnings } from "@/lib/bank-formats/overlap";
 import { pilotOrg, provisioned, pilotCandidate } from "@/lib/pilot/policy";
@@ -198,8 +199,15 @@ export async function POST(request: Request) {
       }
     }
     const warnings=overlapWarnings(parsed.payments,previous);
-    let reviewOnly = incompleteHistory || !!custom || !!(gpc && !coverage) ||
-      parsed.entries.some(row => row.transactionCode === "4" || row.transactionCode === "5");
+    // Bez účtu výpisu (běžné CSV) nebo bez úplných dat vždy jen ke kontrole.
+    let reviewOnly = importRequiresReview({
+      sourceFormat,
+      statementAccount: parsed.accountNumber,
+      customLayout: !!custom,
+      incompleteHistory,
+      gpcCoverageVerified: !!coverage,
+      hasReversals: parsed.entries.some(row => row.transactionCode === "4" || row.transactionCode === "5"),
+    });
     if (custom) for(const payment of parsed.payments) payment.counterparty_account_verified=false;
     const invoices: MatchableInvoice[] = [];
     for (let from = 0; from <= 10_000; from += 1000) {
