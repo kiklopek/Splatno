@@ -29,6 +29,7 @@ export interface GpcParseResult {
   /** GPC only: which reading of account numbers was used ("km" = KB's permuted format). */
   dialect?: GpcDialect;
   /** GPC only: the header's raw 16-digit account field, for matching against the company's accounts. */
+  headerBankCode?: string | null;
   headerAccountDigits?: string | null;
   entries: GpcPreviewEntry[];
   payments: PaymentImportRow[];
@@ -179,11 +180,12 @@ export function parseGpcWithFingerprint(sha256: (value: Uint8Array | string) => 
   // numbers are permuted; anything else is read as a plain edition-format GPC.
   // Callers that know the bank (src/lib/bank-formats/detect.ts) force the
   // dialect and the company's own bank code; otherwise the file's markers decide.
-  const ownBankCode =
-    header && /^CZ\d{6}$/.test(header.slice(114, 122)) ? header.slice(118, 122) : options.bankCode ?? "";
+  const headerBankCode =
+    header && /^CZ\d{6}$/.test(header.slice(114, 122)) ? header.slice(118, 122) : null;
+  const ownBankCode = headerBankCode ?? options.bankCode ?? "";
   const kmFormat = options.dialect
     ? options.dialect === "km"
-    : Boolean(header && (header.slice(122, 124) === "MB" || ownBankCode));
+    : Boolean(header && (headerBankCode === "0100" || (!headerBankCode && header.slice(122, 124) === "MB")));
   // The header's own account is only ever used for display/mismatch
   // comparison, never for auto-matching, so its verification state isn't
   // carried further -- unlike the counterparty account below.
@@ -288,6 +290,7 @@ export function parseGpcWithFingerprint(sha256: (value: Uint8Array | string) => 
     fileHash: sha256(bytes),
     accountNumber,
     dialect: kmFormat ? "km" : "edition",
+    headerBankCode,
     headerAccountDigits: header && header.length >= 19 ? header.slice(3, 19) : null,
     entries,
     payments,

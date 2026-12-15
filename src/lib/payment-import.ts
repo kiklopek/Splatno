@@ -225,13 +225,13 @@ export function validatePaymentRows(
   return parsed;
 }
 
-function csvLayout(text: string) {
+function csvLayout(text: string, maximum = MAX_PAYMENT_IMPORT_ROWS) {
   const clean = text.replace(/^\uFEFF/, "").trim();
   const lines = clean.split(/\r?\n/).filter((line) => line.trim());
   if (lines.length < 2) throw new Error("CSV neobsahuje žádné platby.");
-  if (lines.length - 1 > MAX_PAYMENT_IMPORT_ROWS)
+  if (lines.length - 1 > maximum)
     throw new Error(
-      `Jeden import může obsahovat nejvýše ${MAX_PAYMENT_IMPORT_ROWS} plateb.`,
+      `Jeden import může obsahovat nejvýše ${maximum} plateb.`,
     );
 
   const delimiter =
@@ -335,7 +335,7 @@ export type CsvStatementRow = {
  * nedoplní (prázdná = chyba řádku), nečíselná reference (RF…) jde do zprávy.
  */
 export function parseStatementCsv(text: string): CsvStatementRow[] {
-  const { lines, delimiter, columns } = csvLayout(text);
+  const { lines, delimiter, columns } = csvLayout(text, MAX_GPC_IMPORT_ROWS);
   const seen = new Set<string>();
   return lines.slice(1).map((line, index): CsvStatementRow => {
     const lineNumber = index + 2;

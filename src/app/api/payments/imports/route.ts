@@ -1,3 +1,4 @@
+import { overlapWarnings } from "@/lib/bank-formats/overlap";
 import { pilotOrg, provisioned, pilotCandidate } from "@/lib/pilot/policy";
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api-response";
@@ -140,7 +141,13 @@ export async function POST(request: Request) {
     const extraAccounts = extraAccountRows ?? [];
     // GPC se čte „klíčem“ banky, ke které výpis patří (registr bank).
     const gpc = sourceFormat === "gpc" ? resolveGpcStatement(bytes, organizationAccounts(company, extraAccounts)) : null;
-    const parsed = gpc ? gpc.parsed : sourceFormat === "csv" ? parseCsvStatement(bytes) : parseCamtStatement(bytes);
+    const layout = form?.get("csvLayout");
+    if (layout !== null && layout !== undefined && (sourceFormat !== "csv" || typeof layout !== "string" || layout.length>2048))
+      throw Error("Neplatné nastavení CSV.");
+    const custom = typeof layout === "string" ? (()=>{try{return JSON.parse(layout)}catch{return null}})() : undefined;
+    if (typeof layout === "string" && (!custom?.map || !Number.isInteger(custom.headerLine)))
+      throw Error("Neplatné nastavení sloupců.");
+    const parsed = gpc ? gpc.parsed : sourceFormat === "csv" ? parseCsvStatement(bytes, custom) : parseCamtStatement(bytes);
     // GPC nemá pole měny. Měnu určí účet firmy, ke kterému výpis patří
     // (eurový účet → EUR). Dřív byl každý GPC výpis v CZK, takže 1 000 EUR
     // zaplatilo fakturu na 1 000 Kč. Neznámý účet zůstává v CZK, ale import
@@ -151,6 +158,25 @@ export async function POST(request: Request) {
         for (const entry of parsed.entries) if (entry.payment) entry.payment.currency = statementCurrency;
     }
 
+    const dates = parsed.payments.map(p=>p.booked_on).sort();
+    const previous = [];
+    let incompleteHistory=false;
+    if (dates.length) {
+      for (let offset=0;offset<10000;offset+=500) {
+        const {data:history,error:historyError,count}=await identity.service.from("bank_payments")
+          .select("external_id,booked_on,amount,currency,variable_symbol",{count:"exact"})
+          .eq("organization_id",org).gte("booked_on",dates[0]).lte("booked_on",dates[dates.length-1])
+          .order("id").range(offset,offset+499);
+        if (historyError || !history || count===null) { incompleteHistory=true; break; }
+        previous.push(...history);
+        if (previous.length>=count) break;
+        if (history.length<500 || offset===9500) { incompleteHistory=true; break; }
+      }
+    }
+    const warnings=overlapWarnings(parsed.payments,previous);
+    let reviewOnly = incompleteHistory || !!custom || !!(gpc && (!gpc.verified || !statementCurrencyFor(parsed.accountNumber,company,extraAccounts))) ||
+      parsed.entries.some(row => row.transactionCode === "4" || row.transactionCode === "5");
+    if (custom) for(const payment of parsed.payments) payment.counterparty_account_verified=false;
     const invoices: MatchableInvoice[] = [];
     for (let from = 0; from <= 10_000; from += 1000) {
       const { data, error } = await identity.service
@@ -220,17 +246,19 @@ export async function POST(request: Request) {
       ),
     ].filter((value): value is string => Boolean(value));
     const settledInvoices: MatchableInvoice[] = [];
-    if (quotedSymbols.length > 0 && quotedSymbols.length <= 500) {
+    for (let at=0;at<quotedSymbols.length;at+=200) {
+      const symbols=quotedSymbols.slice(at,at+200);
       const columns =
         "id, invoice_number, counterparty_name, counterparty_ico, variable_symbol, currency, amount, paid_amount, due_date, issue_date";
       const [bySymbol, byNumber] = await Promise.all([
         identity.service.from("invoices").select(columns)
           .eq("organization_id", org).eq("status", "paid")
-          .in("variable_symbol", quotedSymbols).limit(500),
+          .in("variable_symbol", symbols).limit(500),
         identity.service.from("invoices").select(columns)
           .eq("organization_id", org).eq("status", "paid")
-          .in("invoice_number", quotedSymbols).limit(500),
+          .in("invoice_number", symbols).limit(500),
       ]);
+      if (bySymbol.error || byNumber.error || bySymbol.data?.length===500 || byNumber.data?.length===500) reviewOnly=true;
       for (const invoice of [...(bySymbol.data ?? []), ...(byNumber.data ?? [])])
         settledInvoices.push({
           ...invoice,
@@ -277,7 +305,7 @@ export async function POST(request: Request) {
       settledInvoices,
     ), bookingPolicy);
     const entries = resolveBatchConflicts(parsed.entries.map((entry) => {
-      const historyIcos = entry.payment
+      const historyIcos = entry.payment && entry.payment.counterparty_account_verified !== false
         ? (icoByAccount.get(entry.payment.counterparty_account ?? "") ?? [])
         : [];
       const assigned = assignments.get(entry.fingerprint)?.proposal ?? null;
@@ -311,7 +339,12 @@ export async function POST(request: Request) {
                 historyIcos,
               )
             : null);
-      const proposal = pilot
+      const warning=entry.payment && warnings.get(entry.payment.external_id);
+      const proposal = warning
+        ? {kind:"ambiguous",confidence:"review",reason:warning,invoiceIds:candidate?.invoiceIds??[]}
+        : reviewOnly && candidate?.confidence === "safe"
+        ? {...candidate, confidence:"review" as const, reason:"Zkontrolujte formát výpisu, účet a částku. " + candidate.reason}
+        : pilot
         ? pilotCandidate(candidate, entry.payment, vsMatches, approved && !!entry.payment && !isOwnAccountTransfer(entry.payment))
         : bookingPolicy === "off" && candidate?.confidence === "safe"
         ? { ...candidate, confidence: "review" as const, reason: `Ke kontrole: ${candidate.reason}` }
@@ -355,7 +388,7 @@ export async function POST(request: Request) {
       });
     if (storageError && !/already exists|duplicate/i.test(storageError.message))
       throw new Error(
-        "Originální GPC soubor se nepodařilo uložit do soukromého archivu.",
+        "Originální soubor se nepodařilo uložit do soukromého archivu.",
       );
     const { data, error } = await identity.service.rpc(
       sourceFormat === "camt053" ? "create_camt_statement_preview" : "create_bank_statement_preview",
@@ -372,7 +405,7 @@ export async function POST(request: Request) {
           accepted_count: parsed.totals.accepted,
           ignored_count: parsed.totals.ignored,
           error_count: parsed.totals.errors,
-          automation_mode: (!pilot || (approved && !accountMismatch)) && sourceFormat !== "camt053" && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" ? "automatic" : "shadow",
+          automation_mode: !reviewOnly && (!pilot || (approved && !accountMismatch)) && sourceFormat !== "camt053" && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" ? "automatic" : "shadow",
         },
         entry_rows: entries as unknown as Json,
       },
@@ -397,7 +430,7 @@ export async function POST(request: Request) {
     };
     // Audit: z jaké banky a jakým klíčem se výpis četl.
     const { error: dialectError } = await identity.service.from("bank_statement_imports")
-      .update({ ...(pilot && !result.duplicate && approved && !accountMismatch && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" ? {pilot_metered:true} : {}), bank_code: gpc?.bankCode ?? null, format_dialect: gpc ? gpc.dialect : sourceFormat })
+      .update({ ...(!reviewOnly && pilot && !result.duplicate && approved && !accountMismatch && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" ? {pilot_metered:true} : {}), bank_code: gpc?.bankCode ?? null, format_dialect: gpc ? gpc.dialect : sourceFormat })
       .eq("id", result.id).eq("organization_id", org);
     if (dialectError) logError("Banku výpisu se nepodařilo zapsat", dialectError, { import_id: result.id });
     // Book the safe rows now, rather than leaving them for the cron.
@@ -412,7 +445,7 @@ export async function POST(request: Request) {
     // is the normal way to retry, and the second upload is exactly when a
     // statement that never got booked most needs to be. The RPC skips entries
     // that already carry a payment, so running it again is harmless.
-    if ((!pilot || (approved && !accountMismatch && !result.duplicate && !dialectError)) && sourceFormat !== "camt053" && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" && result.status === "review") {
+    if (!reviewOnly && (!pilot || (approved && !accountMismatch && !result.duplicate && !dialectError)) && sourceFormat !== "camt053" && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" && result.status === "review") {
       const { error: bookingError } = await identity.service.rpc("reconcile_bank_statement", {
         target_org: org,
         actor_user: identity.user.id,
@@ -456,7 +489,7 @@ export async function POST(request: Request) {
         error:
           cause instanceof Error
             ? cause.message
-            : "GPC výpis se nepodařilo zpracovat.",
+            : "Výpis se nepodařilo zpracovat.",
         request_id: id,
       },
       { status: 400 },

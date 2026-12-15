@@ -1,0 +1,64 @@
+.panel {
+  min-width: 0;
+  width: 100%;
+  margin-block: 12px;
+  padding: 12px 16px;
+  border: 1px solid #cadbd0;
+  border-radius: 14px;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.panel summary {
+  color: #14563e;
+  font-weight: 650;
+  cursor: pointer;
+  padding: 7px 0;
+}
+.panel p {
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 10px 0;
+}
+.panel fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+.grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.panel label {
+  display: grid;
+  min-width: 0;
+  gap: 4px;
+  font-size: 14px;
+}
+.panel select,
+.panel input,
+.panel button {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  width: 100%;
+  min-height: 44px;
+  font: inherit;
+  white-space: normal;
+}
+.panel select,
+.panel input {
+  background: #fff;
+  border: 1px solid #bccfc2;
+  border-radius: 8px;
+  padding: 8px;
+}
+@container (min-width:450px) {
+  .grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

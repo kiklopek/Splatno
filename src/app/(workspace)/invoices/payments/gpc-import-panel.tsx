@@ -1,5 +1,6 @@
 "use client";
 
+import {BankCsv} from "./bank-csv";
 import { useEffect, useRef, useState } from "react";
 import { apiFetch, ApiRequestError } from "@/lib/api-client";
 import { Icon } from "@/components/icons";
@@ -235,7 +236,7 @@ export function GpcImportPanel({
     };
   }, [entryFilter, previewImportId, previewPage, refreshVersion]);
 
-  async function upload(file: File | null) {
+  async function upload(file: File | null, layout?:string) {
     setError("");
     setDone("");
     setConfirmedRows(new Set());
@@ -258,6 +259,7 @@ export function GpcImportPanel({
     try {
       const form = new FormData();
       form.set("file", file);
+      if(layout)form.set("csvLayout",layout);
       const data = await apiFetch<Preview>(
         "/api/payments/imports",
         {
@@ -714,6 +716,7 @@ export function GpcImportPanel({
                 <small id="gpc-upload-limits" className="gpc-upload-limits">Můžete vybrat jeden i více souborů najednou.<br/>Nejvýše 5 MB na soubor.</small>
                 {fileQueue.length > 1 && <small className="gpc-queue-progress">Výpis {Math.min(queueIndex + 1, fileQueue.length)} z {fileQueue.length}</small>}
               </label>
+              {canManage && <BankCsv disabled={working} upload={(file,layout)=>{setFileQueue([]);setQueueIndex(0);void upload(file,layout)}}/>}
               <div className="gpc-upload-note"><Icon name="check" /><span>Po nahrání uvidíte návrhy shod i položky, které potřebují vaši kontrolu.</span></div>
             </div>
             <BankMatchingProcessInfo/>

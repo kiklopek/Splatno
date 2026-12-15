@@ -1,0 +1,21 @@
+# Předání vývoje Splatna
+
+Pracovní kopie pro oba nástroje je /Users/tadeastrnka/Documents/Codex/2026-12-13/are/work/invoice-app na feature/splatno-pilot. Nepoužívat starou kopii na Desktopu. Před převzetím ověřit git status -sb, git log -3 --oneline a git diff. Nepřepisovat cizí rozpracované soubory. Číst AGENTS.md a místní návody Next.js.
+
+## Priorita uživatele
+
+Pracovat uvnitř aplikace na každodenní práci účetní. Vynechat marketing, přesvědčování zákazníků a redesign webu. Pilot pro české B2B se 100–1 000 vydanými fakturami měsíčně. Reálné účtování a rozesílání nevypínat ani nezapínat na produkci. Žádné přístupové údaje ani klientské výpisy do chatu.
+
+## Stav a fáze
+
+1. Výchozí commit 0db8771 spojuje API a UI, návrhy, oddělený souhlas a stínový výpočet. Provozní omezení v decisions.md. Vercel Preview hlásil chybějící EMAIL_MFA_SECRET a AUTH_EMAIL_DELIVERY_ENABLED. Nikdy neobcházet ověření. Databáze nebyla nasazená.
+2. Platby. Komponenta bank-csv v /invoices/payments, jistota dialektu GPC, mapování CSV a kontrola překryvu. Na syntetických datech 2 359 testů a Chromium/WebKit 320–2560. Nepovažovat za certifikaci exportů konkrétních bank. Neověřený GPC a mapované CSV pouze ke kontrole.
+3. Dnes. Evidence příslibů, sporů, návazné kroky a historie. Při další práci ověřit souběh s bankovní úhradou, role, pozastavení připomínek a konflikty revizí. Nedovolit automatický návrat k upomínkám bez kontroly.
+4. Banky. Pro každou kombinaci banka, produkt, verze a formát ověřit dokumentaci, anonymizovaný reálný výpis, očekávané účty, měnu, debety, storna, stabilní reference, součty a opakovaný import. Poté samostatný souhlas správce. Žádné automatické rozšíření souhlasu KB. Rozlišovat kódování znaků, pořadí číslic účtu, datový formát a skutečné šifrování. Vyžádat bezpečný export bez hesla. Nikdy nesbírat hesla k bance. Potřebujeme identifikaci banky a účetního systému první firmy pro přímou integraci.
+5. Další fáze podle roadmap.md až po kontrole v oddělené DB. Překryvy jsou varování, ne důkaz duplicity. Před ostrým provozem otestovat paralelní importy, audit oprav, párování po částech, rozpočet, smluvní podmínky a tenantovou izolaci.
+
+## Kontroly a koordinace
+
+Použít node_modules/.bin/tsc --noEmit, node_modules/.bin/vitest run src --maxWorkers=4 --testTimeout=45000, node scripts/check-migrations.mjs a ESLint změněných souborů. Lokální testovací kopie Plateb používá .cache/bank-demo.mjs, .cache/bank-serve.mjs a .cache/bank-browser.cjs, tyto pomocné soubory nejsou součástí commitu. Syntetická data bez zápisu, port 4491. Next dev na 4488 je samostatný.
+
+Codex integruje. Claude Desktop ve vlákně Splatno estimate() testy Vitest připravil testovací případy. Při předání vždy zapsat nejnovější výsledek, zbývající rizika a vlastníka dalšího kroku. Po výslovném převzetí nepokračovat souběžně ve stejných souborech.
