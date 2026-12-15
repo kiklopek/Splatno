@@ -23,7 +23,9 @@ test("customer card reveals contacts and wraps a long company name", async ({ pa
   await page.goto("/customers");
   if (await requireWorkspaceSession(page, "detail zákazníka")) return;
   const toggle = page.locator(".customer-overview").first();
-  if (!await toggle.count()) return test.skip(true, "Žádní zákazníci v testovací firmě");
+  const empty = page.getByText("Zatím žádní zákazníci", { exact: true });
+  await expect(toggle.or(empty)).toBeVisible();
+  test.skip(await empty.isVisible(), "Žádní zákazníci v testovací firmě");
   const row = page.locator(".customers-list-table tbody tr").first();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await toggle.click();
@@ -31,5 +33,16 @@ test("customer card reveals contacts and wraps a long company name", async ({ pa
   await expect(row.locator(".customer-identity")).toBeVisible();
   await toggle.click();
   await expect(row.locator(".customer-contact-cell")).toBeHidden();
-  expect(await toggle.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+  // Délka jména v testovací firmě není zaručena. Měníme pouze text v DOM.
+  const overflow = await toggle.evaluate(async el => {
+    const name = el.querySelector("strong")!;
+    name.textContent = "Mezinárodní" + "společnost".repeat(10) + " s.r.o.";
+    let worst = 0;
+    for (let frame = 0; frame < 16; frame++) {
+      await new Promise<void>(resolve => requestAnimationFrame(() => resolve()));
+      worst = Math.max(worst, el.scrollWidth - el.clientWidth);
+    }
+    return worst;
+  });
+  expect(overflow).toBeLessThanOrEqual(1);
 });

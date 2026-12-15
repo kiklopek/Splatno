@@ -2290,8 +2290,8 @@
     display: block; min-width: 0; white-space: normal; overflow-wrap: anywhere; max-width: 100%; text-align: left;
   }
   .customers-page .customers-list-table .customer-overview > .customer-balance { display: flex; }
-  .customer-overview > svg { width: 18px; height: 18px; justify-self: end; }
-  .customer-overview[aria-expanded=true] > svg { rotate: 180deg; }
+  /* Rotující čtverec 18 px potřebuje na každé straně až 3,73 px navíc. */
+  .customer-overview > svg { width: 18px; height: 18px; justify-self: end; margin-inline-end: 6px; }
   .customer-overview > span { grid-column: 1/-1; font-size: 13px; color: #526b5b; }
   .customer-overview .customer-balance { display: flex; flex-wrap: wrap; gap: 4px; justify-content: space-between; color: #183728; }
   .customer-overview .customer-balance.overdue { color: #963f38; }
