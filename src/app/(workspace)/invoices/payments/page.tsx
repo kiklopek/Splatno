@@ -1,3 +1,4 @@
+import { fioAvailable } from "@/lib/bank-formats/fio-pilot";
 import { getCachedRequestIdentity } from "@/lib/auth";
 import { loadPaymentsPageData } from "@/lib/payments-page-data";
 import { PaymentsClient } from "./payments-client";
@@ -5,5 +6,5 @@ import { PaymentsClient } from "./payments-client";
 export default async function PaymentImportPage() {
   const identity = await getCachedRequestIdentity();
   const initialData = await loadPaymentsPageData(identity, { includePayments: false });
-  return <PaymentsClient initialData={initialData} />;
+  return <PaymentsClient fioEnabled={!!identity && fioAvailable(identity)} initialData={initialData} />;
 }

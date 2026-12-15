@@ -17,6 +17,7 @@ import {
 import type { Invoice, PreviewEntry, PersistedPreviewEntry, PreviewDetail, Preview, ArchiveItem } from "./payment-matching-types";
 import { PaymentMatchingWorkspace } from "./payment-matching-workspace";
 import { MatchingNotice } from "./payment-matching-notice";
+import fioStyles from "./accounting-export.module.css";
 import { BankMatchingProcessInfo } from "./bank-matching-process-info";
 import { allocationIsValid } from "./payment-matching-presentation";
 
@@ -30,12 +31,14 @@ export function GpcImportPanel({
   invoices,
   canManage,
   onCommitted,
+  fioEnabled = false,
   camtEnabled = false,
   onReviewActiveChange,
 }: {
   invoices: Invoice[];
   canManage: boolean;
   onCommitted: () => void;
+  fioEnabled?: boolean;
   camtEnabled?: boolean;
   onReviewActiveChange?: (active: boolean) => void;
 }) {
@@ -238,7 +241,8 @@ export function GpcImportPanel({
     };
   }, [entryFilter, previewImportId, previewPage, refreshVersion]);
 
-  async function upload(file: File | null, layout?:string) {
+  const [fioDay, setFioDay] = useState("");
+  async function upload(file: File | null, layout?:string, day?:string) {
     setError("");
     setDone("");
     setConfirmedRows(new Set());
@@ -254,17 +258,18 @@ export function GpcImportPanel({
     setLoadedEntries({});
     touchedEntries.current.clear();
     setAccountAck(false);
-    setSelectedFilename(file?.name ?? "");
-    if (!file) return;
+    setSelectedFilename(day ? "Fio · " + day : file?.name ?? "");
+    if (!file && !day) return;
     setUploading(true);
     setWorking(true);
     try {
-      if (typeof file.arrayBuffer === "function") {
+      if (file && typeof file.arrayBuffer === "function") {
         const problem = statementProblem(new Uint8Array(await file.slice(0, 4096).arrayBuffer()));
         if (problem) throw Error(problem);
       }
       const form = new FormData();
-      form.set("file", file);
+      if (day) form.set("fioDay", day);
+      else if (file) form.set("file", file);
       if(layout)form.set("csvLayout",layout);
       const data = await apiFetch<Preview>(
         "/api/payments/imports",
@@ -272,7 +277,7 @@ export function GpcImportPanel({
           method: "POST",
           body: form,
           headers: {
-            "x-idempotency-key": `gpc-${file.name}-${file.size}-${file.lastModified}`,
+            "x-idempotency-key": !file ? `fio-${day}` : `gpc-${file.name}-${file.size}-${file.lastModified}`,
           },
         },
         45_000,
@@ -733,6 +738,13 @@ export function GpcImportPanel({
                 <small id="gpc-upload-limits" className="gpc-upload-limits">Můžete vybrat jeden i více souborů najednou.<br/>Nejvýše 5 MB na soubor.</small>
                 {fileQueue.length > 1 && <small className="gpc-queue-progress">Výpis {Math.min(queueIndex + 1, fileQueue.length)} z {fileQueue.length}</small>}
               </label>
+              {canManage && fioEnabled && <div className={fioStyles.fioDay}>
+                <label>Fio · uzavřený den <input type="date" disabled={working} value={fioDay} onChange={event => setFioDay(event.target.value)} /></label>
+                <button type="button" disabled={working || !fioDay} onClick={()=>{
+                  setFileQueue([]); setQueueIndex(0);
+                  void upload(null,undefined,fioDay);
+                }}>Načíst výpis ke kontrole</button>
+              </div>}
               {canManage && <BankCsv disabled={working} upload={(file,layout)=>{setFileQueue([]);setQueueIndex(0);void upload(file,layout)}}/>}
               <div className="gpc-upload-note"><Icon name="check" /><span>Po nahrání uvidíte návrhy shod i položky, které potřebují vaši kontrolu.</span></div>
             </div>

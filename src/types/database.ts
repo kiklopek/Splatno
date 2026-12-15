@@ -2468,6 +2468,7 @@ export type Database = {
         Args: { actor_user: string; target_org: string; target_payment: string }
         Returns: Json
       }
+      reserve_fio_read: { Args: { token_digest: string }; Returns: boolean }
       unassign_bank_payment_allocations: {
         Args: { actor_user: string; target_org: string; target_payment: string }
         Returns: Json

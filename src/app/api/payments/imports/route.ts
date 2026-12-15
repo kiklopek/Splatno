@@ -5,7 +5,7 @@ import { overlapWarnings } from "@/lib/bank-formats/overlap";
 import { pilotOrg, provisioned, pilotCandidate } from "@/lib/pilot/policy";
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api-response";
-import { logError } from "@/lib/structured-log";
+import { logError, requestId as traceId } from "@/lib/structured-log";
 import { canManageInvoices, getRequestIdentity } from "@/lib/auth";
 import { detectStatementFormat, resolveGpcStatement } from "@/lib/bank-formats/detect";
 import { kbEvidence, statementCurrencies } from "@/lib/bank-formats/coverage";
@@ -110,7 +110,23 @@ export async function POST(request: Request) {
       { status: 403 },
     );
   const form = await request.formData().catch(() => null);
-  const file = form?.get("file");
+  let file = form?.get("file");
+  let fioAccount: string | undefined;
+  if (form?.has("fioDay")) {
+    const day = form.get("fioDay");
+    if (file || form.has("csvLayout") || typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day))
+      return NextResponse.json({error:"Vyberte jeden uzavřený den.", request_id:id}, {status:400});
+    const { fioAvailable, pilotStatement } = await import("@/lib/bank-formats/fio-pilot");
+    if (!fioAvailable(identity)) return NextResponse.json({error:"Připojení Fio není aktivní.", request_id:id}, {status:403});
+    try {
+      const statement = await pilotStatement(identity, day);
+      file = statement.file;
+      fioAccount = statement.account;
+    } catch {
+      logError("Načtení výpisu Fio selhalo", "fio_read_failed", { request_id: traceId(request) });
+      return apiError(request, "Výpis Fio nelze ověřit. Zkontrolujte účet a datum nebo zkuste znovu za minutu.", 503, "fio_read_failed");
+    }
+  }
   if (!(file instanceof File)) {
     return NextResponse.json(
       { error: "Vyberte soubor výpisu (GPC nebo CSV).", request_id: id },
@@ -172,7 +188,7 @@ export async function POST(request: Request) {
     // (eurový účet → EUR). Dřív byl každý GPC výpis v CZK, takže 1 000 EUR
     // zaplatilo fakturu na 1 000 Kč. Neznámý účet zůstává v CZK, ale import
     // hlásí neshodu účtu a automatika ho bez člověka nezaúčtuje.
-    const csvIds=sourceFormat==="csv" ? scopeCsv(parsed,custom?.account,organizationAccounts(company,extraAccounts)) : null;
+    const csvIds=sourceFormat==="csv" ? scopeCsv(parsed,fioAccount ?? custom?.account,organizationAccounts(company,extraAccounts)) : null;
     const currencies = statementCurrencies(parsed.accountNumber, organizationAccounts(company, extraAccounts));
     const statementCurrency = currencies.length === 1 ? currencies[0] : null;
     const evidence = gpc?.verified && gpc.bankCode === "0100" && gpc.dialect === "km" ? kbEvidence(bytes) : null;
@@ -200,7 +216,7 @@ export async function POST(request: Request) {
     }
     const warnings=overlapWarnings(parsed.payments,previous);
     // Bez účtu výpisu (běžné CSV) nebo bez úplných dat vždy jen ke kontrole.
-    let reviewOnly = importRequiresReview({
+    let reviewOnly = Boolean(fioAccount) || importRequiresReview({
       sourceFormat,
       statementAccount: parsed.accountNumber,
       customLayout: !!custom,

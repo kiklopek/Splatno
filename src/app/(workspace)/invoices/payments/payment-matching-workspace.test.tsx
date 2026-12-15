@@ -51,6 +51,17 @@ beforeEach(async () => {
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
 
 describe("payment matching review and existing transports", () => {
+  it("requests only the selected Fio day without uploading a file or committing", async () => {
+    expect(buttons("Načíst výpis ke kontrole")).toHaveLength(0);
+    await act(async () => root.render(<GpcImportPanel invoices={candidates} canManage fioEnabled onCommitted={committed}/>));
+    expect(buttons("Načíst výpis ke kontrole")[0].disabled).toBe(true);
+    await inputText(host.querySelector<HTMLInputElement>('input[type="date"]')!, "2026-01-05");
+    await click("Načíst výpis ke kontrole");
+    const calls = mocks.fetch.mock.calls.filter(([url, opts]) => url === "/api/payments/imports" && opts?.method === "POST");
+    expect(calls).toHaveLength(1);
+    expect([...calls[0][1].body.entries()]).toEqual([["fioDay","2026-01-05"]]);
+    expect(mutations()).toHaveLength(0);
+  });
   it("renders a safe proposal and leaves ambiguous and unknown rows unselected", async () => {
     await upload();
     expect(scoped(1).textContent).toContain("Firma invoice-1");

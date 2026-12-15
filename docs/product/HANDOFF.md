@@ -122,3 +122,6 @@ Archiv plateb čte potvrzená zrušení ze společné historie payment_allocatio
 
 ## 14 · Kontrola upomínek
 Nedostupná historie není totéž co prázdná historie. Rozhoduje poslední jednoznačná revize. Neplatné termíny a zůstatky se označí k ruční kontrole. Pilot stále neumí z tohoto přehledu odeslat e-mail, automatické odesílání není povolené. K aktivaci je třeba znovu zkontrolovat stav přímo při odesílání a ověřit čerstvost výpisů v pilotní firmě.
+
+## 15 · Fio pro jednu pilotní firmu
+Načtení jednoho uzavřeného dne z banky iniciuje účetní. Server ověří firmu a účet, rezervuje interval v PostgreSQL a načítá CSV k ruční kontrole. Viz docs/bank-formats/fio-csv.md. Vypnuto bez konfigurace. Nejde o víceměnový automatický synchronizační proces. K ověření zbývá reálný výpis, bankovní spojení a kontrola telemetrie. Další fáze 16 má řešit odpověď POHODY na export a následnou synchronizaci.

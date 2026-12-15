@@ -12,7 +12,7 @@ import styles from "./payments-upload.module.css";
 // Tato podstránka slouží výhradně k nahrání a zpracování bankovního výpisu.
 // Zaúčtované platby a archiv výpisů mají vlastní podstránku
 // /invoices/payments/archive, kde je na ně podstatně víc místa.
-export function PaymentsClient({ initialData }: { initialData: PaymentsPageData }) {
+export function PaymentsClient({ initialData, fioEnabled = false }: { initialData: PaymentsPageData; fioEnabled?: boolean }) {
   const [committed, setCommitted] = useState(false);
   const [reviewActive, setReviewActive] = useState(false);
   const gpcEnabled = initialData.gpc_enabled;
@@ -46,6 +46,7 @@ export function PaymentsClient({ initialData }: { initialData: PaymentsPageData 
       <div id="import-vypisu" className="payments-anchor" />
       {gpcEnabled ? (
         <GpcImportPanel
+          fioEnabled={fioEnabled}
           invoices={initialData.open_invoices}
           canManage={initialData.can_manage}
           onCommitted={() => setCommitted(true)}
