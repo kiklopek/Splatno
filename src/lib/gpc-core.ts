@@ -31,6 +31,8 @@ export interface GpcParseResult {
   /** GPC only: the header's raw 16-digit account field, for matching against the company's accounts. */
   headerBankCode?: string | null;
   headerAccountDigits?: string | null;
+  /** CSV only: the account the file declares about itself (Fio header), as IBAN. Never used on its own. */
+  declaredAccount?: string | null;
   entries: GpcPreviewEntry[];
   payments: PaymentImportRow[];
   totals: { accepted: number; ignored: number; errors: number };

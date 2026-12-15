@@ -18,6 +18,11 @@ export function scopeCsv(
     throw Error(
       "Zvolený účet už není mezi účty firmy. Obnovte seznam a ověřte účet.",
     );
+  // Soubor sám uvádí svůj účet (Fio). Rozpor s volbou se nerozhoduje potichu.
+  if (parsed.declaredAccount && parsed.declaredAccount !== iban)
+    throw Error(
+      "Výpis patří na jiný účet, než jste zvolili. Vyberte účet podle výpisu.",
+    );
   for (const entry of parsed.entries) {
     const payment = entry.payment;
     if (!payment) continue;

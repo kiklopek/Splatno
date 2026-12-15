@@ -14,6 +14,7 @@ export const columns = {
   vs: "Variabilní symbol",
   name: "Protistrana",
   account: "Účet protistrany",
+  bankCode: "Kód banky",
   note: "Poznámka",
   direction: "Směr platby",
 };
@@ -71,6 +72,8 @@ const aliases: Record<Key, string[]> = {
     "counterparty account",
     "iban protistrany",
   ],
+  // Fio a další banky dávají kód banky protiúčtu do samostatného sloupce.
+  bankCode: ["kód banky protiúčtu", "bank code"],
   note: ["zpráva pro příjemce", "zpráva", "message", "note"],
   direction: [
     "směr",
@@ -185,7 +188,8 @@ export function mappedCsv(bytes: Uint8Array, headerLine: number, map: Mapping) {
     throw Error("Zkontrolujte přiřazení směru platby.");
   const quote = (s: string) => '"' + s.replaceAll('"', '""') + '"';
   const output = keys.filter(
-    (k) => k !== "direction" && k !== "credit" && k !== "debit",
+    (k) =>
+      k !== "direction" && k !== "credit" && k !== "debit" && k !== "bankCode",
   );
   const seen = new Set<string>();
   const rows = source.rows.map((line, i) => {
@@ -261,8 +265,16 @@ export function mappedCsv(bytes: Uint8Array, headerLine: number, map: Mapping) {
         throw problem("nejasný směr platby.");
       if (debit) amount = "-" + amount.replace(/^[+-]/, "");
     }
+    // Číslo protiúčtu bez kódu banky doplní sloupec kódu banky (Fio).
+    const bank = value("bankCode");
+    const account =
+      bank && /^\d{4}$/.test(bank) && /^(?:\d{1,6}-)?\d{1,10}$/.test(value("account"))
+        ? value("account") + "/" + bank
+        : value("account");
     return output
-      .map((k) => quote(k === "amount" ? amount : value(k)))
+      .map((k) =>
+        quote(k === "amount" ? amount : k === "account" ? account : value(k)),
+      )
       .join(";");
   });
   return [output.map((k) => columns[k]).join(";"), ...rows].join("\n");

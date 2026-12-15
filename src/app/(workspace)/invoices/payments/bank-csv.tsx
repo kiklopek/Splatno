@@ -2,8 +2,11 @@
 import { statementProblem } from "@/lib/bank-formats/preflight";
 
 import { useState } from "react";
+import { canonicalAccount } from "@/lib/bank-accounts";
+import { readFioCsvPreamble } from "@/lib/bank-formats/fio-csv";
 import {
   csvSource,
+  decodeStatement,
   columns,
   keys,
   requiredFields,
@@ -50,6 +53,7 @@ export function BankCsv({
   const required = requiredFields(split);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [notice, setNotice] = useState("");
   const [review, setReview] = useState<{
     layout: string;
     count: number;
@@ -58,6 +62,7 @@ export function BankCsv({
   }>();
   function clear() {
     setError("");
+    setNotice("");
     setReview(undefined);
   }
   async function inspect(check: boolean) {
@@ -70,7 +75,21 @@ export function BankCsv({
       const problem = statementProblem(bytes);
       if (problem) throw Error(problem);
       if (!check) {
-        const next = csvSource(bytes, line);
+        // Fio CSV nese vlastní účet a řádek se sloupci v hlavičce souboru.
+        const fio = readFioCsvPreamble(decodeStatement(bytes).text);
+        const headerLine = fio && line === 1 ? fio.headerLine : line;
+        if (headerLine !== line) setLine(headerLine);
+        if (fio) {
+          const own = accounts?.find((a) => canonicalAccount(a) === fio.account);
+          if (own) setAccount(own);
+          else
+            setNotice(
+              "Výpis uvádí účet " +
+                fio.account +
+                ", který není mezi účty firmy. Doplňte ho v Nastavení, jinak se výpis nespáruje s účtem.",
+            );
+        }
+        const next = csvSource(bytes, headerLine);
         setSource(next);
         setSplit(next.split);
         setMap(next.map);
@@ -279,6 +298,7 @@ export function BankCsv({
         )}
       </fieldset>
       {busy && <p role="status">Čtu výpis…</p>}
+      {notice && <p role="status">{notice}</p>}
       {error && (
         <p className="form-error" role="alert">
           {error}
