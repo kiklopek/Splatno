@@ -98,3 +98,8 @@
 @media (max-width: 520px) {
   .fioDay :is(label, input, button) { width: 100%; box-sizing: border-box; }
 }
+
+.receipt { margin-top: 16px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.receipt input[type="file"] { width: fit-content; max-width: 100%; }
+.receiptRows { list-style: none; padding: 0; max-height: 24rem; overflow: auto; }
+.receiptRows li { display: grid; gap: 4px; padding-block: 10px; border-top: 1px solid var(--line); }

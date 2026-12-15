@@ -125,3 +125,6 @@ Nedostupná historie není totéž co prázdná historie. Rozhoduje poslední je
 
 ## 15 · Fio pro jednu pilotní firmu
 Načtení jednoho uzavřeného dne z banky iniciuje účetní. Server ověří firmu a účet, rezervuje interval v PostgreSQL a načítá CSV k ruční kontrole. Viz docs/bank-formats/fio-csv.md. Vypnuto bez konfigurace. Nejde o víceměnový automatický synchronizační proces. K ověření zbývá reálný výpis, bankovní spojení a kontrola telemetrie. Další fáze 16 má řešit odpověď POHODY na export a následnou synchronizaci.
+
+## 16 · Čtení odpovědi POHODY
+Pod měsíčním exportem účetní vybere XML odpověď POHODY. Prohlížeč zobrazí stav dávky, stavy položek a jejich poznámky. Soubor se nikam neposílá. Identifikátory lze ručně porovnat s původním exportem. Zbývá ověřit skutečnou odpověď pilotní účetní jednotky a svázat výsledky s konkrétním exportem před zavedením obousměrné synchronizace. Formát popisuje https://api.stormware.cz/pohoda/popis-struktury-xml/.

@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { todayInTimeZone } from "@/lib/reminders";
+import { PohodaReceipt } from "./pohoda-receipt";
 import styles from "./accounting-export.module.css";
 
 export function AccountingExport() {
@@ -131,6 +132,7 @@ export function AccountingExport() {
           </ul>
         </details>
       )}
+      <PohodaReceipt />
     </details>
   );
 }
