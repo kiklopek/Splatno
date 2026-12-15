@@ -54,3 +54,9 @@ Podařilo se reprodukovat chybu při opačném pořadí importů. Pokud byl náh
 Na jednorázovém PostgreSQL se všemi 75 migracemi prošel scripts/test-bank-rpc-concurrency.mjs se dvěma připojeními přes skutečné RPC. Kontroluje blokování druhé transakce pomocí pg_blocking_pids, opakovaný náhled a potvrzení stejného souboru, pořadí CSV/GPC i GPC/CSV, staré revize, výslovné potvrzení další platby, rollback a opakování. Běh pouze na izolovaném lokálním clusteru se socketem na portu 56441 a NODE_PATH ukazujícím na adresář s pg. Databáze testu se po doběhnutí odstraní. PostgreSQL vypnut. Prošlo všech 36 SQL testů, 2 396 aplikačních testů včetně 52 z plateb, tsc a ESLint. Produkční nasazení neproběhlo.
 
 Další práce pro Codex nebo při převzetí pro Claude. Upozornění na překryv doplnit o bezpečné porovnání původního pohybu přímo v detailu platby (datum, měna, VS, ID, účet, stav, odkaz na fakturu, jen vlastní organizace). Prověřit přístupová práva, stavy načítání a ovládání na mobilu. Zkontrolovat, jestli zahozený nebo nesouvisející výpis nemůže v původním assistance_overlap_booking_guard blokovat budoucí zápisy.
+
+## Ranní předání · osmá fáze
+
+Noční automatizace ukončena po ověření času. Na pilotní větvi je připravena databázová část srovnání překryvů. Migrace 20261215060000_statement_overlap_details.sql omezuje blokaci na aktivní nevyřešené položky a přidává statement_overlap_details pro stejnou firmu, správce nebo účetní. Na dočasném PostgreSQL prošlo všech 76 migrací, 36 SQL testů i souběžné scénáře scripts/test-bank-rpc-concurrency.mjs. Testovací cluster vypnut.
+
+Zbývá typ v src/types/database.ts, GET pro přihlášeného člena s kontrolou role a organizace odvozenou ze session a komponenta v PaymentDetails. Nevolat API při hoveru ani v neviditelném tooltipu. Zobrazit pět kandidátů a při šestém upozornit na zkrácení. Doplnit test zahozeného a nesouvisejícího řádku, mezifiremní izolace a kontrolu na telefonu. Žádné produkční migrace ani nasazení.
