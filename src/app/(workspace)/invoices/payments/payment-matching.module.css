@@ -131,6 +131,11 @@
 .balance { padding: 10px; background: #eff7f2; border-radius: 6px; color: #285e40; font-size: 11px; line-height: 1.6; }
 .balance.unbalanced { background: #fff8e9; color: #92621e; }
 .inlineWarning { color: #a16c23 !important; font-size: 10px; line-height: 1.5; }
+.proposalHint { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 8px 0 0; color: #285e40; font-size: 11px; line-height: 1.5; }
+.proposalHint span { min-width: 0; overflow-wrap: anywhere; }
+.proposalHint button { min-height: 32px; padding: 5px 10px; border: 1px solid #b9d6c5; border-radius: 6px; background: #eff7f2; color: #14734e; font-size: 11px; font-weight: 600; cursor: pointer; }
+.proposalHint button:focus-visible { outline: 2px solid #26855b; outline-offset: 2px; }
+.proposalHint button:disabled { opacity: .5; cursor: not-allowed; }
 .pagination { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 14px 0; font-size: 11px; color: #7b8793; }
 .pagination button { padding: 7px 10px; border: 1px solid #dee6e1; border-radius: 6px; background: #fff; color: #315342; }
 .footer { position: sticky; bottom: 14px; z-index: 5; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 28px; padding: 16px 18px 12px; border: 1px solid #e2e8e9; border-radius: 11px; background: #fffffff2; box-shadow: 0 5px 20px #1e3c2c06; }

@@ -328,3 +328,37 @@ it("loads comparisons only in open details and allows retry after a transient fa
   expect(document.querySelector('a[href="/invoices/invoice-1"]')?.textContent).toContain("INV-888");
   expect(mutations()).toEqual([]);
 });
+
+describe("návrh faktury ke kontrole je vidět přímo na řádku", () => {
+  function propose(overrides: Partial<PreviewEntry>) {
+    const entries = preview.entries.map(entry => entry.line_number === 3 ? { ...entry, ...overrides } : entry);
+    preview = { ...preview, entries };
+    detail = { ...detail, entries: entries as PreviewDetail["entries"] };
+  }
+
+  it("shows a single-proposal hint without preselecting it, and applies it on request", async () => {
+    // Typicky CSV: přesná shoda VS a částky, ale účet protistrany neověřený,
+    // proto jen „ke kontrole“. Návrh se nesmí sám předvyplnit.
+    propose({ proposal_kind: "exact", proposal_confidence: "review", proposed_invoice_ids: ["invoice-3"] });
+    await upload();
+    const hint = scoped(3).querySelector('[data-proposal-hint]');
+    expect(hint?.textContent).toContain("Návrh: VS invoice-3");
+    expect(hint?.textContent).toContain("Firma invoice-3");
+    expect(buttons("Potvrdit", scoped(3))[0].disabled).toBe(true);
+    await click("Použít návrh", scoped(3));
+    expect(scoped(3).querySelector('[data-proposal-hint]')).toBeNull();
+    expect(scoped(3).textContent).toContain("Firma invoice-3");
+    expect(mutations()).toEqual([]);
+  });
+
+  it("names every invoice of a combination proposal", async () => {
+    propose({ proposal_kind: "combination", proposal_confidence: "review", proposed_invoice_ids: ["split-a", "split-b"] });
+    await upload();
+    expect(scoped(3).querySelector('[data-proposal-hint]')?.textContent).toContain("VS split-a + VS split-b");
+  });
+
+  it("does not offer alternatives of an ambiguous match as one proposal", async () => {
+    await upload();
+    expect(scoped(4).querySelector('[data-proposal-hint]')).toBeNull();
+  });
+});

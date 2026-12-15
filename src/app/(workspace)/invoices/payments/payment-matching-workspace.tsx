@@ -95,6 +95,13 @@ function PaymentRow({ entry, data, checked, onToggle }: { entry: PreviewEntry; d
     .filter(invoice => !entry.currency || invoice.currency === entry.currency)
     .filter(invoice => !data.invoiceQuery.trim() || data.candidates.some(candidate => candidate.id === invoice.id));
   const edit = () => setPickerOpen(true);
+  // Návrh ke kontrole (např. CSV s neověřeným účtem) se nepředvyplňuje, ale
+  // musí být vidět bez otevírání menu. U „ambiguous“ jsou ID alternativy,
+  // ne jedna kombinace, proto se tam jako jeden návrh nenabízí.
+  const proposal = open && !unrelated && !ids.length && entry.proposal_confidence !== "safe" && entry.proposal_kind !== "ambiguous"
+    ? entry.proposed_invoice_ids.map(id => data.invoiceById.get(id)).filter((value): value is Invoice => Boolean(value))
+    : [];
+  const proposalReady = proposal.length > 0 && proposal.length === entry.proposed_invoice_ids.length;
   return <article className={`${styles.row} ${styles[state.tone]} ${unrelated ? styles.unrelated : ""}`} data-payment-row={key}>
     <input type="checkbox" aria-label={`Vybrat platbu, řádek ${entry.line_number}`} checked={checked} disabled={!eligible} onChange={onToggle}/>
     <MatchingStatus {...state}/>
@@ -158,6 +165,10 @@ function PaymentRow({ entry, data, checked, onToggle }: { entry: PreviewEntry; d
           <button type="button" className={styles.primary} onClick={close}>Hotovo</button>
         </>}
       </MatchingDropdown>}
+      {proposalReady && <p className={styles.proposalHint} data-proposal-hint title={entry.proposal_reason ?? undefined}>
+        <span>Návrh: {proposal.map(invoice => invoice.variable_symbol ? `VS ${invoice.variable_symbol}` : invoice.invoice_number).join(" + ")} · {[...new Set(proposal.map(invoice => invoice.counterparty_name))].join(", ")}</span>
+        {editable && <button type="button" disabled={Boolean(data.blockedReason)} onClick={() => data.onSelected(key, entry.proposed_invoice_ids)}>Použít návrh</button>}
+      </p>}
       {open && info.values.length > 0 && !data.canConfirm(entry) && <small className={styles.inlineWarning}>Ověřte částky{entry.overlap_warning && !entry.overlap_acknowledged_by ? " a možnou duplicitu" : " nebo částečnou úhradu"}.</small>}
     </div>
     <div className={styles.rowActions}>
