@@ -5,6 +5,8 @@ import { apiError } from "@/lib/api-response";
 import { logError } from "@/lib/structured-log";
 import { canManageInvoices, getRequestIdentity } from "@/lib/auth";
 import { detectStatementFormat, resolveGpcStatement } from "@/lib/bank-formats/detect";
+import { kbEvidence, statementCurrencies } from "@/lib/bank-formats/coverage";
+import { todayInTimeZone } from "@/lib/reminders";
 import { organizationAccounts } from "@/lib/bank-accounts";
 import { detectOwnTransfer } from "@/lib/payment-unrelated-rows";
 import { bankName } from "@/lib/bank-formats/registry";
@@ -152,8 +154,12 @@ export async function POST(request: Request) {
     // (eurový účet → EUR). Dřív byl každý GPC výpis v CZK, takže 1 000 EUR
     // zaplatilo fakturu na 1 000 Kč. Neznámý účet zůstává v CZK, ale import
     // hlásí neshodu účtu a automatika ho bez člověka nezaúčtuje.
+    const currencies = statementCurrencies(parsed.accountNumber, organizationAccounts(company, extraAccounts));
+    const statementCurrency = currencies.length === 1 ? currencies[0] : null;
+    const evidence = gpc?.verified && gpc.bankCode === "0100" && gpc.dialect === "km" ? kbEvidence(bytes) : null;
+    const coverage = evidence && evidence.date <= todayInTimeZone() && statementCurrency && !parsed.totals.errors ? evidence : null;
     if (sourceFormat === "gpc") {
-      const statementCurrency = statementCurrencyFor(parsed.accountNumber, company, extraAccounts);
+      if (currencies.length > 1) throw Error("Účet má několik měn. Nahrajte CSV s uvedenou měnou každé platby.");
       if (statementCurrency && statementCurrency !== "CZK")
         for (const entry of parsed.entries) if (entry.payment) entry.payment.currency = statementCurrency;
     }
@@ -174,7 +180,7 @@ export async function POST(request: Request) {
       }
     }
     const warnings=overlapWarnings(parsed.payments,previous);
-    let reviewOnly = incompleteHistory || !!custom || !!(gpc && (!gpc.verified || !statementCurrencyFor(parsed.accountNumber,company,extraAccounts))) ||
+    let reviewOnly = incompleteHistory || !!custom || !!(gpc && !coverage) ||
       parsed.entries.some(row => row.transactionCode === "4" || row.transactionCode === "5");
     if (custom) for(const payment of parsed.payments) payment.counterparty_account_verified=false;
     const invoices: MatchableInvoice[] = [];
@@ -401,6 +407,8 @@ export async function POST(request: Request) {
           file_hash: parsed.fileHash,
           storage_path: storagePath,
           statement_account: parsed.accountNumber,
+          period_from: coverage?.previous,
+          period_to: coverage?.date,
           account_mismatch: accountMismatch,
           accepted_count: parsed.totals.accepted,
           ignored_count: parsed.totals.ignored,
@@ -430,7 +438,10 @@ export async function POST(request: Request) {
     };
     // Audit: z jaké banky a jakým klíčem se výpis četl.
     const { error: dialectError } = await identity.service.from("bank_statement_imports")
-      .update({ ...(!reviewOnly && pilot && !result.duplicate && approved && !accountMismatch && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" ? {pilot_metered:true} : {}), bank_code: gpc?.bankCode ?? null, format_dialect: gpc ? gpc.dialect : sourceFormat })
+      .update({
+        ...(!result.duplicate && gpc ? { statement_currency: statementCurrency } : {}),
+        ...(!result.duplicate && coverage && !accountMismatch ? { opening_minor: coverage.opening, closing_minor: coverage.closing, coverage_verified: true } : {}),
+        ...(!reviewOnly && pilot && !result.duplicate && approved && !accountMismatch && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" ? {pilot_metered:true} : {}), bank_code: gpc?.bankCode ?? null, format_dialect: gpc ? gpc.dialect : sourceFormat })
       .eq("id", result.id).eq("organization_id", org);
     if (dialectError) logError("Banku výpisu se nepodařilo zapsat", dialectError, { import_id: result.id });
     // Book the safe rows now, rather than leaving them for the cron.
@@ -469,7 +480,7 @@ export async function POST(request: Request) {
         account_mismatch: accountMismatch,
         statement_account: parsed.accountNumber,
         // Banka výpisu a zda je její formát ověřený (neověřená = párování jen podle VS).
-        statement_bank: gpc ? { code: gpc.bankCode, name: bankName(gpc.bankCode), verified: gpc.verified } : null,
+        statement_bank: gpc ? { code: gpc.bankCode, name: bankName(gpc.bankCode), verified: gpc.verified, warning: gpc.verified && !coverage ? "Období, měnu nebo součty výpisu nelze ověřit. Platby zkontrolujte ručně." : null } : null,
         expected_account: expectedAccount,
         totals: result.totals ?? parsed.totals,
         entries: previewEntries,

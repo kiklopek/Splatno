@@ -18,6 +18,7 @@ export const bootstrap = `
 `;
 export async function replayMigrations(exec, withoutPgcrypto = false) {
   await exec(bootstrap);
+  if (!withoutPgcrypto) await exec('create extension if not exists pgcrypto with schema extensions;');
   for (const name of (await readdir('supabase/migrations')).filter(n => n.endsWith('.sql')).sort()) {
     let sql = await readFile(`supabase/migrations/${name}`, 'utf8');
     if (withoutPgcrypto) sql = sql.replace(/create extension if not exists pgcrypto(?: with schema \w+)?;/gi, '');
@@ -26,7 +27,7 @@ export async function replayMigrations(exec, withoutPgcrypto = false) {
   }
 }
 export async function runSqlRegressions(exec) {
-  for (const name of ['robust_reconciliation.sql','reconciliation_integrity_guards.sql','payment_assistance.sql','camt_statement_evidence.sql','release_security_permissions.sql','customer_email_edit.sql','organization_onboarding.sql','stripe_billing.sql','multi_tenant_guards.sql','billing_exempt.sql','auto_booking_policy.sql','support_sessions.sql','reminder_queue_fairness.sql','phase0_hardening.sql']) {
+  for (const name of ['pilot_followups.sql','dashboard_scroll_lists.sql','f1_indexes_retention.sql','robust_reconciliation.sql','reconciliation_integrity_guards.sql','payment_assistance.sql','camt_statement_evidence.sql','release_security_permissions.sql','customer_email_edit.sql','organization_onboarding.sql','stripe_billing.sql','multi_tenant_guards.sql','billing_exempt.sql','auto_booking_policy.sql','support_sessions.sql','reminder_queue_fairness.sql','phase0_hardening.sql']) {
     const sql = (await readFile(`supabase/tests/${name}`, 'utf8')).replace(/^\\.*$/gm, '');
     await exec(sql);
     console.log(`Passed ${name}`);

@@ -389,6 +389,10 @@ export type Database = {
           ignored_count: number
           organization_id: string
           original_filename: string
+          statement_currency: string | null
+          opening_minor: number | null
+          closing_minor: number | null
+          coverage_verified: boolean
           period_from: string | null
           period_to: string | null
           revision: number
@@ -417,6 +421,10 @@ export type Database = {
           ignored_count?: number
           organization_id: string
           original_filename: string
+          statement_currency?: string | null
+          opening_minor?: number | null
+          closing_minor?: number | null
+          coverage_verified?: boolean
           period_from?: string | null
           period_to?: string | null
           revision?: number
@@ -445,6 +453,10 @@ export type Database = {
           ignored_count?: number
           organization_id?: string
           original_filename?: string
+          statement_currency?: string | null
+          opening_minor?: number | null
+          closing_minor?: number | null
+          coverage_verified?: boolean
           period_from?: string | null
           period_to?: string | null
           revision?: number

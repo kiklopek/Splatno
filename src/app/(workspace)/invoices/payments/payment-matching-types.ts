@@ -65,7 +65,7 @@ export type Preview = {
   account_mismatch: boolean;
   statement_account: string | null;
   expected_account: string | null;
-  statement_bank?: { code: string | null; name: string | null; verified: boolean } | null;
+  statement_bank?: { code: string | null; name: string | null; verified: boolean; warning?: string | null } | null;
   totals: { accepted: number; ignored: number; errors: number };
   entries: PreviewEntry[];
   proposal_invoices: Invoice[];

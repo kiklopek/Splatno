@@ -47,8 +47,32 @@ export default async function Today({
         </p>
         <section>
           <h2>
-            {data.stale ? "Ověřte aktuálnost výpisu" : "Výpis pokrývá dnešek"}
+            {data.stale
+              ? "Zkontrolujte účty a platby"
+              : "Výpisy pokrývají dnešek"}
           </h2>
+          {!data.accounts.length && (
+            <p>V nastavení firmy doplňte bankovní účet.</p>
+          )}
+          {data.accounts.map((account) => (
+            <div
+              className={s.line}
+              key={account.account + "/" + account.currency}
+            >
+              <div style={{ overflowWrap: "anywhere" }}>
+                {account.account} · {account.currency}
+              </div>
+              <div>
+                <strong>{account.reason}</strong>
+                {account.through && (
+                  <div>
+                    Poslední ověřený výpis ·{" "}
+                    {account.through.split("-").reverse().join(". ")}
+                  </div>
+                )}
+              </div>
+            </div>
+          ))}
           <p>
             {data.payments} nevyřešených plateb · {data.review} výpisů ke
             kontrole

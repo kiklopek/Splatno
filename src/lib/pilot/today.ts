@@ -1,3 +1,5 @@
+import { accountHealth } from "../bank-formats/coverage";
+import { organizationAccounts } from "../bank-accounts";
 import { followupLabel } from "./followup";
 import type { RequestIdentity } from "@/lib/auth";
 import { todayInTimeZone } from "../reminders";
@@ -6,47 +8,56 @@ import { provisioned } from "./policy";
 export async function today(identity: RequestIdentity, page = 1) {
   const { service, membership } = identity;
   const org = membership.organization_id;
-  const [company, last, payments, review, bills] = await Promise.all([
-    service
-      .from("organizations")
-      .select("auto_booking,name,pilot_approved_at")
-      .eq("id", org)
-      .single(),
-    service
-      .from("bank_statement_imports")
-      .select("committed_at,period_to")
-      .eq("organization_id", org)
-      .eq("account_mismatch", false)
-      .eq("error_count", 0)
-      .not("committed_at", "is", null)
-      .order("committed_at", { ascending: false })
-      .limit(1),
-    service
-      .from("bank_payments")
-      .select("id", { count: "exact", head: true })
-      .eq("organization_id", org)
-      .in("match_status", ["ambiguous", "unmatched"]),
-    service
-      .from("bank_statement_imports")
-      .select("id", { count: "exact", head: true })
-      .eq("organization_id", org)
-      .eq("status", "review"),
-    service
-      .from("invoices")
-      .select(
-        "id,invoice_number,due_date,counterparty_email,reminders_paused,updated_at,counterparty_name,amount,paid_amount,currency",
-        { count: "exact" },
-      )
-      .eq("organization_id", org)
-      .in("status", ["pending", "overdue"])
-      .lt("due_date", todayInTimeZone())
-      .order("due_date")
-      .order("id")
-      .range((page - 1) * 50, page * 50 - 1),
-  ]);
+  const [company, extra, statements, payments, review, bills] =
+    await Promise.all([
+      service
+        .from("organizations")
+        .select(
+          "auto_booking,name,pilot_approved_at,bank_account_czk,bank_account_eur",
+        )
+        .eq("id", org)
+        .single(),
+      service
+        .from("organization_bank_accounts")
+        .select("account,currency", { count: "exact" })
+        .eq("organization_id", org),
+      service
+        .from("bank_statement_imports")
+        .select(
+          "statement_account,statement_currency,period_from,period_to,opening_minor,closing_minor,status,committed_at,account_mismatch,error_count,coverage_verified",
+          { count: "exact" },
+        )
+        .eq("organization_id", org)
+        .not("statement_account", "is", null)
+        .neq("status", "discarded")
+        .order("created_at", { ascending: false })
+        .limit(1000),
+      service
+        .from("bank_payments")
+        .select("id", { count: "exact", head: true })
+        .eq("organization_id", org)
+        .in("match_status", ["ambiguous", "unmatched"]),
+      service
+        .from("bank_statement_imports")
+        .select("id", { count: "exact", head: true })
+        .eq("organization_id", org)
+        .eq("status", "review"),
+      service
+        .from("invoices")
+        .select(
+          "id,invoice_number,due_date,counterparty_email,reminders_paused,updated_at,counterparty_name,amount,paid_amount,currency",
+          { count: "exact" },
+        )
+        .eq("organization_id", org)
+        .in("status", ["pending", "overdue"])
+        .lt("due_date", todayInTimeZone())
+        .order("due_date")
+        .order("id")
+        .range((page - 1) * 50, page * 50 - 1),
+    ]);
   if (
     !company.data ||
-    [company, last, payments, review, bills].some((x) => x.error)
+    [company, extra, statements, payments, review, bills].some((x) => x.error)
   )
     throw Error("Pilot nelze načíst.");
   const history = await service.rpc("pilot_followup_history", {
@@ -55,16 +66,22 @@ export async function today(identity: RequestIdentity, page = 1) {
   });
   if (history.error) throw Error("Historii nelze ověřit.");
   const day = todayInTimeZone();
-  const statement = last.data?.[0];
-  const age = statement?.committed_at
-    ? Date.now() - Date.parse(statement.committed_at)
-    : Infinity;
-  const stale = !(
-    age >= 0 &&
-    age <= 86400000 &&
-    statement?.period_to === todayInTimeZone()
+  const limited =
+    statements.count !== statements.data?.length ||
+    extra.count !== extra.data?.length;
+  const accounts = accountHealth(
+    organizationAccounts(company.data, extra.data ?? []),
+    statements.data ?? [],
+    new Date(),
+    limited,
   );
+  const stale =
+    !accounts.length ||
+    accounts.some((account) => !account.current) ||
+    !!review.count ||
+    !!payments.count;
   return {
+    accounts,
     organization: org,
     name: company.data.name,
     mode:
