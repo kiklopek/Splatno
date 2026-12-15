@@ -1,4 +1,6 @@
 "use client";
+import { statementProblem } from "@/lib/bank-formats/preflight";
+
 import { useState } from "react";
 import {
   csvSource,
@@ -41,6 +43,8 @@ export function BankCsv({
     try {
       if (file.size > 5 * 1024 * 1024) throw Error("Soubor je větší než 5 MB.");
       const bytes = new Uint8Array(await file.arrayBuffer());
+      const problem = statementProblem(bytes);
+      if (problem) throw Error(problem);
       if (!check) {
         const next = csvSource(bytes, line);
         setSource(next);

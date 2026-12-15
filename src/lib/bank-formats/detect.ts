@@ -1,3 +1,4 @@
+import { statementProblem } from "@/lib/bank-formats/preflight";
 import { parseGpc, readHeaderAccount, type GpcDialect, type GpcParseResult } from "@/lib/gpc-parser";
 import { czechIbanToAccount, parseCzechAccount } from "@/lib/czech-payment";
 import type { OrganizationAccount } from "@/lib/bank-accounts";
@@ -10,6 +11,7 @@ export type StatementFormat = "gpc" | "csv" | "camt053";
  * .txt a CAMT jako .dat). Null = nic, co umíme přečíst.
  */
 export function detectStatementFormat(bytes: Uint8Array, fileName: string): StatementFormat | null {
+  if (statementProblem(bytes)) return null;
   const head = new TextDecoder("latin1").decode(bytes.slice(0, 4096)).replace(/^﻿|^ï»¿/, "").trimStart();
   if ((bytes[0]===255 && bytes[1]===254)||(bytes[0]===254&&bytes[1]===255)) return "csv";
   if (/^074\d{16}/.test(head)) return "gpc";

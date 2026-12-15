@@ -1,4 +1,6 @@
 "use client";
+import { statementProblem } from "@/lib/bank-formats/preflight";
+
 
 import {BankCsv} from "./bank-csv";
 import { useEffect, useRef, useState } from "react";
@@ -257,6 +259,10 @@ export function GpcImportPanel({
     setUploading(true);
     setWorking(true);
     try {
+      if (typeof file.arrayBuffer === "function") {
+        const problem = statementProblem(new Uint8Array(await file.slice(0, 4096).arrayBuffer()));
+        if (problem) throw Error(problem);
+      }
       const form = new FormData();
       form.set("file", file);
       if(layout)form.set("csvLayout",layout);

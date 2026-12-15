@@ -32,3 +32,9 @@ Codex integruje. Claude Desktop ve vlákně Splatno estimate() testy Vitest při
 - 20261215030000 a 20261215031000 nasadit před novým UI. Zámek při konfliktu importů vrací possible_duplicate. Ruční kontrola může potvrdit odlišnou bankovní referenci. Nejde o globální zákaz podobných převodů.
 - 2 369 testů v 271 souborech, kontrola typů, ESLint, 73 migrací, 35 SQL testů na izolovaném PostgreSQL s náhradou auth/storage a pgcrypto ve schématu extensions. Samostatně scripts/test-bank-concurrency.cjs se dvěma spojeními na minimálním schématu. Restartovat jen na prázdném dočasném clusteru. Prohlížeče Chromium a WebKit na obou syntetických stránkách v šířkách 320 až 2 560 px. Žádné produkční ověření.
 - Další práce pro Codex nebo po převzetí pro Claude. Rozpoznat chráněné soubory před CSV a vysvětlit nápravu bez sběru hesel. Prověřit zdroje CAMT a CSV, testovat další banky jen podle podkladů. Dořešit limit simulace na serveru. Test souběhu zopakovat přes kompletní RPC. Nikdy nezveřejňovat údaje zákazníků.
+
+## Pátá fáze · výběr bankovního souboru
+
+- Čtvrtá fáze 50287f5 je na pilotní větvi. Nově sdílená kontrola souboru v prohlížeči a API zastavuje známé archivy, chráněné formáty, PDF, HTML a binární obsah před odhadem CSV. Nejde o univerzální detekci šifrování ani dešifrování. Zůstává rozlišení UTF-16 a českého CSV. Při vypnutém CAMT je nyní zřejmý důvod.
+- 2 378 testů ve 272 souborech, tsc, ESLint. Na lokálním syntetickém náhledu prošla oprava výběru po hlášce o chráněném souboru v Chromium a WebKit, šířky 320–2560. Dočasný PostgreSQL je zastavený.
+- Další priorita uvnitř aplikace je dohledatelnost nákladů v simulaci (limit na serveru, žádná aktivace účtování) a ověření souběhu na plné RPC. Ověřit podmínky v docs/product/decisions.md. Pro nové banky nejprve ověřit zdroje, vzorek a profil. Aktivaci automatického párování nepřenášet na nový profil.

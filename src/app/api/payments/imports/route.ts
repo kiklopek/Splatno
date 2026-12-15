@@ -1,3 +1,4 @@
+import { statementProblem } from "@/lib/bank-formats/preflight";
 import { overlapWarnings } from "@/lib/bank-formats/overlap";
 import { pilotOrg, provisioned, pilotCandidate } from "@/lib/pilot/policy";
 import { NextResponse } from "next/server";
@@ -111,7 +112,7 @@ export async function POST(request: Request) {
   const sourceFormat = detectedFormat === "camt053" && !assistanceFlags(identity.membership.organization_id).camt ? null : detectedFormat;
   if (!sourceFormat) {
     return NextResponse.json(
-      { error: "Soubor nevypadá jako výpis ve formátu GPC ani CSV.", request_id: id },
+      { error: statementProblem(bytes) ?? (detectedFormat === "camt053" ? "Import CAMT.053 není pro tuto firmu aktivní. Vyberte GPC nebo CSV." : "Soubor nevypadá jako výpis ve formátu GPC ani CSV."), request_id: id },
       { status: 400 },
     );
   }
