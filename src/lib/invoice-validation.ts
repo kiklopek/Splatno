@@ -1,6 +1,6 @@
 import type { InvoiceInput } from "@/types/invoice";
 import { MAX_VAT_RATE, netFromGross, roundMoney, grossFromNet } from "./vat";
-import { minorUnits } from "./money";
+import { isIsoCurrency, minorUnits } from "./money";
 
 const MAX_AMOUNT = 999_999_999_999.99;
 
@@ -41,7 +41,7 @@ export function parseInvoiceInput(value: unknown, options: { allowEmptyEmail?: b
     !Number.isFinite(amount) || amount <= 0 || amount > MAX_AMOUNT ||
     !Number.isFinite(amountWithoutVat) || amountWithoutVat <= 0 || amountWithoutVat > MAX_AMOUNT ||
     !Number.isFinite(vatRate) || vatRate < 0 || vatRate > MAX_VAT_RATE ||
-    !/^[A-Z]{3}$/.test(currency) ||
+    !isIsoCurrency(currency) ||
     !isIsoDate(issueDate) || !isIsoDate(dueDate) || dueDate < issueDate
   ) return null;
 

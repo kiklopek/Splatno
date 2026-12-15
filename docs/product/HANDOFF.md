@@ -78,10 +78,30 @@ Rizika z revize měn podle priority:
 1. VYŘEŠENO (src/lib/bank-formats/review-policy.ts, importRequiresReview): import bez účtu výpisu jde vždy ke kontrole. Původně: běžné CSV bez vybraného účtu nebylo reviewOnly. U firmy mimo pilot s PAYMENT_RECONCILIATION_MODE=automatic by se mohlo automaticky zaúčtovat v měně, kterou účet nepřijal. Doporučení: neověřené CSV vždy jen ke kontrole.
 2. VYŘEŠENO: s účtem výpisu se vrací ten, jinak hlavní účet měny. Původně: resolveConfiguredAccountForCurrencies ukazovala hlavní účet dané měny, ne účet výpisu.
 3. VYŘEŠENO: při dvou měnách vrací null, takže pilot automatiku neschválí. Původně: statementCurrencyFor u jednoho IBAN ve dvou měnách tiše vrátí první měnu, správně by měla vrátit null.
-4. accountHealth o víkendu nikdy neukáže zelenou.
+4. ZÁMĚR, NEMĚNIT: accountHealth o víkendu neukáže zelenou, dokud nepřijde výpis s koncem období v ten den. Okamžité platby chodí i o víkendu, páteční výpis v neděli nemusí obsahovat sobotní úhrady. Uvolnění by riskovalo upomínku někomu, kdo už zaplatil.
+5. VYŘEŠENO: měna se na vstupu faktur (invoice-validation.ts) a plateb (payment-import.ts) kontroluje proti ISO 4217 (isIsoCurrency v money.ts, Intl.supportedValuesOf). Překlep typu CZC už neprojde. Ostatní místa s /^[A-Z]{3}$/ jen filtrují nebo přebírají data z těchto vstupů.
 
 Další kroky v tomto pořadí:
 1. Hotovo: riziko 1. Test pokrývá jen čistou funkci, cestu POST až k automation_mode žádný test zatím neověřuje.
 2. Osmá fáze (detail překryvu) je funkčně hotová. GET bere firmu i uživatele ze session, vrací nejvýš 5 kandidátů a příznak more. Komponenta se načítá až po otevření detailu a umí znovu načíst po chybě. CSV hash csv1- se v porovnání zobrazuje jako zkrácená interní reference (overlap-details.test.tsx). Neověřeno: vzhled na telefonu (ukázka na 4491 neumí nahrát soubor) a SQL test overlap_isolation.sql (na stroji není PostgreSQL). Dobrá návaznost pro DB: statement_overlap_details by mohla vracet i csv_original_id. Změna typu návratu ale vyžaduje drop a create s novým grantem, proto až s ověřením na DB.
-3. Spustit SQL testy a migrace na dočasném PostgreSQL.
-4. Fio + POHODA, jen se syntetickými daty: profil importu Fio (GPC, CSV, CAMT) a export dokladů do XML pro POHODU jako soubor. Bez Fio API tokenu a bez zápisu do účetnictví.
+3. Hotovo: SQL testy a migrace na dočasném PostgreSQL 16 (cloud). 78 migrací a 39 SQL testů prošlo, včetně csv_identity a pilot_corrections. Ověřeno jen na čisté databázi, ne na kopii produkce.
+4. Hotovo (viz desátá fáze níže): Fio GPC, CSV, CAMT a export do POHODY.
+
+## Desátá fáze · Fio a POHODA (Claude, 15. 12. večer)
+
+Práce přešla na PC s Windows (klon `C:\Users\tedat\invoice-app`). Mac už slouží jen k Codexovi.
+
+Hotovo a pokryto testy (vitest 291 souborů / 2652 testů, tsc a ESLint čisté):
+- Fio GPC (docs/bank-formats/fio-gpc.md): parser ho četl správně už dřív (nepermutovaná čísla účtů). Nově: Fio pohyb s jiným kódem měny než 0203 na pozicích 119–122 skončí jako viditelná chyba, už se tiše nezaúčtuje jako koruny. Profil 2010 je v registry.ts záměrně NEOVĚŘENÝ, dokud nepřijde reálný anonymizovaný export.
+- Fio CSV (docs/bank-formats/fio-csv.md, bank-formats/fio-csv.ts): rozpozná blok hlavičky, sám najde řádek se sloupci a spojí protiúčet s kódem banky. Účet z hlavičky musí projít mod-11 a souhlasit s IBAN. Nepoužije se sám (accountNumber zůstává null), jen předvybere účet v ručním přiřazení. Jiná volba uživatele import zastaví.
+- Fio CAMT (docs/bank-formats/fio-camt.md): VS se čte i ve tvaru Fio „VS:…SS:…KS:…“ a starém „/VS/…“, z EndToEndId i CdtrRefInf/Ref. Dva různé VS znamenají žádný VS.
+- POHODA XML (docs/accounting/pohoda-xml.md, lib/pohoda-xml.ts, GET /api/invoices/pohoda-export): jen faktury vystavené ve Splatnu, Windows-1250, rozpis DPH 21/12/0 %. Co nejde převést jednoznačně, vynechá s důvodem. Výstup prošel xmllint proti 73 oficiálním XSD od Stormware.
+- Test OpenAPI kontraktu opraven pro Windows (oddělovač cest).
+
+Neověřeno: reálné soubory z Fio (GPC, CSV, CAMT), import XML do skutečné POHODY, vzhled nového tlačítka a upozornění v UI (aplikace bez .env.local neběží).
+
+Další kroky:
+1. Získat anonymizované reálné exporty z Fio a ověřit je, potom přepnout profil 2010 na verified.
+2. Zkušební import XML do POHODY (testovací účetní jednotka).
+3. Vizuální kontrola UI (CSV přiřazení u Fio, panel pro účetní) na telefonu i desktopu.
+4. Případně položky faktury a adresa odběratele v exportu POHODA (dnes jen souhrn podle sazeb, bez adresy).

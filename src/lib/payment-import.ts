@@ -1,3 +1,4 @@
+import { isIsoCurrency } from "./money";
 import { canonicalAccount, matchOrganizationAccount, organizationAccounts, paymentAccountFor } from "./bank-accounts";
 
 export const MAX_PAYMENT_IMPORT_ROWS = 500;
@@ -219,7 +220,7 @@ export function validatePaymentRows(
       !Number.isFinite(amount) ||
       amount <= 0 ||
       amount > 999_999_999_999.99 ||
-      !/^[A-Z]{3}$/.test(currency) ||
+      !isIsoCurrency(currency) ||
       variableSymbol.length > 20 ||
       !/^\d*$/.test(variableSymbol) ||
       counterpartyName.length > 200 ||
