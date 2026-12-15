@@ -3,13 +3,25 @@ const path = require("path");
 const isDev = process.env.NODE_ENV === "development";
 const publicIndexingEnabled = process.env.NODE_ENV === "production" &&
   (!process.env.VERCEL_ENV || process.env.VERCEL_ENV === "production");
+// Lokální vývoj proti `supabase start` běží na loopbacku (http://127.0.0.1:54321).
+// Bez jeho originu CSP zablokuje přímý upload dokladů do Storage. Přidává se
+// jen ve vývoji a jen pro loopback; produkční politika zůstává beze změny.
+const localSupabaseOrigin = (() => {
+  if (!isDev) return "";
+  try {
+    const url = new URL(process.env.NEXT_PUBLIC_SUPABASE_URL || "");
+    return ["127.0.0.1", "localhost", "[::1]"].includes(url.hostname) ? ` ${url.origin}` : "";
+  } catch {
+    return "";
+  }
+})();
 const csp = `
   default-src 'self';
   script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""};
   style-src 'self' 'unsafe-inline';
-  img-src 'self' blob: data: https://*.supabase.co;
+  img-src 'self' blob: data: https://*.supabase.co${localSupabaseOrigin};
   font-src 'self';
-  connect-src 'self' https://*.supabase.co wss://*.supabase.co;
+  connect-src 'self' https://*.supabase.co wss://*.supabase.co${localSupabaseOrigin};
   object-src 'none';
   frame-src 'self' blob:;
   base-uri 'self';
