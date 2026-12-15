@@ -53,6 +53,12 @@ export type Database = {
         Update: { user_id?: string; payload?: Json; updated_at?: string }
         Relationships: []
       }
+      pilot_budget_revisions: {
+        Row: { organization_id: string; month_start: string; revision: number; budget_czk: number | null; changed_by: string | null; created_at: string }
+        Insert: never
+        Update: never
+        Relationships: []
+      }
       payment_assistance_settings: AssistanceTable<AssistanceSettingsRow>
       payment_payer_memory: AssistanceTable<PayerMemoryRow>
       payment_assistance_proposals: AssistanceTable<AssistanceProposalRow>
@@ -2040,6 +2046,10 @@ export type Database = {
       run_bank_reconciliation_jobs: { Args: Record<PropertyKey, never>; Returns: Json }
       save_pilot_followup: { Args: { target_org:string; target_invoice:string; actor_user:string; expected_revision:number; expected_update:string; new_kind:string; new_date:string|null; new_note:string }; Returns:number }
       pilot_followup_history: { Args: {target_org:string;targets:string[]}; Returns:{invoice_id:string;revision:number;kind:string;follow_on:string|null;note:string;created_at:string}[] }
+      save_pilot_budget: {
+        Args: { target_org: string; actor_user: string; target_month: string; expected_revision: number; new_budget: number | null }
+        Returns: number
+      }
       pilot_usage: { Args: { target_org: string; month_start: string }; Returns: {issued:number; closed:number; late:number}[] }
       configure_payment_assistance: { Args: { target_org: string; new_mode: string; new_memory: boolean; new_reevaluation: boolean }; Returns: undefined }
       payment_assistance_overview: { Args: { target_org: string; actor_user: string }; Returns: Json }

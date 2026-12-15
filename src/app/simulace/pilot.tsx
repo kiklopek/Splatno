@@ -11,6 +11,7 @@ import {
   type Sheet,
   type Kind,
 } from "@/lib/pilot/import";
+import { budgetProjection } from "@/lib/pilot/budget";
 import { simulate, estimate } from "@/lib/pilot/model";
 import s from "./pilot.module.css";
 
@@ -352,16 +353,11 @@ function Results({
           ))}
         </div>
         {result.months.map((m) => {
-          const cap =
-            budget < 490
-              ? 0
-              : Math.min(
-                  m.count,
-                  50 +
-                    Math.floor(Math.min(800, budget - 490) / 4) +
-                    Math.floor(Math.min(1500, Math.max(0, budget - 1290)) / 2) +
-                    Math.floor(Math.max(0, budget - 2790)),
-                );
+          const cap = budgetProjection(
+            m.count,
+            m.issued,
+            Math.floor(budget),
+          )!.covered;
           const count = approved ? cap : m.count;
           const price = estimate(count, m.issued).price;
           const savings = (count * minutes * rate) / 60 - cost - price;

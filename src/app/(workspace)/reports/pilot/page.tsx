@@ -1,3 +1,5 @@
+import { MonthlyBudget } from "./budget";
+import { readBudget } from "@/lib/pilot/read-budget";
 import { FollowupEditor } from "./followup";
 import { estimate } from "@/lib/pilot/model";
 import { todayInTimeZone } from "@/lib/reminders";
@@ -27,8 +29,9 @@ export default async function Today({
     notFound();
   const day = todayInTimeZone();
   const month = day.slice(0, 7);
-  const [data, { data: usage }] = await Promise.all([
+  const [data, setting, { data: usage }] = await Promise.all([
     today(identity, page),
+    readBudget(identity, month),
     identity.service
       .rpc("pilot_usage", {
         target_org: identity.membership.organization_id,
@@ -134,11 +137,26 @@ export default async function Today({
         <details>
           <summary>Statistika automatického párování za {month}</summary>
           {usage && offer ? (
-            <p>
-              Uzavřeno automaticky {usage.closed} · z toho po splatnosti{" "}
-              {usage.late}. Simulovaný náklad {offer.price} Kč, paušál{" "}
-              {offer.plan} {offer.flat} Kč bez DPH. Nic se neúčtuje.
-            </p>
+            <>
+              <p>
+                Uzavřeno automaticky {usage.closed} · z toho po splatnosti{" "}
+                {usage.late}. Model bez limitu {offer.price} Kč, paušál{" "}
+                {offer.plan} {offer.flat} Kč bez DPH. Nic se neúčtuje.
+              </p>
+              {setting ? (
+                <MonthlyBudget
+                  key={data.organization + month + setting.revision}
+                  setting={setting}
+                  month={month}
+                  org={data.organization}
+                  admin={data.admin}
+                  closed={usage.closed}
+                  issued={usage.issued}
+                />
+              ) : (
+                <p>Rozpočet nelze načíst.</p>
+              )}
+            </>
           ) : (
             <p>Statistika není dostupná.</p>
           )}

@@ -38,3 +38,11 @@ Codex integruje. Claude Desktop ve vlákně Splatno estimate() testy Vitest při
 - Čtvrtá fáze 50287f5 je na pilotní větvi. Nově sdílená kontrola souboru v prohlížeči a API zastavuje známé archivy, chráněné formáty, PDF, HTML a binární obsah před odhadem CSV. Nejde o univerzální detekci šifrování ani dešifrování. Zůstává rozlišení UTF-16 a českého CSV. Při vypnutém CAMT je nyní zřejmý důvod.
 - 2 378 testů ve 272 souborech, tsc, ESLint. Na lokálním syntetickém náhledu prošla oprava výběru po hlášce o chráněném souboru v Chromium a WebKit, šířky 320–2560. Dočasný PostgreSQL je zastavený.
 - Další priorita uvnitř aplikace je dohledatelnost nákladů v simulaci (limit na serveru, žádná aktivace účtování) a ověření souběhu na plné RPC. Ověřit podmínky v docs/product/decisions.md. Pro nové banky nejprve ověřit zdroje, vzorek a profil. Aktivaci automatického párování nepřenášet na nový profil.
+
+## Šestá fáze · měsíční rozpočet
+
+Dnes → Statistika automatického párování obsahuje upravitelný rozpočet pro správce, zobrazení pro účetní a náhled před uložením. Server i místní simulace sdílejí výpočet. Nasadit nejprve 20261215040000_pilot_budget.sql. Ukládají se pouze revize simulovaného měsíčního nastavení, nikoli rezervace skutečných poplatků. Podrobnosti jsou v decisions.md.
+
+Prošlo 2 395 testů ve 274 souborech, tsc, ESLint, 74 migrací a 36 SQL testů na lokálním PostgreSQL s náhradou auth/storage. Testovací databáze je vypnutá. Chromium a WebKit na 320 až 2 560 px prošly přes syntetický přehled a simulované uložení i odstranění rozpočtu. Pomocný skript .cache/budget-browser.cjs.
+
+Další práce pro Codex nebo po převzetí pro Claude je otestovat souběžné nahrání přes skutečnou reconcile_bank_statement na plném schématu. Využít existující scripts/payment-assistance-db-fixture.mjs a .cache/bank-postgres/full.mjs na izolovaném lokálním PostgreSQL. Zaměřit se na dva různé formáty stejného pohybu, novou revizi a na opakování po vrácení transakce. Nesahejte do produkce.

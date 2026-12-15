@@ -17,3 +17,7 @@ Výsledek pilot_usage je přepočtený snímek podle aktuálního stavu přiděl
 ## Spolupráce
 
 Codex vlastní implementaci, integraci a testování větve. Claude připravuje nezávislé testovací scénáře bez přístupu k zákaznickým datům. Žádné současné editace stejných souborů. Před větším úkolem ověřit dostupný limit v každém nástroji, nesrovnávat procenta různých období jako kredity. Za výběr banky, souhlas a rozhodnutí o ostrém provozu odpovídá provozovatel s pilotní firmou.
+
+## Měsíční rozpočet v simulaci
+
+Po migraci 20261215040000_pilot_budget.sql může správce pilotní firmy mimo podporu na stránce Dnes uložit limit pro aktuální kalendářní měsíc v Praze. Částka je celé číslo od 0 do 10 000 000 Kč bez DPH. Prázdné pole zruší limit. Nastavení se do dalšího měsíce nepřenáší. Každá změna přidá revizi, pokus přepsat změnu druhého správce vrátí 409. GET /api/billing/usage ukazuje vedle plné ceny i projekci s rozpočtem. Částka pod 490 Kč nepokryje základ. Do limitu vstupují jen celá uzavření. Projekce popisuje hypotetický počet ručních rozhodnutí, nic neúčtuje a neovlivní skutečný proces párování. Ostrý finanční limit a registr oprav zůstávají samostatným úkolem.
