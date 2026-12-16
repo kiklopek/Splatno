@@ -637,7 +637,8 @@ export function LandingPage({ locale }: { locale: Locale }) {
             {process.env.SPLATNO_PUBLIC_OPERATOR ? <address>{process.env.SPLATNO_PUBLIC_OPERATOR}</address> : <span>{locale==="en"?"Splatno is in development.":"Splatno je v přípravě."}</span>}
             <small className={styles.muted}>© {new Date().getFullYear()} Splatno</small>
           </div>
-        </footer>
+        <div style={{position:"relative",zIndex:1,padding:"12px 24px",maxWidth:"1280px",margin:"0 auto"}}><p className="text-sm" style={{margin:0, fontSize:"13px"}}>Stránku vytvořil <a href="mailto:teda.trnka@gmail.com" style={{color:"inherit",textDecoration:"underline",textUnderlineOffset:"3px"}}>Tadeáš Trnka</a></p></div>
+    </footer>
       </div>
     </I18nProvider>
   );
