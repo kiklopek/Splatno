@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="cs"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Splatno · Ekonomika pilotu</title>
+<style>
+*{box-sizing:border-box}body{font:15px/1.5 system-ui;color:#172a23;background:#f4f7f5;margin:0}main{max-width:1070px;margin:auto;padding:clamp(14px,4vw,36px)}header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;color:#245a43;gap:12px}header b{font-size:23px}
+h1{font-size:clamp(27px,4vw,38px);letter-spacing:-.04em;margin-bottom:0}h2{font-size:20px;margin-top:0}section{border:1px solid #dfe7e2;border-radius:20px;padding:clamp(14px,3vw,26px);background:white;margin:20px 0}
+.grid,.metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,202px),1fr));gap:14px}label{display:flex;flex-direction:column;justify-content:space-between;font-size:14px;gap:6px;color:#40584c}
+input,button{padding:10px;border:1px solid #ccdad3;border-radius:9px;font:inherit;width:100%;min-width:0;background:#fff;color:#143827}button{width:auto;cursor:pointer}
+.metrics{margin-top:20px}.metrics div{background:#edf5f0;padding:16px;border-radius:12px;font-size:14px}.metrics div:first-child{background:#174f39;color:white}
+output{display:block;font-weight:650;font-size:22px;letter-spacing:-.025em;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+small,p{color:#51665a}small{display:block;margin-top:12px}summary{cursor:pointer;color:#246548}input:invalid{outline:2px solid #a43523}
+@media print{button{display:none}section{break-inside:avoid}body{background:white}main{padding:0}output{color:black}.metrics div:first-child{color:black}}
+</style>
+<main><header><b>Splatno</b><span>Interní model · bez přenosu dat</span><div><button form="model" type="reset">Obnovit příklad</button> <button onclick="print()">Tisk / PDF</button></div></header>
+<h1>Vyplatí se Splatno oběma stranám?</h1>
+<p>Výchozí hodnoty jsou smyšlený scénář. Změny zůstanou jen v otevřené stránce. Ceny a náklady zadávejte v Kč bez DPH. Pro porovnání použijte stejnou sadu plateb.</p>
+<form id="model">
+<section><h2>1　Přínos pro jednu firmu za měsíc</h2><div class="grid" id="customer"></div><div class="metrics" id="savings" aria-live="polite"></div>
+<small>Započítejte nahrání výpisu, kontrolu, opravy i export. Měsíční úspora zahrnuje cenu předplatného a náklady na zavedení rozložené do šesti měsíců. Hodnota času nemusí znamenat skutečné snížení mzdových nákladů.</small></section>
+<section><h2>2　Ekonomika provozu Splatna</h2><div class="grid" id="company"></div><div class="metrics" id="results" aria-live="polite"></div>
+<small>MRR je modelový součet měsíčních předplatných, ARR je jeho dvanáctinásobek. Přímé náklady zahrnují podporu, OCR, API, e-mail i poplatky. Fixní náklady zahrnují práci zakladatele. Výsledek nezahrnuje daně, jednorázové náklady ani růst počtu firem.</small></section>
+<section><h2>3　Rozpočet a získávání firem</h2><div class="grid" id="funding"></div><div class="metrics" id="capital" aria-live="polite"></div>
+<small>Návratnost získání zákazníka vychází z měsíčního příspěvku po přímých nákladech. Potřeba kapitálu předpokládá stejnou úroveň tržeb a nákladů po celou dobu. Nejde o ocenění společnosti ani o doporučenou velikost investice.</small></section>
+</form>
+<details><summary>Jak nasbírat první ověřená čísla</summary><p>V pilotu porovnejte dvě podobné sady plateb a prohoďte pořadí použitých postupů. Zapište počet případů, celkový čas, nesrovnalosti, ruční opravy a chybná rozhodnutí. Sledujte i čas podpory. Vyhodnoťte každou firmu zvlášť a teprve poté medián. Výsledky pilotu a modely evidujte odděleně.</p></details>
+</main>
+<script>
+const form=document.querySelector("form"), inputs={}
+function fields(group,entries){
+ for(const [id,title,amount,step=1] of entries){
+ const label=document.createElement("label"),input=document.createElement("input")
+ label.textContent=title; input.type="number";input.required=true;input.min=0;input.max=1e10;input.step=step;input.defaultValue=amount;input.name=id;inputs[id]=input;label.append(input);document.getElementById(group).append(label)
+ }}
+fields("customer",[["payments","Plateb za měsíc",500],["before","Minut na 100 plateb dnes",120,0.1],["after","Minut na 100 se Splatnem",55,0.1],["rate","Hodnota hodiny práce",550],["setup","Jednorázové zavedení",1800],["price","Cena za firmu měsíčně",1590]])
+fields("company",[["firms","Platící firmy",25],["direct","Přímé náklady na firmu",210],["fixed","Fixní náklady měsíčně",55000],["sales","Obchod měsíčně",10000]])
+fields("funding",[["newCustomers","Nové firmy za měsíc",3],["cash","Dostupná hotovost",250000],["months","Délka plánu v měsících",18],["reserve","Požadovaná rezerva",100000]])
+const fmt=(n,d=0)=>n.toLocaleString("cs-CZ",{maximumFractionDigits:d}),czk=n=>fmt(n)+" Kč"
+function display(group,results){const root=document.getElementById(group);root.replaceChildren();for(const [title,v] of results){const box=document.createElement("div"),out=document.createElement("output");box.textContent=title;out.value=v;box.append(out);root.append(box)}}
+function update(){
+ if(!form.checkValidity()){for(const name of ["savings","results","capital"])display(name,[["Zkontrolujte vstupy","—"]]);return}
+ const {payments,before,after,rate,setup,price,firms,direct,fixed,sales,newCustomers,cash,months,reserve}=Object.fromEntries(Object.entries(inputs).map(([k,v])=>[k,v.valueAsNumber]))
+ const time=payments*(before-after)/6000,margin=price-direct,mrr=price*firms,net=margin*firms-fixed-sales,burn=Math.max(0,-net)
+ display("savings",[["Čistá hodnota úspory",czk(time*rate-price-setup/6)],["Ušetřený čas",fmt(time,1)+" h"],["Zkrácení práce",before&&payments?fmt(100*(1-after/before),1)+" %":"—"],["Hodnota času",czk(time*rate)]])
+ display("results",[["Měsíční výsledek",czk(net)],["MRR",czk(mrr)],["ARR",czk(mrr*12)],["Hrubá marže",mrr?fmt(100*margin/price,1)+" %":"—"],["Firmy pro pokrytí nákladů",margin>0?fmt(Math.ceil((fixed+sales)/margin)):"—"]])
+ display("capital",[["Chybějící hotovost na plán",czk(Math.max(0,reserve-cash-net*months))],["Měsíce do vyčerpání",burn?fmt(cash/burn,1):"Bez úbytku"],["Získání jedné firmy",newCustomers?czk(sales/newCustomers):"—"],["Návratnost v měsících",newCustomers&&margin>0?fmt(sales/newCustomers/margin,1):"—"]])
+}
+form.oninput=update;form.onreset=()=>setTimeout(update);update()
+</script></html>

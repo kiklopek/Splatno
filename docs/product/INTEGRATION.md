@@ -1,0 +1,41 @@
+# Splatno · Interní vydání 01
+
+Větev `integration/splatno-v1` spojuje main 289dc4e s pilotem 1ed5a34 a rozpracovaným porovnáním odpovědí POHODY. Původní pracovní kopie zůstala beze změny. Tato verze není nasazená. Do plného interního ověření neoslovovat externí firmy ani investory.
+
+## Co ověřit v uživatelském účtu
+
+1. V oddělené testovací Supabase ověřit historii migrací, připravit obnovitelnou zálohu a provést všechny dosud chybějící migrace v pořadí. Větev obsahuje 83 migrací. Poslední tři doplňují zákazníky, archiv a pilotní finance. Počty souborů nejsou důkazem stavu hostované DB. Vyčkat na obnovu schématu PostgREST. Aplikace na nové funkce spoléhá.
+2. V odděleném prostředí použít fiktivní firmu, její ID v SPLATNO_PILOT_ORGS, prázdné SPLATNO_PILOT_READY, zakázané plánované úlohy, testovací schránku a testovací platební prostředí. Nezapínat automatické zaúčtování. Pilotní příznak sám neblokuje ruční odeslání.
+3. Přihlásit správce a účetní. Na /dashboard otevřít Finance firmy. Porovnat hodnoty s evidencí po měnách. Vybrat den grafu, rozbalit podklady, zadat závazek, vyřadit jej a hned vrátit. Ověřit i konflikt dvou oken a zákaz zápisu pro podporu. Čtenář zatím používá původní přehled.
+4. Na /customers porovnat fakturaci, zbývající úhradu a Excel pro stejného odběratele s CZK a EUR. Interní API vrací balances po měnách, sešit používá jeden řádek na měnu. Veřejné /api/v1 se neměnilo.
+5. Na /reports/pilot porovnat součet nejasných a nespárovaných plateb s odkazem Vyřešit platby. Vyhledat platbu na druhé straně a otevřenou fakturu mimo prvních 500. Rozšířený výběr používá oprávnění stávajícího vyhledávání GPC. Při neúplném výběru se automatická nápověda v archivu vypne.
+6. V Upomínkách otevřít všech 27 syntetických selhání, ověřit druhou stranu a nedostupnost při chybě dotazu. V POHODĚ porovnat ID dávky a všechny položky, zopakovat s jinou dávkou, stornem a chybějící položkou.
+
+## Přesnost výhledu
+
+- Dnes plus 29 kalendářních dní v Praze. Pohledávky a ruční závazky obsahují i otevřené doklady mimo toto období. Příjmy a výdaje v grafu jsou omezené horizontem.
+- Podle příslibů používá poslední platný příslib místo splatnosti, vyloučí spory a nezaplacené položky po termínu bez aktuálního příslibu. Podle splatnosti zahrne i sporné příjmy. Bez příjmů ponechá jen výdaje. Opožděné výdaje jsou zahrnuté dnes. Model nevyužívá predikci z platební historie.
+- Zůstatek je odvozen z ověřených koncových stavů výpisů, může se lišit od živého bankovního účtu. Chybějící ověření některého účtu dané měny, nejasné platby nebo výpisy ke kontrole blokují konečný odhad. Chybějící ruční výdaje systém sám nezjistí.
+- Závazek je ručně evidovaná zbývající částka. Změny stavu mají historii a kontrolu revizí. Není napojený na bankovní odchozí pohyb, platbu ani přijatý účetní doklad. Po vyřazení lze poslední změnu vrátit během téže návštěvy. Doplnit archiv a opravy po opětovném přihlášení.
+- Finance a zákazníci mají ochranný limit 20 000 řádků na přehled. Překročení vyvolá chybu. Před velkými piloty měřit náklady dotazů, odezvu a stránkovat také zobrazení seznamu. Mezi dávkami mohou při souběžných změnách vzniknout rozdíly. Výhled není podklad k automatickému odeslání ani uzávěrce.
+
+## Stav ověření
+
+- Lokálně prošel build Next.js 16.4.6 s testovací konfigurací, TypeScript, ESLint změněných TS/TSX, kontrola breakpointů, 2 773 testů ve 304 souborech a strukturální kontrola 83 migrací. Testovací DOM hlásí nepodporované přechody mezi dokumenty.
+- V dočasném PostgreSQL se simulovanými schématy auth a storage prošlo 43 SQL souborů včetně zkoušky 501. faktury a oddělení organizací. Ověření spravované Supabase a API přes PostgREST zbývá.
+- Izolovaný FinanceView s fiktivními daty a lokální simulací zápisu prošel v Chromiu, WebKitu a Firefoxu. Kontrola šířek 320 až 2 560 px, tří scénářů, klávesnice, EUR bez podkladů a přidání závazku. Celá přihlášená aplikace ještě vyžaduje průchod.
+- Při návratu k předchozí verzi nejdřív zastavit plánovač a zápisy, ponechat pilotní ochrany, přepnout aplikaci na kompatibilní sestavení a zkontrolovat fronty i audit. Záznamy závazků a jejich historii zachovat.
+
+## Další vývoj v pořadí
+
+| Krok | Podmínka dokončení |
+|---|---|
+| 1. Přijaté faktury | Ruční zadání rozšířit o PDF, ISDOC a OCR, kontrolu duplicity, schválení, částečné odchozí úhrady, archiv, dohledatelnou opravu a ověření zůstatku. |
+| 2. Integrace | Na oprávněných interních datech Fio ověřit uzavřený den a opakování. V testovací POHODĚ ověřit skutečnou odpověď, doplnit import vydaných i přijatých dokladů, mapování původních ID a dohledání rozdílů oběma směry. |
+| 3. Fakturace a kontakty | Doplnit chybějící procesy záloh, vyúčtování, oprav, opakování, uložených položek a společné časové osy u odběratelů a dodavatelů. |
+| 4. Automatizace | Ověřit poslední kontrolu ve chvíli odeslání při souběžné úhradě, příslibu, sporu a neúplném výpisu. Zkoušet jen testovací transport. |
+| 5. UX a provoz | Dokončit hierarchii navigace, onboarding a oprávnění majitele. Ověřit klávesnici, zvětšení, dlouhé názvy, prázdné stavy, obnovu záloh, náročnou firmu, dvě uzávěrky a odbornou kontrolu. |
+| 6. Obchod | Teprve po interním ověření soukromý pilot 3–5 firem. Měřit úsporu času, náklady, ochotu platit a opakované používání. Předplatné ověřit na skutečných nákladech. |
+| 7. Investoři a expanze | Oddělit modely od doloženého MRR, retence a marže. Vybrat jeden druhý trh podle poptávky, integrací a nákladů lokalizace. Připravit investorům ověřitelné výsledky, vlastnictví kódu a plán využití peněz. |
+
+[Interní kalkulace pilotu a rozpočtu](ekonomika.html) pracuje jen s lokálními hodnotami. Čísla jsou příklady.

@@ -1,11 +1,14 @@
 "use client";
 
+import { archiveFilters, archiveParams } from "@/lib/archive-filters";
+import { minorUnits } from "@/lib/money";
+import { InvoiceSearch } from "./invoice-search";
 import { formatCzechDate } from "@/lib/display-date";
 import { ExactMoney } from "@/components/money-amount";
 
 import Link from "next/link";
 import styles from "./payments-archive-search.module.css";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { AppFrame } from "@/components/layout/app-shell";
 import { Icon } from "@/components/icons";
 import { confirmAction } from "@/lib/confirm-action";
@@ -18,8 +21,6 @@ import { PaymentAssistancePanel } from "./payment-assistance-panel";
 
 type SavedPayment = PaymentsPagePayment;
 type OpenInvoice = PaymentsPageOpenInvoice;
-type PaymentSort = "default" | "amount_desc" | "amount_asc" | "name_asc" | "name_desc";
-
 const money = (value: number, currency: string) =>
   new Intl.NumberFormat("cs-CZ", { style: "currency", currency }).format(value);
 const statusLabel = {
@@ -28,13 +29,6 @@ const statusLabel = {
   unmatched: "Nenalezená faktura",
   ambiguous: "Vyžaduje kontrolu",
 };
-const matchStatusOrder: Record<SavedPayment["match_status"], number> = {
-  unmatched: 0,
-  ambiguous: 1,
-  matched: 2,
-  split: 3,
-};
-
 export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { initialData: PaymentsPageData; highlightPaymentId?: string }) {
   const [history, setHistory] = useState<SavedPayment[]>(initialData.payments);
   const [openInvoices, setOpenInvoices] = useState<OpenInvoice[]>(initialData.open_invoices);
@@ -49,10 +43,10 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
-  const [historyQuery, setHistoryQuery] = useState("");
-  const [unmatchedOnly, setUnmatchedOnly] = useState(false);
-  const [paymentSort, setPaymentSort] = useState<PaymentSort>("default");
-
+  const [archive,setArchive] = useState(initialData.archive ?? {...archiveFilters(new URLSearchParams()),total:initialData.payments.length});
+  const [incomplete,setIncomplete] = useState(Boolean(initialData.incomplete_candidates));
+  const {total,page,scope,q,sort} = archive;
+  const href = (next:number) => "/invoices/payments/archive?" + archiveParams({page:next,scope,q,sort}) + "#historie-plateb";
   useEffect(() => {
     if (!highlightPaymentId) return;
     const row = document.getElementById(`payment-${highlightPaymentId}`);
@@ -60,38 +54,12 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
     row?.focus({ preventScroll: true });
   }, [highlightPaymentId]);
 
-  const filteredHistory = useMemo(() => {
-    const needle = historyQuery.trim().toLowerCase();
-    return history
-      .filter((payment) => {
-        if (unmatchedOnly && payment.match_status !== "unmatched") return false;
-        if (!needle) return true;
-        const haystack = [
-          payment.counterparty_name,
-          payment.variable_symbol,
-          payment.external_id,
-          payment.invoices?.invoice_number,
-          ...(payment.allocations ?? []).map((allocation) => allocation.invoice_number),
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-        return haystack.includes(needle);
-      })
-      .sort((left, right) => {
-        const dateFallback = right.booked_on.localeCompare(left.booked_on) || left.id.localeCompare(right.id);
-        if (paymentSort === "amount_desc") return Number(right.amount) - Number(left.amount) || dateFallback;
-        if (paymentSort === "amount_asc") return Number(left.amount) - Number(right.amount) || dateFallback;
-        const leftName = left.counterparty_name || "Neznámá protistrana";
-        const rightName = right.counterparty_name || "Neznámá protistrana";
-        if (paymentSort === "name_asc") return leftName.localeCompare(rightName, "cs") || dateFallback;
-        if (paymentSort === "name_desc") return rightName.localeCompare(leftName, "cs") || dateFallback;
-        return matchStatusOrder[left.match_status] - matchStatusOrder[right.match_status] || dateFallback;
-      });
-  }, [history, historyQuery, unmatchedOnly, paymentSort]);
-
   async function refreshPayments() {
-    const data = await apiFetch<PaymentsPageData>(highlightPaymentId ? `/api/payments?highlight=${encodeURIComponent(highlightPaymentId)}` : "/api/payments");
+    const params = archiveParams({page,scope,q,sort});
+    if (highlightPaymentId) params.set("highlight",highlightPaymentId);
+    const data = await apiFetch<PaymentsPageData>("/api/payments?" + params);
+    if(data.archive) setArchive(data.archive);
+    setIncomplete(Boolean(data.incomplete_candidates));
     setHistory(data.payments ?? []);
     setOpenInvoices(data.open_invoices ?? []);
     setCanManage(Boolean(data.can_manage));
@@ -99,13 +67,14 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
 
   async function assign(payment: SavedPayment) {
     const invoiceId = assignments[payment.id];
-    if (!invoiceId) return;
+    const invoice = candidatesFor(payment).find(row=>row.id===invoiceId);
+    if (!invoice) return;
     // Uvolnění platby potvrzení má, přiřazení ne -- přitom obojí mění
     // uhrazenou částku faktury. Nekonzistence učí uživatele, že se
     // nebezpečné akce někdy ptají a někdy ne.
     if (!(await confirmAction({
       title: "Přiřadit platbu k faktuře?",
-      description: "Platba se zapíše k vybrané faktuře a změní její uhrazenou částku. Vrátit to lze uvolněním platby.",
+      description: `K faktuře ${invoice.invoice_number} (${invoice.counterparty_name}) přiřadíte ${money(payment.amount,payment.currency)}. Zbývat bude ${money((minorUnits(invoice.amount)-minorUnits(invoice.paid_amount)-minorUnits(payment.amount))/100,payment.currency)}.`,
       confirmLabel: "Přiřadit",
       confirmVariant: "primary",
     }))) return;
@@ -184,8 +153,8 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
   function candidatesFor(payment: SavedPayment) {
     return openInvoices.filter(
       (invoice) =>
-        Number(payment.amount) <=
-          Number(invoice.amount) - Number(invoice.paid_amount) &&
+        minorUnits(payment.amount) <=
+          minorUnits(invoice.amount) - minorUnits(invoice.paid_amount) &&
         invoice.currency === payment.currency,
     );
   }
@@ -196,6 +165,7 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
   // moment that invoice shows up here as "open" -- as a suggestion the
   // accountant confirms with one click, not a silent auto-match.
   function suggestedInvoiceId(payment: SavedPayment) {
+    if (incomplete) return null;
     const proposal = proposePaymentMatch(
       { amount: Number(payment.amount), currency: payment.currency, variable_symbol: payment.variable_symbol },
       candidatesFor(payment),
@@ -219,13 +189,13 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
       return changed ? next : current;
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [history, openInvoices, touchedAssignments]);
+  }, [history, openInvoices, touchedAssignments, incomplete]);
 
   function assignmentControl(payment: SavedPayment) {
     if (!canManage)
       return <small className="assignment-help">Pouze ke kontrole</small>;
     const candidates = candidatesFor(payment);
-    if (!candidates.length)
+    if (!candidates.length && !incomplete)
       return (
         <small className="assignment-help">
           Žádná otevřená faktura se stejnou měnou a dostatečným zůstatkem
@@ -234,6 +204,11 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
     const suggested = !touchedAssignments.has(payment.id) && suggestedInvoiceId(payment);
     return (
       <div className="payment-assignment">
+        {incomplete && <InvoiceSearch payment={payment} disabled={working} onPick={invoice=>{
+          setOpenInvoices(rows=>[invoice,...rows.filter(row=>row.id!==invoice.id)]);
+          setTouchedAssignments(current=>new Set(current).add(payment.id));
+          setAssignments(current=>({...current,[payment.id]:invoice.id}));
+        }}/>}
         {suggested && (
           <small className="assignment-suggestion">
             Navržená shoda podle VS a částky. Před potvrzením ji zkontrolujte.
@@ -265,7 +240,7 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
         <button
           type="button"
           className="btn primary compact"
-          disabled={working || !assignments[payment.id]}
+          disabled={working || !candidates.some(row=>row.id===assignments[payment.id])}
           onClick={() => assign(payment)}
         >
           Přiřadit
@@ -299,18 +274,17 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
       {highlightPaymentId && !history.some(payment => payment.id === highlightPaymentId) ? <p role="status">Vybraná platba už není dostupná.</p> : null}
 
       <section className="page-panel data-panel payments-history" id="historie-plateb" aria-label="Importované platby">
-        <div className="filter-row payments-history-toolbar">
+        <form method="get" action="/invoices/payments/archive#historie-plateb" className="filter-row payments-history-toolbar">
           <label className="grow">
             <span>Hledat</span>
             <input
-              value={historyQuery}
-              onChange={(event) => setHistoryQuery(event.target.value)}
+              name="q" defaultValue={q} maxLength={100}
               placeholder="Protistrana, VS nebo číslo faktury"
             />
           </label>
           <label className="payments-history-sort">
             <span>Seřadit podle</span>
-            <select value={paymentSort} onChange={(event) => setPaymentSort(event.target.value as PaymentSort)}>
+            <select name="sort" defaultValue={sort}>
               <option value="default">Stavu a data</option>
               <option value="amount_desc">Částky: nejvyšší</option>
               <option value="amount_asc">Částky: nejnižší</option>
@@ -319,13 +293,21 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
             </select>
           </label>
           <label className="payments-unmatched-toggle">
-            <input type="checkbox" checked={unmatchedOnly} onChange={(event) => setUnmatchedOnly(event.target.checked)} />
-            <span>Nespárované ({history.filter(payment => payment.match_status === "unmatched").length})</span>
+            <input type="checkbox" name="scope" value="review" defaultChecked={scope==="review"} />
+            <span>Jen nejasné a nespárované</span>
           </label>
-        </div>
-        {filteredHistory.length ? (
+          <button type="submit" className="btn primary compact">Použít filtr</button>
+        </form>
+        <nav className={styles.pages} aria-label="Stránky plateb">
+          <span>{total} plateb · strana {page} z {Math.max(page,Math.ceil(total/100))}</span>
+          {page>1 && <Link href={href(page-1)}>← Předchozí</Link>}
+          {page*100<total && <Link href={href(page+1)}>Další →</Link>}
+          {(q || scope==="review" || page>1) && <Link href="/invoices/payments/archive">Všechny platby</Link>}
+        </nav>
+        {incomplete && <p>Rychlý výběr obsahuje prvních 500 otevřených faktur. Další najdete přes „Hledat ve všech fakturách“.</p>}
+        {history.length ? (
           <div className="payment-history-table" role="list" aria-label="Importované platby">
-            {filteredHistory.map((payment) => (
+            {history.map((payment) => (
               <article id={`payment-${payment.id}`} tabIndex={payment.id === highlightPaymentId ? -1 : undefined} className={`payment-history-item ${payment.match_status} ${payment.id === highlightPaymentId ? styles.highlighted : ""}`} role="listitem" key={payment.id}>
                 <div className="payment-history-identity">
                   <strong>{payment.counterparty_name || "Neznámá protistrana"}</strong>
@@ -357,11 +339,11 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
               </article>
             ))}
           </div>
-        ) : history.length ? (
+        ) : q || scope==="review" || page>1 ? (
           <div className="payments-empty-state">
             <span><Icon name="bank" /></span>
             <strong>Žádná platba neodpovídá filtru</strong>
-            <p>Zkuste jiné hledání, nebo vypněte &quot;Jen nespárované&quot;.</p>
+            <p>Zkuste jiný filtr nebo zobrazte všechny platby.</p>
           </div>
         ) : (
           <div className="payments-empty-state">

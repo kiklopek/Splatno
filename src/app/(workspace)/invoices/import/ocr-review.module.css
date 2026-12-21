@@ -285,6 +285,6 @@
   .headerControls .back, .picker summary, .pickerPanel button, .tabs button { min-height: 44px; }
   .documentPanel :global(.document-preview-toolbar .btn) { min-width: 44px; min-height: 44px; }
 }
-@media (max-height: 560px) {
+@media (max-height: 600px) {
   .page .actions { position: static; }
 }

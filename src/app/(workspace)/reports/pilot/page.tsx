@@ -80,7 +80,8 @@ export default async function Today({
             {data.payments ?? "?"} nevyřešených plateb · {data.review ?? "?"}{" "}
             výpisů ke kontrole
           </p>
-          <Link href="/invoices/payments">Otevřít párování plateb →</Link>
+          <Link href="/invoices/payments/archive?scope=review">Vyřešit platby →</Link>{" · "}
+          <Link href="/invoices/payments">Zkontrolovat výpisy →</Link>
         </section>
         <section>
           <h2>Po splatnosti · {data.total}</h2>

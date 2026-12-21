@@ -3772,7 +3772,7 @@ details[open] > [data-popup]:not([data-fitted]) { visibility: hidden; }
   .confirm-dialog-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 16px; }
   dialog.confirm-dialog > div { padding-bottom: max(16px, env(safe-area-inset-bottom)); }
 }
-@media screen and (max-height: 560px) {
+@media screen and (max-height: 600px) {
   .app-shell dialog[data-dialog-surface] > :is(header, footer) { position: static; }
 }
 

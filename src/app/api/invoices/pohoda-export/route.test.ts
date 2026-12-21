@@ -91,6 +91,16 @@ describe("POHODA export", () => {
       .toEqual(new Uint8Array(await direct.arrayBuffer()));
   });
 
+  it("changes batch identity when the exported invoices for the same month change", async () => {
+    query.range
+      .mockResolvedValueOnce({ count: 1, data: [row("A1")] })
+      .mockResolvedValueOnce({ count: 1, data: [row("B1")] });
+    const batch = async () => /<dat:dataPack id="([^"]+)"/.exec(await (await request()).text())?.[1];
+    const first = await batch();
+    expect(first).toMatch(/^splatno-2026-12-[a-f0-9]{32}$/);
+    expect(await batch()).not.toBe(first);
+  });
+
   it("refuses without the company's IČO and when the data changes between pages", async () => {
     query.single.mockResolvedValueOnce({ data: { ico: null }, error: null });
     expect((await request()).status).toBe(409);

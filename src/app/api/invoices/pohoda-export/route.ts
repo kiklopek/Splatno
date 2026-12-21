@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { getRequestIdentity, canManageInvoices } from "@/lib/auth";
 import { issuedDocument } from "@/lib/invoice-creation";
 import { accountingMonth } from "@/lib/payment-accounting";
@@ -79,7 +80,10 @@ export async function GET(request: Request) {
         skipped.push({ invoice_number: row.invoice_number, reason: "Faktura se po vystavení změnila. Zaúčtujte ručně." });
       else documents.push(document);
     }
-    const result = pohodaInvoicesXml(ico, documents, `splatno-${month}`);
+    const draft = pohodaInvoicesXml(ico, documents, `splatno-${month}`);
+    const digest = createHash("sha256").update(org).update("\0").update(draft.xml).digest("hex").slice(0, 32);
+    const packId = `splatno-${month}-${digest}`;
+    const result = pohodaInvoicesXml(ico, documents, packId);
     const allSkipped = [...skipped, ...result.skipped];
     if (!result.exported.length)
       return problem("V tomto měsíci nejsou žádné faktury vystavené ve Splatnu, které jde exportovat.", 404, allSkipped);
@@ -90,6 +94,10 @@ export async function GET(request: Request) {
       body.set("xml", new Blob([result.xml as BlobPart], { type: "application/xml" }), "faktury.xml");
       body.set("exported", String(result.exported.length));
       body.set("skipped", JSON.stringify(allSkipped));
+      body.set("manifest", JSON.stringify({
+        id: packId,
+        items: result.exported.map((number, index) => ({ id: `fa${index + 1}`, number })),
+      }));
       return new Response(body, { headers });
     }
     const preview = allSkipped.slice(0, 50);

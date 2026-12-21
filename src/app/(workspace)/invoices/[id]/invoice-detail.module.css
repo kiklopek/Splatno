@@ -439,7 +439,7 @@
 .customerPreview dt { color: #51695c; }
 .customerPreview dd { margin: 0; text-align: right; font-weight: 600; }
 .customerPreview p { margin: 18px 0 0; font-size: 14px; }
-@media (max-width: 420px) {
+@media (max-width: 480px) {
   .customerPreview dl { grid-template-columns: minmax(0, 1fr); gap: 3px; }
   .customerPreview dd { margin-bottom: 8px; text-align: left; }
 }

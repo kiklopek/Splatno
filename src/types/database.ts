@@ -2066,6 +2066,30 @@ export type Database = {
         Args: { target_org: string; actor_user: string; target_month: string; expected_revision: number; new_budget: number | null }
         Returns: number
       }
+      pilot_cash_items: {
+        Args: {target_org: string}
+        Returns: Array<{
+          id:string; direction:"in"|"out"; name:string; number:string; due:string; currency:string;
+          amount_minor:number; kind:string|null; follow_on:string|null; revision:number
+        }>
+      }
+      record_pilot_bill: {
+        Args: {target_org:string;actor_user:string;bill:string;expected_revision:number;next_state:string;
+          vendor?:string;document?:string;due?:string;minor?:number;code?:string}
+        Returns: number
+      }
+      payment_archive: {
+        Args: { target_org: string; query_text: string; scope: string; ordering: string; page_number: number }
+        Returns: { total: number; ids: string[] }
+      }
+      customer_balances: {
+        Args: { target_org: string }
+        Returns: Array<{
+          id: string; name: string; ico: string | null; dic: string | null; address: string | null;
+          email: string | null; phone: string | null; notes: string | null; invoice_count: number;
+          last_invoice_date: string | null; reminder_policy_name: string | null; balances: Json
+        }>
+      }
       pilot_usage: { Args: { target_org: string; month_start: string }; Returns: {issued:number; closed:number; late:number}[] }
       configure_payment_assistance: { Args: { target_org: string; new_mode: string; new_memory: boolean; new_reevaluation: boolean }; Returns: undefined }
       payment_assistance_overview: { Args: { target_org: string; actor_user: string }; Returns: Json }

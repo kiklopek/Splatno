@@ -1,0 +1,156 @@
+.panel {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  padding: clamp(14px, 2vw, 26px);
+  border: 1px solid #dfe9e2;
+  border-radius: 20px;
+  margin: 16px 0 24px;
+  background: white;
+  color: #17251f;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.panel :is(h2, h3, p) {
+  margin: 0;
+}
+.panel h2 {
+  font-size: 21px;
+}
+.panel h3 {
+  font-size: 18px;
+}
+.panel :is(p, small) {
+  display: block;
+  color: #55645c;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.panel :is(a, summary, button:not(:global(.primary))) {
+  color: #185b3e;
+  font-weight: 600;
+  cursor: pointer;
+}
+.panel :is(button, input, select) {
+  max-width: 100%;
+  min-width: 0;
+  border: 1px solid #ccdcd2;
+  border-radius: 9px;
+  padding: 8px 11px;
+  font: inherit;
+  min-height: 40px;
+}
+.panel button:not(:global(.primary)) {
+  background: white;
+}
+.panel summary {
+  padding: 8px 0;
+}
+.panel details {
+  border-top: 1px solid #e6ece8;
+  padding-top: 5px;
+}
+.head,
+.line {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.head > div:first-child {
+  margin-right: auto;
+}
+.line {
+  padding: 10px 0;
+  border-bottom: 1px solid #eff2f0;
+}
+.stats,
+.form {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+}
+.form {
+  align-items: end;
+  padding-block: 12px;
+}
+.form label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+.stats > div {
+  background: #f4f7f5;
+  border-radius: 13px;
+  padding: 16px;
+  color: #465b50;
+  font-size: 13px;
+}
+.stats strong {
+  display: block;
+  margin-top: 5px;
+  font-size: clamp(17px, 1.5vw, 25px);
+  letter-spacing: -0.03em;
+  color: #17251f;
+}
+.stats .result {
+  background: #194f39;
+  color: #e3f2e6;
+}
+.result strong {
+  color: white;
+}
+.notice {
+  display: flex;
+  flex-flow: row wrap;
+  align-items: center;
+  gap: 8px 18px;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fff7e6;
+  color: #774907;
+}
+.panel [role="status"]:empty {
+  display: none;
+}
+.chart {
+  padding: 8px 6px;
+  display: grid;
+  gap: 8px;
+}
+.plot {
+  position: relative;
+  height: 112px;
+  margin: 0 6px;
+}
+.panel .plot svg {
+  width: 100%;
+  height: 100%;
+}
+.plot span {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  border: 2px solid white;
+  box-shadow: 0 0 0 1px #216444;
+  border-radius: 50%;
+  background: #216444;
+  transform: translate(-50%, -50%);
+}
+.panel .plot input {
+  position: absolute;
+  inset: 0 -8px;
+  width: calc(100% + 16px);
+  max-width: none;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  cursor: crosshair;
+  opacity: 0;
+}
+.plot:focus-within {
+  outline: 2px solid #216444;
+  outline-offset: 4px;
+}

@@ -1,5 +1,6 @@
 "use client";
 
+import { FinancePanel } from "./finance-panel";
 import { ApiRequestError } from "@/lib/api-client";
 import { ExactMoney } from "@/components/money-amount";
 
@@ -43,7 +44,9 @@ const statusLabel = {
 export function DashboardClient({
   initialData,
   initialNow,
+  financeOrg,
 }: {
+  financeOrg?: string;
   initialData: DashboardPageData;
   initialNow?: string;
 }) {
@@ -220,6 +223,7 @@ export function DashboardClient({
         </div>
       </header>
       {mobile && <WorkspaceTopbar />}
+      {financeOrg && <FinancePanel org={financeOrg} />}
       {summaryError ? (
         <SectionError
           retry={() => {

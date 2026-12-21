@@ -841,7 +841,7 @@
   line-height: 1.6;
   color: #526b5b;
 }
-@container invoice-paper (max-width: 380px) {
+@container invoice-paper (max-width: 390px) {
   .documentTable table,
   .documentTable tbody {
     display: block;
@@ -1130,7 +1130,7 @@
   height: 36px;
   border-radius: 9px;
 }
-@media (max-height: 500px) {
+@media (max-height: 600px) {
   /* Let the entire form scroll when the header and actions leave too little room. */
   .customerDialog.customerDialog .customerForm { overflow-y: auto; }
   .customerForm .customerBody { flex: none; overflow: visible; }
@@ -1578,7 +1578,7 @@
   .preview {
     container: creation-preview / inline-size;
   }
-  @container creation-preview (max-width: 380px) {
+  @container creation-preview (max-width: 390px) {
     .templateLabel {
       display: none;
     }
@@ -1662,7 +1662,7 @@
   @keyframes revealSection { from { opacity: .35; translate: 0 -3px; } }
 }
 
-@media (max-width: 380px) {
+@media (max-width: 390px) {
   .dialog .secondaryActions { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .dialog .secondaryActions :global(.btn) { width: 100%; }
 }

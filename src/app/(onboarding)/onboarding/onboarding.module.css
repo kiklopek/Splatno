@@ -1070,4 +1070,4 @@
 .card[data-checkout] .content{max-width:980px}
 .card[data-checkout] .main{grid-column:2/-1}
 @media(min-width:1180px){.card[data-checkout]{grid-template-columns:304px minmax(0,1fr)}}
-@media(max-width:760px){.card[data-checkout] .main{grid-column:1/-1}}
+@media(max-width:767px){.card[data-checkout] .main{grid-column:1/-1}}

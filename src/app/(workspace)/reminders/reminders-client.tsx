@@ -126,6 +126,19 @@ export function RemindersClient({
   const { showToast } = useToast();
   const [sendingTest, setSendingTest] = useState(false);
   const [runningNow, setRunningNow] = useState(false);
+  const failureCount = operations.failed_total ?? operations.failed.length;
+  const issuePage = operations.failed_page ?? 1;
+  const [loadingIssues, setLoadingIssues] = useState(false);
+  async function showIssuePage(page: number) {
+    setLoadingIssues(true);
+    try {
+      setOperations(await apiFetch<ReminderOperations>("/api/reminders?page=" + page));
+    } catch {
+      showToast({variant: "error", message: "Stránku problémů se nepodařilo načíst."});
+    } finally {
+      setLoadingIssues(false);
+    }
+  }
   const automationRunStale = operations.automation_run
     ? isAutomationRunStale(operations.automation_run)
     : false;
@@ -729,7 +742,7 @@ export function RemindersClient({
           </div>
         )}
       </section>
-      {!loading && !operations.upcoming.length && !operations.failed.length && !automationRunProblem ? (
+      {!loading && !operations.upcoming.length && !failureCount && !automationRunProblem ? (
         <p className="reminder-quiet">Žádné nadcházející upomínky ani problémy k řešení.</p>
       ) : <section className="reminder-operations reminder-quick-stats">
         <article className="page-panel reminder-stat-card is-scheduled">
@@ -741,9 +754,9 @@ export function RemindersClient({
           </div>
         </article>
         <article
-          className={`page-panel reminder-stat-card is-attention ${operations.failed.length || automationRunProblem ? "has-failures" : ""}`}
+          className={`page-panel reminder-stat-card is-attention ${failureCount || automationRunProblem ? "has-failures" : ""}`}
         >
-          <span className="reminder-stat-icon"><Icon name={operations.failed.length || automationRunProblem ? "alert" : "check"} /></span>
+          <span className="reminder-stat-icon"><Icon name={failureCount || automationRunProblem ? "alert" : "check"} /></span>
           <div>
             <button type="button" className="reminder-inspect" onClick={() => {
               const panel = document.querySelector<HTMLDetailsElement>("#reminder-operations");
@@ -752,9 +765,9 @@ export function RemindersClient({
               panel.querySelector("summary")?.focus({ preventScroll: true });
               panel.scrollIntoView({ block: "start" });
             }}>Vyžaduje kontrolu ↓</button>
-            <strong>{operations.failed.length}</strong>
+            <strong>{failureCount}</strong>
             <small>
-              {automationRunProblem && !operations.failed.length
+              {automationRunProblem && !failureCount
                 ? "poslední běh automatu vyžaduje kontrolu"
                 : "problémů s odesláním nebo doručením"}
             </small>
@@ -1018,7 +1031,7 @@ export function RemindersClient({
         </section>
       )}
       {!templateView && <>
-      <details id="reminder-operations" className={`page-panel reminder-section-disclosure ${operations.failed.length || automationRunProblem ? "has-alert" : ""}`}>
+      <details id="reminder-operations" className={`page-panel reminder-section-disclosure ${failureCount || automationRunProblem ? "has-alert" : ""}`}>
         <summary>
           <span>
             <strong>Provozní přehled a historie</strong>
@@ -1027,12 +1040,12 @@ export function RemindersClient({
             </small>
           </span>
           <span className="reminder-disclosure-meta">
-            {operations.failed.length > 0 ? (
+            {failureCount > 0 ? (
               <em>
-                {operations.failed.length}{" "}
-                {operations.failed.length === 1
+                {failureCount}{" "}
+                {failureCount === 1
                   ? "problém"
-                  : operations.failed.length < 5
+                  : failureCount < 5
                     ? "problémy"
                     : "problémů"}
               </em>
@@ -1107,7 +1120,7 @@ export function RemindersClient({
                 </div>
               </header>
               <div>
-                {operations.failed.slice(0, 6).map((item) => (
+                {operations.failed.map((item) => (
                   <Link
                     href={`/invoices/${item.invoice_id}`}
                     key={item.id}
@@ -1133,7 +1146,12 @@ export function RemindersClient({
                     </span>
                   </Link>
                 ))}
-                {!operations.failed.length && (
+                {(failureCount > 20 || issuePage > 1) && <nav aria-label="Stránky problémů s upomínkami">
+                  <button type="button" className="btn secondary" disabled={loadingIssues || issuePage === 1} onClick={() => showIssuePage(issuePage - 1)}>Předchozí</button>
+                  <span aria-live="polite"> Strana {issuePage} z {Math.ceil(failureCount / 20)} </span>
+                  <button type="button" className="btn secondary" disabled={loadingIssues || issuePage * 20 >= failureCount} onClick={() => showIssuePage(issuePage + 1)}>Další</button>
+                </nav>}
+                {!failureCount && (
                   <p className="page-state success-state">
                     Všechna odeslání i doručení jsou v pořádku.
                   </p>

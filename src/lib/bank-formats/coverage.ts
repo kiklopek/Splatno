@@ -154,6 +154,7 @@ export function accountHealth(
         currency: a.currency,
         through: first?.period_to ?? null,
         reason,
+        closingMinor: reason === "Výpis ověřen" ? first.closing_minor : null,
         current: reason === "Výpis ověřen",
       },
     ];

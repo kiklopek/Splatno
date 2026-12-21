@@ -1,12 +1,14 @@
 "use client";
 import { useState } from "react";
 import { todayInTimeZone } from "@/lib/reminders";
+import type { PohodaExportedPack } from "@/lib/pohoda-reconciliation";
 import { PohodaReceipt } from "./pohoda-receipt";
 import styles from "./accounting-export.module.css";
 
 export function AccountingExport() {
   const [month, setMonth] = useState(() => todayInTimeZone().slice(0, 7));
   const [busy, setBusy] = useState<"csv" | "pohoda" | null>(null);
+  const [downloadedPack, setDownloadedPack] = useState<PohodaExportedPack | null>(null);
   const [exported, setExported] = useState(0);
   const [error, setError] = useState("");
   const [done, setDone] = useState(false);
@@ -19,6 +21,7 @@ export function AccountingExport() {
     setDone(false);
     setSkipped([]);
     const pohoda = kind === "pohoda";
+    if (pohoda) setDownloadedPack(null);
     try {
       const response = await fetch(
         (pohoda ? "/api/invoices/pohoda-export?report=full&month=" : "/api/payments/accounting-export?month=") + month,
@@ -46,6 +49,20 @@ export function AccountingExport() {
         file = xml;
         setSkipped(items);
         setExported(count);
+        const manifest = JSON.parse(String(body.get("manifest")));
+        if (
+          typeof manifest?.id === "string" &&
+          Array.isArray(manifest.items) &&
+          manifest.items.length === count &&
+          manifest.items.every((item: unknown, index: number) => {
+            if (!item || typeof item !== "object" || !("id" in item) || !("number" in item)) return false;
+            return item.id === `fa${index + 1}` && typeof item.number === "string";
+          })
+        ) {
+          setDownloadedPack(manifest);
+        } else {
+          setDownloadedPack(null);
+        }
       } else {
         if (!type.startsWith("text/csv")) throw Error();
         file = await response.blob();
@@ -100,6 +117,7 @@ export function AccountingExport() {
             value={month}
             onChange={(event) => {
               setMonth(event.target.value);
+              setDownloadedPack(null);
               setSkipped([]);
               setExported(0);
               setError("");
@@ -132,7 +150,7 @@ export function AccountingExport() {
           </ul>
         </details>
       )}
-      <PohodaReceipt />
+      <PohodaReceipt key={month + (downloadedPack?.id ?? "manual")} initialExport={downloadedPack} />
     </details>
   );
 }

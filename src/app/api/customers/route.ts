@@ -18,23 +18,25 @@ export async function GET(request: Request) {
         { header: "DIČ", key: "dic", width: 16 },
         { header: "E-mail", key: "email", width: 28 },
         { header: "Telefon", key: "phone", width: 16 },
+        { header: "Měna", key: "currency", width: 10 },
         { header: "Celkem fakturováno", key: "total", width: 19, numberFormat: moneyFormat },
         { header: "Neuhrazeno", key: "outstanding", width: 16, numberFormat: moneyFormat },
         { header: "Po splatnosti", key: "overdue", width: 16, numberFormat: moneyFormat },
         { header: "Kategorie upomínek", key: "reminderPolicy", width: 20 },
         { header: "Poslední faktura", key: "lastInvoice", width: 16, numberFormat: "dd.mm.yyyy" },
-      ], data.customers.map((customer) => ({
+      ], data.customers.flatMap(customer => (customer.balances.length ? customer.balances : [null]).map(balance => ({
+        currency: balance?.currency ?? "",
         name: customer.name,
         ico: customer.ico,
         dic: customer.dic,
         email: customer.email,
         phone: customer.phone,
-        total: customer.total_invoiced,
-        outstanding: customer.outstanding,
-        overdue: customer.overdue_amount,
+        total: balance?.total_invoiced ?? null,
+        outstanding: balance?.outstanding ?? null,
+        overdue: balance?.overdue_amount ?? null,
         reminderPolicy: customer.reminder_policy_name ?? "nepřiřazeno",
         lastInvoice: excelDate(customer.last_invoice_date),
-      })));
+      }))));
       return excelResponse(bytes, "zakaznici.xlsx");
     }
     return NextResponse.json(data);

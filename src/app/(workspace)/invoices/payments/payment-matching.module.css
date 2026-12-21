@@ -328,6 +328,6 @@
   .popup.popup .pickerSearch input, .dropdownPanel .pickerSearch input { font-size: 16px; }
   .invoiceOption > button, .clearAssignment, .pagination button { min-height: 44px; }
 }
-@media (max-height: 560px) {
+@media (max-height: 600px) {
   .workspace .footer { position: static; }
 }

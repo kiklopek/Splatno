@@ -13,8 +13,8 @@ import { apiFetch } from "@/lib/api-client";
 import type { CustomerSummary, CustomersPageData } from "@/lib/customers-page-data";
 import { createTextMatcher, searchFields } from "@/lib/text-search";
 
-function CustomerAmount({ value }: { value: number }) {
-  return <ExactMoney value={value} className="customer-amount" />;
+function CustomerAmount({ value, currency }: { value: number; currency: string }) {
+  return <ExactMoney currency={currency} value={value} className="customer-amount" />;
 }
 const date = (value: string | null) =>
   value ? new Intl.DateTimeFormat("cs-CZ").format(new Date(`${value}T12:00:00`)) : "—";
@@ -59,6 +59,9 @@ export function CustomersClient({ initialData }: { initialData: CustomersPageDat
   }, [highlightId]);
   const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState("");
+  const currencies = useMemo(() => Array.from(new Set(customers.flatMap(c => c.balances.map(b => b.currency)))).sort(), [customers]);
+  const [chosenCurrency, chooseCurrency] = useState("CZK");
+  const sortCurrency = currencies.includes(chosenCurrency) ? chosenCurrency : currencies[0];
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "outstanding", dir: "desc" });
   const [editingPhoneId, setEditingPhoneId] = useState<string | null>(null);
   const [phoneDraft, setPhoneDraft] = useState("");
@@ -109,12 +112,17 @@ export function CustomersClient({ initialData }: { initialData: CustomersPageDat
     const base = customerSearchIndex.filter(({ fields }) => matches(fields)).map(({ customer }) => customer);
     const factor = sort.dir === "asc" ? 1 : -1;
     return [...base].sort((a, b) => {
-      const left = a[sort.key];
-      const right = b[sort.key];
+      const key = sort.key;
+      if (key === "outstanding" || key === "total_invoiced") {
+        const amount = (c: CustomerSummary) => c.balances.find(b => b.currency === sortCurrency)?.[key] ?? 0;
+        return factor * (amount(a) - amount(b)) || a.name.localeCompare(b.name, "cs");
+      }
+      const left = a[key];
+      const right = b[key];
       if (typeof left === "number" && typeof right === "number") return factor * (left - right);
       return factor * String(left ?? "").localeCompare(String(right ?? ""), "cs");
     });
-  }, [customerSearchIndex, query, sort]);
+  }, [customerSearchIndex, query, sort, sortCurrency]);
   function startEditingPhone(customer: CustomerSummary) {
     setEditingEmailId(null);
     setEditingPhoneId(customer.id);
@@ -177,6 +185,11 @@ export function CustomersClient({ initialData }: { initialData: CustomersPageDat
           <span>Kontakty, fakturace a stav pohledávek na jednom místě.</span>
         </div>
         <div className="section-actions">
+          {currencies.length > 1 && <label>Řadit částky podle{" "}
+            <select value={sortCurrency} onChange={event => chooseCurrency(event.target.value)}>
+              {currencies.map(code => <option key={code}>{code}</option>)}
+            </select>
+          </label>}
           <button type="button" className="btn secondary" onClick={exportExcel} disabled={exporting}>
             <Icon name="download" /> {exporting ? "Exportuji…" : "Export do Excelu"}
           </button>
@@ -244,8 +257,12 @@ export function CustomersClient({ initialData }: { initialData: CustomersPageDat
                         <strong>{customer.name}</strong><ChevronDown />
                         {!(expanded[customer.id] ?? (customer.id === highlightId)) && <>
                           <span>{customer.email || customer.phone || "Bez kontaktu"}</span>
-                          <span className="customer-balance">Neuhrazeno <CustomerAmount value={customer.outstanding} /></span>
-                          {customer.overdue_amount > 0 && <span className="customer-balance overdue">Po splatnosti <CustomerAmount value={customer.overdue_amount} /></span>}
+                          {customer.balances.map(b => <span className="customer-balance" key={b.currency}>
+                            Neuhrazeno <CustomerAmount value={b.outstanding} currency={b.currency} />
+                          </span>)}
+                          {customer.balances.filter(b => b.overdue_amount > 0).map(b => <span key={b.currency} className="customer-balance overdue">
+                            Po splatnosti <CustomerAmount value={b.overdue_amount} currency={b.currency} />
+                          </span>)}
                         </>}
                       </button>
                       <div className="customer-identity">
@@ -328,16 +345,18 @@ export function CustomersClient({ initialData }: { initialData: CustomersPageDat
                     </td>
                     <td data-label="Fakturace" className="customer-billing-cell">
                       <Link href={`/invoices?q=${encodeURIComponent(customer.name)}`} className="customer-invoices-link" aria-label={`Zobrazit faktury zákazníka ${customer.name}`}>
-                        <strong><CustomerAmount value={customer.total_invoiced} /></strong>
+                        {customer.balances.length ? customer.balances.map(b =>
+                          <strong key={b.currency}><CustomerAmount value={b.total_invoiced} currency={b.currency} /></strong>
+                        ) : "—"}
                         <small>{customer.invoice_count} {customer.invoice_count === 1 ? "faktura" : customer.invoice_count > 1 && customer.invoice_count < 5 ? "faktury" : "faktur"} →</small>
                       </Link>
                     </td>
                     <td data-label="Neuhrazeno" className="customer-outstanding-cell">
-                      {customer.outstanding > 0 ? (
-                        <span className={`outstanding-badge ${customer.overdue_amount > 0 ? "overdue" : ""}`}>
-                          <CustomerAmount value={customer.outstanding} />
+                      {!customer.balances.length ? "—" : customer.balances.some(b => b.outstanding !== 0) ? customer.balances.filter(b => b.outstanding !== 0).map(b => (
+                        <span key={b.currency} className={`outstanding-badge ${b.overdue_amount > 0 ? "overdue" : ""}`}>
+                          <CustomerAmount value={b.outstanding} currency={b.currency} />
                         </span>
-                      ) : (
+                      )) : (
                         <span className="customer-paid-state"><Icon name="check" /> Uhrazeno</span>
                       )}
                     </td>

@@ -1,0 +1,156 @@
+import { getRequestIdentity } from "@/lib/auth";
+import { isSameOriginMutation } from "@/lib/request-security";
+import { canManageInvoices } from "@/lib/role-access";
+import { pilotOrg } from "@/lib/pilot/policy";
+import { today } from "@/lib/pilot/today";
+import { todayInTimeZone } from "@/lib/reminders";
+import {
+  forecast,
+  parseBill,
+  type FinanceSnapshot,
+  type CashItem,
+} from "@/lib/pilot/forecast";
+
+const problem = (error: string, status: number) =>
+  Response.json(
+    { error },
+    { status, headers: { "Cache-Control": "private, no-store" } },
+  );
+const success = (data: unknown) =>
+  Response.json(data, { headers: { "Cache-Control": "private, no-store" } });
+
+export async function GET(request: Request) {
+  const user = await getRequestIdentity();
+  if (!user) return problem("Přihlaste se znovu.", 401);
+  const org = user.membership.organization_id;
+  if (
+    !pilotOrg(org) ||
+    !canManageInvoices(user.membership.role) ||
+    new URL(request.url).searchParams.get("org") !== org
+  )
+    return problem("Přehled není dostupný.", 403);
+  try {
+    const started = new Date();
+    const day = todayInTimeZone(started);
+    const items: CashItem[] = [];
+    const seen = new Set<string>();
+    let total: number | undefined;
+    const pending = today(user).catch(() => null);
+    do {
+      const { data, count, error } = await user.service
+        .rpc("pilot_cash_items", { target_org: org }, { count: "exact" })
+        .order("direction")
+        .order("id")
+        .range(items.length, items.length + 499);
+      if (
+        error ||
+        !data ||
+        count === null ||
+        count > 20000 ||
+        (total !== undefined && count !== total) ||
+        items.length + data.length > count ||
+        (!data.length && count > items.length)
+      )
+        throw Error();
+      total = count;
+      for (const item of data) {
+        const key = item.direction + item.id;
+        if (seen.has(key)) throw Error();
+        items.push(item);
+        seen.add(key);
+      }
+    } while (items.length < total);
+    const summary = await pending;
+    if (
+      !summary ||
+      summary.review === null ||
+      summary.payments === null ||
+      day !== todayInTimeZone(new Date())
+    )
+      throw Error();
+    const { accounts, review, payments } = summary;
+    const openings: Record<string, number> = {};
+    for (const account of accounts) {
+      if (
+        account.closingMinor === null ||
+        accounts.some((a) => a.currency === account.currency && !a.current)
+      )
+        continue;
+      openings[account.currency] =
+        (openings[account.currency] ?? 0) + account.closingMinor;
+    }
+    forecast(day, items, openings, "expected");
+    return success({
+      org,
+      day,
+      checkedAt: started.toISOString(),
+      items,
+      openings,
+      payments,
+      review,
+      accounts,
+      editable: !user.support,
+    } satisfies FinanceSnapshot);
+  } catch {
+    return problem("Finanční přehled nelze ověřit. Zkuste to znovu.", 503);
+  }
+}
+
+export async function POST(request: Request) {
+  if (
+    !isSameOriginMutation(request) ||
+    !request.headers.get("content-type")?.startsWith("application/json")
+  )
+    return problem("Nepovolený požadavek.", 403);
+  const user = await getRequestIdentity();
+  if (!user) return problem("Přihlaste se znovu.", 401);
+  const org = user.membership.organization_id;
+  if (
+    !pilotOrg(org) ||
+    !canManageInvoices(user.membership.role) ||
+    user.support
+  )
+    return problem("Nemáte oprávnění.", 403);
+  const body = await request.json().catch(() => null);
+  if (
+    !body ||
+    body.org !== org ||
+    typeof body.id !== "string" ||
+    !/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(
+      body.id,
+    ) ||
+    !Number.isSafeInteger(body.revision) ||
+    body.revision < 0 ||
+    !["open", "settled", "cancelled"].includes(body.state) ||
+    (!body.revision && body.state !== "open")
+  )
+    return problem("Zkontrolujte firmu a doklad.", 400);
+  let fields;
+  try {
+    fields = body.revision === 0 ? parseBill(body) : {};
+  } catch {
+    return problem(
+      "Zkontrolujte číslo dokladu, dodavatele, částku, měnu a datum.",
+      400,
+    );
+  }
+  const { data, error } = await user.service.rpc("record_pilot_bill", {
+    target_org: org,
+    actor_user: user.user.id,
+    bill: body.id,
+    expected_revision: body.revision,
+    next_state: body.state,
+    ...fields,
+  });
+  if (error) {
+    if (error.code === "23505")
+      return problem(
+        "Tento doklad už je v evidenci. Zkontrolujte dodavatele a číslo.",
+        409,
+      );
+    if (error.code === "40001")
+      return problem("Závazek se změnil. Obnovte seznam.", 409);
+    return problem("Závazek se nepodařilo uložit. Ověřte seznam.", 503);
+  }
+  return success({ revision: data });
+}

@@ -1,3 +1,4 @@
+import { archiveFilters, archiveParams } from "./archive-filters";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -70,9 +71,9 @@ describe("MFA and bank statement UI regressions", () => {
     expect(css).toContain(".payments-archive-page .payment-history-action .matched-payment .btn { grid-column: 2; grid-row: 1;");
   });
 
-  it("orders settled payments first and keeps history above the archive", () => {
-    expect(paymentsArchivePage).toContain("const matchStatusOrder");
-    expect(paymentsArchivePage).toContain("matchStatusOrder[left.match_status]");
+  it("keeps history above the statement archive and submits filters to the server", () => {
+    expect(paymentsArchivePage).toContain('name="scope" value="review"');
+    expect(paymentsArchivePage).toContain('name="sort"');
     expect(paymentsArchivePage.indexOf('id="historie-plateb"')).toBeLessThan(
       paymentsArchivePage.indexOf("<StatementArchive"),
     );
@@ -87,11 +88,14 @@ describe("MFA and bank statement UI regressions", () => {
   });
 
   it("allows payment history to be sorted by amount or counterparty name", () => {
-    expect(paymentsArchivePage).toContain('type PaymentSort = "default" | "amount_desc" | "amount_asc" | "name_asc" | "name_desc"');
+    for (const sort of ["default","amount_desc","amount_asc","name_asc","name_desc"]) {
+      const expected = {sort, page: 2, scope: "review", q: "Žluťoučký"};
+      expect(archiveFilters(archiveParams(expected))).toEqual(expected);
+      expect(paymentsArchivePage).toContain('value="' + sort + '"');
+    }
     expect(paymentsArchivePage).toContain('<span>Seřadit podle</span>');
     expect(paymentsArchivePage).toContain('Částky: nejvyšší');
     expect(paymentsArchivePage).toContain('Názvu: A–Z');
-    expect(paymentsArchivePage).toContain('leftName.localeCompare(rightName, "cs")');
     expect(css).toContain(".payments-archive-page .payments-history-sort");
   });
 

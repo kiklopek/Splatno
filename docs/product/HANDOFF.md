@@ -128,3 +128,7 @@ Načtení jednoho uzavřeného dne z banky iniciuje účetní. Server ověří f
 
 ## 16 · Čtení odpovědi POHODY
 Pod měsíčním exportem účetní vybere XML odpověď POHODY. Prohlížeč zobrazí stav dávky, stavy položek a jejich poznámky. Soubor se nikam neposílá. Identifikátory lze ručně porovnat s původním exportem. Zbývá ověřit skutečnou odpověď pilotní účetní jednotky a svázat výsledky s konkrétním exportem před zavedením obousměrné synchronizace. Formát popisuje https://api.stormware.cz/pohoda/popis-struktury-xml/.
+
+## 17 · Lokální integrační větev
+
+Pro pokračování v tomto checkoutu používat větev integration/splatno-v1 a [stav integrace](INTEGRATION.md). Starší záznamy popisují původní pracovní kopii pilotu. Rozpracované porovnání exportu POHODY s odpovědí je převzaté. Vývoj pokračuje interně bez publicity a nasazení.

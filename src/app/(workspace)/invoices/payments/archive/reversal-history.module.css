@@ -43,7 +43,7 @@
   outline: 2px solid #16583f;
   outline-offset: 2px;
 }
-@media (max-width: 700px) {
+@media (max-width: 767px) {
   .history li {
     grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     gap: 6px;
