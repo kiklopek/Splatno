@@ -109,3 +109,29 @@
     zoom: var(--header-zoom, 1);
   }
 }
+.page{gap:20px;font-variant-numeric:tabular-nums}
+.page :is(.section,.available,.current,.plan){border-radius:16px}
+.page .current{background:#f0f7ef;border-color:#cfe2d4}
+.page .plan[data-current]{border-color:#175c43;background:#f4faf2;box-shadow:inset 0 3px #175c43}
+.page .price{font-size:26px;letter-spacing:-.04em}
+.page :is(.plan>p,.features li,.eyebrow,.billingSummary>small,.price small,.currentPrice small,.head p){color:#50675c}
+.page .toggle button{min-height:42px}
+.page .toggle button[aria-pressed=true]{background:#144b36;color:white}
+.page .toggle button[aria-pressed=true] small{color:#144b36;background:#d5f1bd}
+.page .paymentCard{padding:18px;border-radius:12px;background:#123d2e;color:white;flex-wrap:wrap}
+.page .paymentCard :is(span,small,strong){color:white}
+.page .paymentCard img{background:white;border-radius:4px}
+.page .historyRow{padding-block:15px}
+.page .historyRow a{color:#145239;text-underline-offset:3px}
+
+.page .currentPrice, .page .price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px; font-variant-numeric: tabular-nums; }
+.page .available, .page :global(#subscription-history) { scroll-margin-top: calc(var(--mobile-navigation-height,0px) + 16px); }
+@media screen and (max-width: 1023px) {
+  .page .textButton, .page .management summary, .page .management button { min-height: 44px; }
+  .page .current { gap: var(--work-gap); }
+  .page .plan { padding: var(--work-inset); }
+  .page .features { row-gap: 8px; }
+}
+@media screen and (min-width: 1024px) {
+  .plan > p { min-height: 3em; }
+}

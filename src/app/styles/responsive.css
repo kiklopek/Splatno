@@ -391,19 +391,7 @@
     grid-column: 1 / -1;
   }
 
-  /* Základních 940 px je širších než obsah vedle postranního panelu
-   * (~766 px na 1024 px), takže poslední sloupce se schovávaly za
-   * vodorovný posuv uvnitř karty. Ani bez něj se šest sloupců nevejde
-   * spolehlivě (nad 1180 px se navíc rozšíří panel), proto tu odpadá
-   * Kontakt -- stejný vedlejší sloupec, který schovává i tablet. */
-  .customers-list-table table {
-    min-width: 0;
-  }
-
-  .customers-list-table th:nth-child(2),
-  .customers-list-table td:nth-child(2) {
-    display: none;
-  }
+  .customers-list-table table { min-width: 0; }
 }
 
 /* Užší desktop má stále postranní navigaci. Profil musí zůstat v jednom
@@ -533,19 +521,34 @@
   .customers-list-table .customer-email-display { max-width: 100%; white-space: normal; }
 }
 
-@media screen and (min-width: 1024px) and (max-width: 1279px) {
-  .customers-list-table th:nth-child(1) { width: 28%; }
+/* Kontakt obsahuje i ovládání úprav. Na užších tabulkách se tlačítka
+ * přesunou pod pole, aby zůstalo dost místa pro zadání adresy. */
+@media screen and (min-width: 768px) and (max-width: 1279px) {
+  .customers-list-table th:nth-child(1) { width: 23%; }
+  .customers-list-table th:nth-child(2) { width: 23%; }
   .customers-list-table th:nth-child(3),
-  .customers-list-table th:nth-child(4),
-  .customers-list-table th:nth-child(5) { width: 19%; }
-  .customers-list-table th:nth-child(6) { width: 15%; }
+  .customers-list-table th:nth-child(4) { width: 15%; }
+  .customers-list-table th:nth-child(5) { width: 13%; }
+  .customers-list-table th:nth-child(6) { width: 11%; }
+  .customers-list-table :is(th, td) { padding-inline: 8px; overflow-wrap: anywhere; white-space: normal; }
+  .customers-list-table .customer-contact-cell { display: table-cell; min-width: 0; }
+  .customers-list-table :is(.customer-email-form, .customer-email-edit, .customer-phone-edit) {
+    width: 100%; min-width: 0; flex-wrap: wrap;
+  }
+  .customers-list-table :is(.customer-email-edit, .customer-phone-edit) input {
+    width: 100%; min-width: 0; height: 36px; font-size: 16px;
+  }
+  .customers-list-table :is(.customer-email-edit, .customer-phone-edit) button {
+    width: 44px; height: 44px;
+  }
 }
 
 @media screen and (min-width: 768px) and (max-width: 1023px) {
-  .customers-list-table th:nth-child(1) { width: 34%; }
+  .customers-list-table th:nth-child(1) { width: 25%; }
+  .customers-list-table th:nth-child(2) { width: 24%; }
   .customers-list-table th:nth-child(3),
   .customers-list-table th:nth-child(4),
-  .customers-list-table th:nth-child(5) { width: 22%; }
+  .customers-list-table th:nth-child(5) { width: 17%; }
 }
 
 /* Tablet ponechává tabulkovou hustotu desktopu. Starší pravidla do 780 px
@@ -607,8 +610,6 @@
 
   .dashboard-invoice-table th:nth-child(5),
   .dashboard-invoice-table td:nth-child(5),
-  .customers-list-table th:nth-child(2),
-  .customers-list-table td:nth-child(2),
   .customers-list-table th:nth-child(6),
   .customers-list-table td:nth-child(6) {
     display: none !important;
@@ -2275,4 +2276,66 @@
     flex: 1 0 auto;
     margin-bottom: 0;
   }
+}
+
+.customer-overview { display: none; }
+@media screen and (max-width: 767px) {
+  .customers-page .customer-overview {
+    display: grid; width: 100%; min-height: 44px; padding: 0;
+    grid-template-columns: minmax(0, 1fr) 24px; align-items: center; gap: 5px 8px;
+    background: transparent; border: 0; text-align: left; color: var(--ink);
+    font-size: 15px; line-height: 1.4; overflow-wrap: anywhere;
+  }
+  .customers-page .customers-list-table .customer-overview > :is(strong,span) {
+    display: block; min-width: 0; white-space: normal; overflow-wrap: anywhere; max-width: 100%; text-align: left;
+  }
+  .customers-page .customers-list-table .customer-overview > .customer-balance { display: flex; }
+  /* Rotující čtverec 18 px potřebuje na každé straně až 3,73 px navíc. */
+  .customer-overview > svg { width: 18px; height: 18px; justify-self: end; margin-inline-end: 6px; }
+  .customer-overview > span { grid-column: 1/-1; font-size: 13px; color: #526b5b; }
+  .customer-overview .customer-balance { display: flex; flex-wrap: wrap; gap: 4px; justify-content: space-between; color: #183728; }
+  .customer-overview .customer-balance.overdue { color: #963f38; }
+  .customer-overview .customer-amount { font-weight: 650; }
+  .customers-page .customers-list-table tr[data-expanded=false] {
+    grid-template-areas: "identity identity"; padding: 14px !important;
+  }
+  .customers-page .customers-list-table tr[data-expanded=false] td:not(.customer-identity-cell),
+  .customers-page .customers-list-table tr[data-expanded=false] .customer-identity,
+  .customers-page .customer-identity strong, .customers-page .customer-avatar { display: none !important; }
+  .customers-page .customers-list-table tr[data-expanded=false] .customer-identity-cell {
+    border: 0 !important; padding: 0 !important;
+  }
+  .customers-page .customer-contact-edit { flex-basis: 44px; width: 44px; height: 44px; }
+  .customers-page .customers-toolbar { padding-block: 12px; gap: 8px; }
+  .customers-page .customers-toolbar-meta { font-size: 13px; }
+  .customers-page .section-header > div > span { display: none; }
+  .customers-page .customers-list-table .customer-contact-value { overflow-wrap: anywhere; }
+  .payments-archive-page .payments-history-toolbar {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 10px;
+  }
+  .payments-archive-page .payments-history-toolbar .grow { grid-column: 1/-1; }
+  .payments-archive-page .payments-history-sort select { min-width: 0; max-width: 100%; }
+  .payments-archive-page .payments-history-toolbar > label { min-width: 0; }
+  .payments-archive-page .payments-unmatched-toggle { min-height: 44px; }
+  .payments-archive-page .payments-switch-upload { min-height: 48px; padding-block: 8px; }
+  .archive-invoice-table .invoice-row.is-paid { background: #f7fbf8; }
+  .archive-invoice-table .archive-invoice-paid-at { color: #18593e; font-weight: 600; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .customers-page tr[data-expanded=true] .customer-contact-details { animation: openContact 180ms ease-out; }
+  @keyframes openContact { from { opacity: 0; translate: 0 -3px; } }
+  .payments-archive-page .form-success { animation: linkPayment 400ms ease-out; }
+  @keyframes linkPayment { from { background: #caeed8; translate: 0 4px; } }
+}
+
+.reminder-quiet { color: #435f51; font-size: 14px; margin: 12px 0 20px; }
+.reminder-inspect { color: #18593e; border: 0; background: none; padding: 0; min-height: 44px; font-weight: 650; }
+#reminder-operations { scroll-margin-block: calc(var(--mobile-navigation-height,0px) + 16px); }
+.reminder-quick-stats .is-attention.has-failures { order: -1; }
+@media screen and (max-width: 767px) {
+  .app-shell .content .reminders-automation-card { padding: 14px; gap: 12px; }
+  .app-shell .content .reminders-automation-card > button { min-height: 44px; }
+  .app-shell .content .reminders-policy-toolbar { gap: 12px; padding: var(--work-inset); }
+  .app-shell .content .reminder-quick-stats { gap: 10px; }
+  .app-shell .content .reminder-stat-card { padding: 12px; min-height: auto; }
 }

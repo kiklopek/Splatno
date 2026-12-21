@@ -8,22 +8,22 @@ import {
   type ReactNode,
 } from "react";
 
-const query = "(max-width: 767px)";
-function subscribe(callback: () => void) {
-  if (typeof window.matchMedia !== "function") return () => {};
-  const media = window.matchMedia(query);
-  media.addEventListener("change", callback);
-  return () => media.removeEventListener("change", callback);
+function mediaHook(query: string) {
+  function subscribe(callback: () => void) {
+    if (typeof window.matchMedia !== "function") return () => {};
+    const media = window.matchMedia(query);
+    media.addEventListener("change", callback);
+    return () => media.removeEventListener("change", callback);
+  }
+  return function useMedia() {
+    return useSyncExternalStore(subscribe,
+      () => typeof window.matchMedia === "function" && window.matchMedia(query).matches,
+      () => false,
+    );
+  };
 }
-export function useSmallMobile() {
-  return useSyncExternalStore(
-    subscribe,
-    () =>
-      typeof window.matchMedia === "function" &&
-      window.matchMedia(query).matches,
-    () => false,
-  );
-}
+export const useSmallMobile = mediaHook("(max-width: 767px)");
+export const useStackedWorkspace = mediaHook("(max-width: 1023px)");
 const MobileHeaderContext = createContext<{
   target: HTMLDivElement | null;
   setTarget: (element: HTMLDivElement | null) => void;

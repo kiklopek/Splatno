@@ -26,6 +26,17 @@ describe("payment import", () => {
   describe("resolveConfiguredAccountForCurrencies", () => {
     const company = { bank_account_czk: "123456789/0100", bank_account_eur: "987654321/0100" };
 
+    it("s účtem výpisu vrací účet výpisu, ne hlavní účet měny", () => {
+      const extra = [{ account: "19-2000145399/0800", currency: "CZK" }];
+      expect(resolveConfiguredAccountForCurrencies(["CZK"], company, extra, "19-2000145399/0800")).toBe("19-2000145399/0800");
+    });
+    it("účet výpisu v jiné měně nepřebije hlavní účet měny plateb", () => {
+      expect(resolveConfiguredAccountForCurrencies(["CZK"], company, [], "987654321/0100")).toBe("123456789/0100");
+    });
+    it("cizí účet výpisu ponechá dosavadní chování", () => {
+      expect(resolveConfiguredAccountForCurrencies(["CZK"], company, [], "19-2000145399/0800")).toBe("123456789/0100");
+    });
+
     it("returns the CZK account for a CZK-only statement", () => {
       expect(resolveConfiguredAccountForCurrencies(["CZK", "CZK"], company)).toBe("123456789/0100");
     });
@@ -78,6 +89,16 @@ describe("payment import", () => {
       expect(statementCurrencyFor("94-2613370257/0100", company)).toBe("EUR");
       expect(statementCurrencyFor("6786420257/0100", company)).toBe("CZK");
       expect(statementCurrencyFor("19-2000145399/0800", company)).toBeNull();
+    });
+    it("u jednoho účtu ve dvou měnách měnu neodhaduje", () => {
+      const company = { bank_account_czk: "6786420257/0100" };
+      const extra = [{ account: "6786420257/0100", currency: "EUR" }];
+      expect(statementCurrencyFor("6786420257/0100", company, extra)).toBeNull();
+    });
+    it("stejný účet uvedený dvakrát ve stejné měně zůstává jednoznačný", () => {
+      const company = { bank_account_czk: "6786420257/0100" };
+      const extra = [{ account: "000000-6786420257/0100", currency: "CZK" }];
+      expect(statementCurrencyFor("6786420257/0100", company, extra)).toBe("CZK");
     });
   });
 });

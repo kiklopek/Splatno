@@ -1,4 +1,5 @@
-import { matchOrganizationAccount, organizationAccounts, paymentAccountFor } from "./bank-accounts";
+import { isIsoCurrency } from "./money";
+import { canonicalAccount, matchOrganizationAccount, organizationAccounts, paymentAccountFor } from "./bank-accounts";
 
 export const MAX_PAYMENT_IMPORT_ROWS = 500;
 export const MAX_GPC_IMPORT_ROWS = 10_000;
@@ -13,10 +14,20 @@ export function resolveConfiguredAccountForCurrencies(
   paymentCurrencies: string[],
   company: PrimaryAccounts,
   extraAccounts: ExtraAccounts = [],
+  statementAccountNumber?: string | null,
 ): string | null {
   const distinctCurrencies = new Set(paymentCurrencies);
   const statementCurrency = distinctCurrencies.size === 1 ? [...distinctCurrencies][0] : null;
-  return statementCurrency ? paymentAccountFor(statementCurrency, company, extraAccounts) : null;
+  if (!statementCurrency) return null;
+  // Firma může mít víc účtů v jedné měně. Je-li účet výpisu jedním z nich,
+  // očekávaný je právě on, ne hlavní účet měny.
+  const wanted = canonicalAccount(statementAccountNumber);
+  const own = wanted
+    ? organizationAccounts(company, extraAccounts).find(
+        (item) => item.currency === statementCurrency && canonicalAccount(item.account) === wanted,
+      )
+    : undefined;
+  return own?.account ?? paymentAccountFor(statementCurrency, company, extraAccounts);
 }
 
 /**
@@ -43,7 +54,15 @@ export function statementCurrencyFor(
   company: PrimaryAccounts,
   extraAccounts: ExtraAccounts = [],
 ) {
-  return matchOrganizationAccount(statementAccountNumber, organizationAccounts(company, extraAccounts))?.currency ?? null;
+  // Jeden účet vedený ve dvou měnách: měnu výpisu nelze z účtu určit.
+  const wanted = canonicalAccount(statementAccountNumber);
+  if (!wanted) return null;
+  const currencies = new Set(
+    organizationAccounts(company, extraAccounts)
+      .filter((item) => canonicalAccount(item.account) === wanted)
+      .map((item) => item.currency),
+  );
+  return currencies.size === 1 ? [...currencies][0] : null;
 }
 
 export interface PaymentImportRow {
@@ -201,7 +220,7 @@ export function validatePaymentRows(
       !Number.isFinite(amount) ||
       amount <= 0 ||
       amount > 999_999_999_999.99 ||
-      !/^[A-Z]{3}$/.test(currency) ||
+      !isIsoCurrency(currency) ||
       variableSymbol.length > 20 ||
       !/^\d*$/.test(variableSymbol) ||
       counterpartyName.length > 200 ||
@@ -225,13 +244,13 @@ export function validatePaymentRows(
   return parsed;
 }
 
-function csvLayout(text: string) {
+function csvLayout(text: string, maximum = MAX_PAYMENT_IMPORT_ROWS) {
   const clean = text.replace(/^\uFEFF/, "").trim();
   const lines = clean.split(/\r?\n/).filter((line) => line.trim());
   if (lines.length < 2) throw new Error("CSV neobsahuje žádné platby.");
-  if (lines.length - 1 > MAX_PAYMENT_IMPORT_ROWS)
+  if (lines.length - 1 > maximum)
     throw new Error(
-      `Jeden import může obsahovat nejvýše ${MAX_PAYMENT_IMPORT_ROWS} plateb.`,
+      `Jeden import může obsahovat nejvýše ${maximum} plateb.`,
     );
 
   const delimiter =
@@ -335,7 +354,7 @@ export type CsvStatementRow = {
  * nedoplní (prázdná = chyba řádku), nečíselná reference (RF…) jde do zprávy.
  */
 export function parseStatementCsv(text: string): CsvStatementRow[] {
-  const { lines, delimiter, columns } = csvLayout(text);
+  const { lines, delimiter, columns } = csvLayout(text, MAX_GPC_IMPORT_ROWS);
   const seen = new Set<string>();
   return lines.slice(1).map((line, index): CsvStatementRow => {
     const lineNumber = index + 2;
@@ -367,3 +386,5 @@ export function parseStatementCsv(text: string): CsvStatementRow[] {
     return { line: lineNumber, disposition: "accepted", payment };
   });
 }
+
+export { splitCsvRow, parseAmount as parseBankAmount, parseDate as parseBankDate };

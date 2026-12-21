@@ -404,3 +404,11 @@
 @media (min-width: 1024px) and (max-height: 740px) {
   .page.page :global(.section-header > div > span) { display: none; }
 }
+
+@media screen and (max-width: 767px) {
+  .page.page :global(.invoice-document-dropzone) {
+    min-height: min(320px,44svh);
+    padding-block: clamp(16px,3svh,28px);
+    gap: 12px;
+  }
+}

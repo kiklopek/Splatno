@@ -1,3 +1,4 @@
+import { pilotOrg } from "@/lib/pilot/policy";
 import { getCachedRequestIdentity } from "@/lib/auth";
 import { loadReportPageData } from "@/lib/report-page-data";
 import { todayInTimeZone } from "@/lib/reminders";
@@ -8,5 +9,5 @@ export default async function ReportsPage() {
   const from = `${today.slice(0, 4)}-01-01`;
   const identity = await getCachedRequestIdentity();
   const initialData = await loadReportPageData(identity, { from, to: today, dateBasis: "issue_date", currency: "CZK", status: null, customer: null });
-  return <ReportsClient initialData={initialData} initialFrom={from} initialTo={today} initialGeneratedAt={new Date().toISOString()} />;
+  return <ReportsClient pilot={!!identity && pilotOrg(identity.membership.organization_id)} initialData={initialData} initialFrom={from} initialTo={today} initialGeneratedAt={new Date().toISOString()} />;
 }

@@ -63,7 +63,7 @@ export function MobilePortraitGuard() {
       if (locked) orientation?.unlock();
     };
   }, []);
-  return <Modal open={blocked} onClose={() => {}} closeDisabled labelledBy={titleId} className={styles.guard}>
+  return <Modal presentation="custom" open={blocked} onClose={() => {}} closeDisabled labelledBy={titleId} className={styles.guard}>
     <div className={styles.message}>
       <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
         <rect x="18" y="6" width="22" height="44" rx="5"/>

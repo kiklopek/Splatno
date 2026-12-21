@@ -729,7 +729,9 @@ export function RemindersClient({
           </div>
         )}
       </section>
-      <section className="reminder-operations reminder-quick-stats">
+      {!loading && !operations.upcoming.length && !operations.failed.length && !automationRunProblem ? (
+        <p className="reminder-quiet">Žádné nadcházející upomínky ani problémy k řešení.</p>
+      ) : <section className="reminder-operations reminder-quick-stats">
         <article className="page-panel reminder-stat-card is-scheduled">
           <span className="reminder-stat-icon"><Icon name="clock" /></span>
           <div>
@@ -743,7 +745,13 @@ export function RemindersClient({
         >
           <span className="reminder-stat-icon"><Icon name={operations.failed.length || automationRunProblem ? "alert" : "check"} /></span>
           <div>
-            <span>Vyžaduje kontrolu</span>
+            <button type="button" className="reminder-inspect" onClick={() => {
+              const panel = document.querySelector<HTMLDetailsElement>("#reminder-operations");
+              if (!panel) return;
+              panel.open = true;
+              panel.querySelector("summary")?.focus({ preventScroll: true });
+              panel.scrollIntoView({ block: "start" });
+            }}>Vyžaduje kontrolu ↓</button>
             <strong>{operations.failed.length}</strong>
             <small>
               {automationRunProblem && !operations.failed.length
@@ -752,7 +760,7 @@ export function RemindersClient({
             </small>
           </div>
         </article>
-      </section>
+      </section>}
       <section className="page-panel policy-toolbar reminders-policy-toolbar">
         <div>
           <h2 id="reminder-policy-heading">Kategorie upomínek</h2>
@@ -1010,7 +1018,7 @@ export function RemindersClient({
         </section>
       )}
       {!templateView && <>
-      <details className={`page-panel reminder-section-disclosure ${operations.failed.length || automationRunProblem ? "has-alert" : ""}`}>
+      <details id="reminder-operations" className={`page-panel reminder-section-disclosure ${operations.failed.length || automationRunProblem ? "has-alert" : ""}`}>
         <summary>
           <span>
             <strong>Provozní přehled a historie</strong>

@@ -1,0 +1,130 @@
+# Předání vývoje Splatna
+
+Pracovní kopie pro oba nástroje je /Users/tadeastrnka/Documents/Codex/2026-12-13/are/work/invoice-app na feature/splatno-pilot. Nepoužívat starou kopii na Desktopu. Před převzetím ověřit git status -sb, git log -3 --oneline a git diff. Nepřepisovat cizí rozpracované soubory. Číst AGENTS.md a místní návody Next.js.
+
+## Priorita uživatele
+
+Pracovat uvnitř aplikace na každodenní práci účetní. Vynechat marketing, přesvědčování zákazníků a redesign webu. Pilot pro české B2B se 100–1 000 vydanými fakturami měsíčně. Reálné účtování a rozesílání nevypínat ani nezapínat na produkci. Žádné přístupové údaje ani klientské výpisy do chatu.
+
+## Stav a fáze
+
+1. Výchozí commit 0db8771 spojuje API a UI, návrhy, oddělený souhlas a stínový výpočet. Provozní omezení v decisions.md. Vercel Preview hlásil chybějící EMAIL_MFA_SECRET a AUTH_EMAIL_DELIVERY_ENABLED. Nikdy neobcházet ověření. Databáze nebyla nasazená.
+2. Platby. Komponenta bank-csv v /invoices/payments, jistota dialektu GPC, mapování CSV a kontrola překryvu. Na syntetických datech 2 359 testů a Chromium/WebKit 320–2560. Nepovažovat za certifikaci exportů konkrétních bank. Neověřený GPC a mapované CSV pouze ke kontrole.
+3. Dnes. Evidence příslibů, sporů, návazné kroky a historie. Při další práci ověřit souběh s bankovní úhradou, role, pozastavení připomínek a konflikty revizí. Nedovolit automatický návrat k upomínkám bez kontroly.
+4. Banky. Pro každou kombinaci banka, produkt, verze a formát ověřit dokumentaci, anonymizovaný reálný výpis, očekávané účty, měnu, debety, storna, stabilní reference, součty a opakovaný import. Poté samostatný souhlas správce. Žádné automatické rozšíření souhlasu KB. Rozlišovat kódování znaků, pořadí číslic účtu, datový formát a skutečné šifrování. Vyžádat bezpečný export bez hesla. Nikdy nesbírat hesla k bance. Potřebujeme identifikaci banky a účetního systému první firmy pro přímou integraci.
+5. Další fáze podle roadmap.md až po kontrole v oddělené DB. Překryvy jsou varování, ne důkaz duplicity. Před ostrým provozem otestovat paralelní importy, audit oprav, párování po částech, rozpočet, smluvní podmínky a tenantovou izolaci.
+
+## Kontroly a koordinace
+
+Použít node_modules/.bin/tsc --noEmit, node_modules/.bin/vitest run src --maxWorkers=4 --testTimeout=45000, node scripts/check-migrations.mjs a ESLint změněných souborů. Lokální testovací kopie Plateb používá .cache/bank-demo.mjs, .cache/bank-serve.mjs a .cache/bank-browser.cjs, tyto pomocné soubory nejsou součástí commitu. Syntetická data bez zápisu, port 4491. Next dev na 4488 je samostatný.
+
+Codex integruje. Claude Desktop ve vlákně Splatno estimate() testy Vitest připravil testovací případy. Při předání vždy zapsat nejnovější výsledek, zbývající rizika a vlastníka dalšího kroku. Po výslovném převzetí nepokračovat souběžně ve stejných souborech.
+
+## Kontrolní bod po třetí fázi
+
+- d0c2cb9 je fáze importu. Navazující commit doplňuje editor na /reports/pilot a POST /api/work-items, stránkování po 50 a posledních 5 událostí. Příslib nebo spor zastaví upomínky, spor blokuje automatické přiřazení z bankovního importu. Vyřešení nezapne komunikaci. Před nasazením aplikovat také 20261215020000_pilot_invoice_followups.sql.
+- Lokálně prošlo 2 363 testů, tsc, ESLint a kontrola 71 migrací. Izolovaný PGlite ověřil revize, zamítnutí cizího uživatele, aktivní odesílání a spor. Nový supabase/tests/pilot_followups.sql čeká na běh v úplné Supabase. Náhledy na portu 4491 jsou syntetické, bez ukládání. Pro aktuální obě stránky použít .cache/today-demo.mjs. Kontrola Chrome a WebKit prošla na šesti šířkách včetně otevřených ovládacích prvků.
+- Další konkrétní práce pro Claude po převzetí je ověřit transakční testy v izolované Supabase, doplnit případy souběžných importů stejné platby, připravit profil další banky podle skutečného vzorku. Před aktivací řešit limit rozpočtu na serveru, více účtů a stav posledního úplného výpisu pro každý účet zvlášť. Neopírat automatické odesílání o jediný čas posledního importu.
+
+## Čtvrtá fáze · kontrola účtů a souběh
+
+- /reports/pilot rozlišuje účty a měny, ukazuje poslední ověřený den a problém s návazností. Zatím jde o denní KB KM, pouze když souhlasí účet, měna, datum, zůstatky i obraty. period_from označuje datum předchozího zůstatku. Neúplný přehled nad 1 000 záznamů vyžaduje kontrolu. Staré výpisy bez údajů se samy neověří. Ostatní formáty nejsou důkazem úplnosti. Nezapínat upomínky podle přehledu.
+- 20261215030000 a 20261215031000 nasadit před novým UI. Zámek při konfliktu importů vrací possible_duplicate. Ruční kontrola může potvrdit odlišnou bankovní referenci. Nejde o globální zákaz podobných převodů.
+- 2 369 testů v 271 souborech, kontrola typů, ESLint, 73 migrací, 35 SQL testů na izolovaném PostgreSQL s náhradou auth/storage a pgcrypto ve schématu extensions. Samostatně scripts/test-bank-concurrency.cjs se dvěma spojeními na minimálním schématu. Restartovat jen na prázdném dočasném clusteru. Prohlížeče Chromium a WebKit na obou syntetických stránkách v šířkách 320 až 2 560 px. Žádné produkční ověření.
+- Další práce pro Codex nebo po převzetí pro Claude. Rozpoznat chráněné soubory před CSV a vysvětlit nápravu bez sběru hesel. Prověřit zdroje CAMT a CSV, testovat další banky jen podle podkladů. Dořešit limit simulace na serveru. Test souběhu zopakovat přes kompletní RPC. Nikdy nezveřejňovat údaje zákazníků.
+
+## Pátá fáze · výběr bankovního souboru
+
+- Čtvrtá fáze 50287f5 je na pilotní větvi. Nově sdílená kontrola souboru v prohlížeči a API zastavuje známé archivy, chráněné formáty, PDF, HTML a binární obsah před odhadem CSV. Nejde o univerzální detekci šifrování ani dešifrování. Zůstává rozlišení UTF-16 a českého CSV. Při vypnutém CAMT je nyní zřejmý důvod.
+- 2 378 testů ve 272 souborech, tsc, ESLint. Na lokálním syntetickém náhledu prošla oprava výběru po hlášce o chráněném souboru v Chromium a WebKit, šířky 320–2560. Dočasný PostgreSQL je zastavený.
+- Další priorita uvnitř aplikace je dohledatelnost nákladů v simulaci (limit na serveru, žádná aktivace účtování) a ověření souběhu na plné RPC. Ověřit podmínky v docs/product/decisions.md. Pro nové banky nejprve ověřit zdroje, vzorek a profil. Aktivaci automatického párování nepřenášet na nový profil.
+
+## Šestá fáze · měsíční rozpočet
+
+Dnes → Statistika automatického párování obsahuje upravitelný rozpočet pro správce, zobrazení pro účetní a náhled před uložením. Server i místní simulace sdílejí výpočet. Nasadit nejprve 20261215040000_pilot_budget.sql. Ukládají se pouze revize simulovaného měsíčního nastavení, nikoli rezervace skutečných poplatků. Podrobnosti jsou v decisions.md.
+
+Prošlo 2 395 testů ve 274 souborech, tsc, ESLint, 74 migrací a 36 SQL testů na lokálním PostgreSQL s náhradou auth/storage. Testovací databáze je vypnutá. Chromium a WebKit na 320 až 2 560 px prošly přes syntetický přehled a simulované uložení i odstranění rozpočtu. Pomocný skript .cache/budget-browser.cjs.
+
+Další práce pro Codex nebo po převzetí pro Claude je otestovat souběžné nahrání přes skutečnou reconcile_bank_statement na plném schématu. Využít existující scripts/payment-assistance-db-fixture.mjs a .cache/bank-postgres/full.mjs na izolovaném lokálním PostgreSQL. Zaměřit se na dva různé formáty stejného pohybu, novou revizi a na opakování po vrácení transakce. Nesahejte do produkce.
+
+## Sedmá fáze · souběžné potvrzení výpisů
+
+Podařilo se reprodukovat chybu při opačném pořadí importů. Pokud byl náhled CSV otevřený před dokončením GPC, jeho ruční potvrzení mohlo pod jiným ID zapsat stejný pohyb znovu. Migrace 20261215050000_stale_manual_bank_review.sql nově kontroluje překryv i při ručním zápisu. U různých referencí musí účetní potvrdit samostatný pohyb, shodné ID zůstává blokované. V rozhraní se ukazuje přesná výzva místo technického kódu.
+
+Na jednorázovém PostgreSQL se všemi 75 migracemi prošel scripts/test-bank-rpc-concurrency.mjs se dvěma připojeními přes skutečné RPC. Kontroluje blokování druhé transakce pomocí pg_blocking_pids, opakovaný náhled a potvrzení stejného souboru, pořadí CSV/GPC i GPC/CSV, staré revize, výslovné potvrzení další platby, rollback a opakování. Běh pouze na izolovaném lokálním clusteru se socketem na portu 56441 a NODE_PATH ukazujícím na adresář s pg. Databáze testu se po doběhnutí odstraní. PostgreSQL vypnut. Prošlo všech 36 SQL testů, 2 396 aplikačních testů včetně 52 z plateb, tsc a ESLint. Produkční nasazení neproběhlo.
+
+Další práce pro Codex nebo při převzetí pro Claude. Upozornění na překryv doplnit o bezpečné porovnání původního pohybu přímo v detailu platby (datum, měna, VS, ID, účet, stav, odkaz na fakturu, jen vlastní organizace). Prověřit přístupová práva, stavy načítání a ovládání na mobilu. Zkontrolovat, jestli zahozený nebo nesouvisející výpis nemůže v původním assistance_overlap_booking_guard blokovat budoucí zápisy.
+
+## Ranní předání · osmá fáze
+
+Noční automatizace ukončena po ověření času. Na pilotní větvi je připravena databázová část srovnání překryvů. Migrace 20261215060000_statement_overlap_details.sql omezuje blokaci na aktivní nevyřešené položky a přidává statement_overlap_details pro stejnou firmu, správce nebo účetní. Na dočasném PostgreSQL prošlo všech 76 migrací, 36 SQL testů i souběžné scénáře scripts/test-bank-rpc-concurrency.mjs. Testovací cluster vypnut.
+
+Zbývá typ v src/types/database.ts, GET pro přihlášeného člena s kontrolou role a organizace odvozenou ze session a komponenta v PaymentDetails. Nevolat API při hoveru ani v neviditelném tooltipu. Zobrazit pět kandidátů a při šestém upozornit na zkrácení. Doplnit test zahozeného a nesouvisejícího řádku, mezifiremní izolace a kontrolu na telefonu. Žádné produkční migrace ani nasazení.
+
+## Devátá fáze · identita CSV, export a připravenost upomínek (Claude, 15. 12. odpoledne)
+
+Codex narazil na limit využití hned na začátku úkolu Fio + POHODA. Proběhlo jen vyhledávání v dokumentaci, žádný kód pro Fio ani POHODU nevznikl.
+
+Hotovo a pokryto testy:
+- src/lib/bank-formats/csv-identity.ts: external_id = csv1- + sha256(kanonický IBAN, měna, původní ID). Bez ověřeného účtu nic nespočítá. classifyCsvIdentity vrací new / duplicate / legacy_review a starý pohyb nikdy tiše nesloučí. Používá ho scope-csv.ts.
+- Účetní export (payment-accounting.ts, api/payments/accounting-export): u scoped CSV ukazuje původní ID, na konci přibyly sloupce Interní reference a Účet výpisu. Původ se ověří přepočtem hashe, při nesouladu odpoví 503 a soubor nevznikne. Firma se filtruje v dotazu a znovu ověřuje u každého řádku i importu. Bez sloupce csv_original_id v DB (42703, PGRST200, PGRST204) se vrací starší formát, a to jen od první stránky. Nově se odmítá neznámý match_status, přiřazení u unmatched a stejná faktura dvakrát v jedné platbě.
+- reminder-readiness.ts: neplatné „dnes“ a nenačtené počty (undefined, NaN, záporné, neceločíselné) blokují náhled upomínky.
+
+Ověřeno: tsc, check-migrations (78), vitest 283 souborů / 2600 testů, ESLint změněných souborů. Embed sources (bank_statement_entries_bank_payment_id_fkey) ani migrace 20261215070000_csv_identity.sql a 20261215080000_pilot_corrections.sql zatím neprošly proti skutečné Supabase ani dočasnému PostgreSQL. SQL testy v supabase/tests nebyly spuštěny.
+
+Rozpracováno Codexem a commitováno beze změny (testy, tsc i lint procházejí, věcně nekontrolováno): overlap-details.tsx a overlap/route.ts, customer-preview.tsx, accounting-export.tsx, navigace v app-shell, pilot_corrections.
+
+Rizika z revize měn podle priority:
+1. VYŘEŠENO (src/lib/bank-formats/review-policy.ts, importRequiresReview): import bez účtu výpisu jde vždy ke kontrole. Původně: běžné CSV bez vybraného účtu nebylo reviewOnly. U firmy mimo pilot s PAYMENT_RECONCILIATION_MODE=automatic by se mohlo automaticky zaúčtovat v měně, kterou účet nepřijal. Doporučení: neověřené CSV vždy jen ke kontrole.
+2. VYŘEŠENO: s účtem výpisu se vrací ten, jinak hlavní účet měny. Původně: resolveConfiguredAccountForCurrencies ukazovala hlavní účet dané měny, ne účet výpisu.
+3. VYŘEŠENO: při dvou měnách vrací null, takže pilot automatiku neschválí. Původně: statementCurrencyFor u jednoho IBAN ve dvou měnách tiše vrátí první měnu, správně by měla vrátit null.
+4. ZÁMĚR, NEMĚNIT: accountHealth o víkendu neukáže zelenou, dokud nepřijde výpis s koncem období v ten den. Okamžité platby chodí i o víkendu, páteční výpis v neděli nemusí obsahovat sobotní úhrady. Uvolnění by riskovalo upomínku někomu, kdo už zaplatil.
+5. VYŘEŠENO: měna se na vstupu faktur (invoice-validation.ts) a plateb (payment-import.ts) kontroluje proti ISO 4217 (isIsoCurrency v money.ts, Intl.supportedValuesOf). Překlep typu CZC už neprojde. Ostatní místa s /^[A-Z]{3}$/ jen filtrují nebo přebírají data z těchto vstupů.
+
+Další kroky v tomto pořadí:
+1. Hotovo: riziko 1. Test pokrývá jen čistou funkci, cestu POST až k automation_mode žádný test zatím neověřuje.
+2. Osmá fáze (detail překryvu) je funkčně hotová. GET bere firmu i uživatele ze session, vrací nejvýš 5 kandidátů a příznak more. Komponenta se načítá až po otevření detailu a umí znovu načíst po chybě. CSV hash csv1- se v porovnání zobrazuje jako zkrácená interní reference (overlap-details.test.tsx). Neověřeno: vzhled na telefonu (ukázka na 4491 neumí nahrát soubor) a SQL test overlap_isolation.sql (na stroji není PostgreSQL). Dobrá návaznost pro DB: statement_overlap_details by mohla vracet i csv_original_id. Změna typu návratu ale vyžaduje drop a create s novým grantem, proto až s ověřením na DB.
+3. Hotovo: SQL testy a migrace na dočasném PostgreSQL 16 (cloud). 78 migrací a 39 SQL testů prošlo, včetně csv_identity a pilot_corrections. Ověřeno jen na čisté databázi, ne na kopii produkce.
+4. Hotovo (viz desátá fáze níže): Fio GPC, CSV, CAMT a export do POHODY.
+
+## Desátá fáze · Fio a POHODA (Claude, 15. 12. večer)
+
+Práce přešla na PC s Windows (klon `C:\Users\tedat\invoice-app`). Mac už slouží jen k Codexovi.
+
+Hotovo a pokryto testy (vitest 291 souborů / 2652 testů, tsc a ESLint čisté):
+- Fio GPC (docs/bank-formats/fio-gpc.md): parser ho četl správně už dřív (nepermutovaná čísla účtů). Nově: Fio pohyb s jiným kódem měny než 0203 na pozicích 119–122 skončí jako viditelná chyba, už se tiše nezaúčtuje jako koruny. Profil 2010 je v registry.ts záměrně NEOVĚŘENÝ, dokud nepřijde reálný anonymizovaný export.
+- Fio CSV (docs/bank-formats/fio-csv.md, bank-formats/fio-csv.ts): rozpozná blok hlavičky, sám najde řádek se sloupci a spojí protiúčet s kódem banky. Účet z hlavičky musí projít mod-11 a souhlasit s IBAN. Nepoužije se sám (accountNumber zůstává null), jen předvybere účet v ručním přiřazení. Jiná volba uživatele import zastaví.
+- Fio CAMT (docs/bank-formats/fio-camt.md): VS se čte i ve tvaru Fio „VS:…SS:…KS:…“ a starém „/VS/…“, z EndToEndId i CdtrRefInf/Ref. Dva různé VS znamenají žádný VS.
+- POHODA XML (docs/accounting/pohoda-xml.md, lib/pohoda-xml.ts, GET /api/invoices/pohoda-export): jen faktury vystavené ve Splatnu, Windows-1250, rozpis DPH 21/12/0 %. Co nejde převést jednoznačně, vynechá s důvodem. Výstup prošel xmllint proti 73 oficiálním XSD od Stormware.
+- Test OpenAPI kontraktu opraven pro Windows (oddělovač cest).
+
+Neověřeno: reálné soubory z Fio (GPC, CSV, CAMT), import XML do skutečné POHODY, vzhled nového tlačítka a upozornění v UI (aplikace bez .env.local neběží).
+
+Další kroky:
+1. Získat anonymizované reálné exporty z Fio a ověřit je, potom přepnout profil 2010 na verified.
+2. Zkušební import XML do POHODY (testovací účetní jednotka).
+3. Vizuální kontrola UI (CSV přiřazení u Fio, panel pro účetní) na telefonu i desktopu.
+4. Případně položky faktury a adresa odběratele v exportu POHODA (dnes jen souhrn podle sazeb, bez adresy).
+
+## Jedenáctá fáze · kontrola měsíčního exportu
+Panel účetní vyžádá report=full. Jeden multipart obsahuje XML, počet zahrnutých faktur a všechny výjimky pro vystavené faktury. Přímý export dál vrací XML, náhled výjimek v hlavičce do 4096 znaků a celkový počet X-Splatno-Skipped-Count. Test se 75 výjimkami porovnává i shodu bajtů XML. Zbývá ověřit v reálné POHODĚ a s výpisem pilotní firmy.
+
+## Dvanáctá fáze · kontrola návrhů plateb
+Přesný součet bez odkazu na doklad s odpovídajícím VS nemá přebít jeho částečnou úhradu ani přeplatek. Při změně výběru se ruší souhlas a skryté rozdělení částek. UI vypisuje doplatek či nepřiřazený přebytek. 186 cílených testů, lint a tsc prošly. Další kontrola v oddělené DB má ověřit souběh více úhrad téže faktury a vrácení přiřazení.
+
+## Třináctá fáze · kontrola oprav a spolupráce přes terminál
+Ověřeno přes Claude Code CLI. DELETE /api/payments má nově test úspěchu i konfliktu pro účetní, včetně ověření identity předané RPC. Nejde o ověření souběhu v databázi.
+
+Pro další kontroly použij z kořene projektu `node scripts/claude-review.mjs logic src/app/api/payments/route.ts`. Profily design, react, testing a sql připojují vždy jen příslušný lokální podklad z Claude skills. Testing provádí statickou kontrolu. Skutečné testy spusť zvlášť. Před odesláním zkontroluj obsah, používej jen zdrojové soubory bez tajných údajů a dat zákazníků. Skript předává verzi z HEAD, nikoli necommitnuté úpravy. REVIEW_DRY_RUN=1 ověří vstup bez volání modelu. Limit 32 000 bajtů platí pro připravený vstup, ne pro celkovou spotřebu služby. Bez automatického spouštění při každém commitu.
+
+## 13 · Archiv zrušených přiřazení
+Archiv plateb čte potvrzená zrušení ze společné historie payment_allocation_events po 25 událostech. Migrace 20261215090000 zachovává měnu při odstranění přiřazení. Staré záznamy bez měny zůstávají označené. Testovací PostgreSQL prošel 39 SQL testy a čtyřmi scénáři souběhu. Migrace není nasazena do produkce. Zrušení přiřazení nevrací peníze plátci.
+
+## 14 · Kontrola upomínek
+Nedostupná historie není totéž co prázdná historie. Rozhoduje poslední jednoznačná revize. Neplatné termíny a zůstatky se označí k ruční kontrole. Pilot stále neumí z tohoto přehledu odeslat e-mail, automatické odesílání není povolené. K aktivaci je třeba znovu zkontrolovat stav přímo při odesílání a ověřit čerstvost výpisů v pilotní firmě.
+
+## 15 · Fio pro jednu pilotní firmu
+Načtení jednoho uzavřeného dne z banky iniciuje účetní. Server ověří firmu a účet, rezervuje interval v PostgreSQL a načítá CSV k ruční kontrole. Viz docs/bank-formats/fio-csv.md. Vypnuto bez konfigurace. Nejde o víceměnový automatický synchronizační proces. K ověření zbývá reálný výpis, bankovní spojení a kontrola telemetrie. Další fáze 16 má řešit odpověď POHODY na export a následnou synchronizaci.
+
+## 16 · Čtení odpovědi POHODY
+Pod měsíčním exportem účetní vybere XML odpověď POHODY. Prohlížeč zobrazí stav dávky, stavy položek a jejich poznámky. Soubor se nikam neposílá. Identifikátory lze ručně porovnat s původním exportem. Zbývá ověřit skutečnou odpověď pilotní účetní jednotky a svázat výsledky s konkrétním exportem před zavedením obousměrné synchronizace. Formát popisuje https://api.stormware.cz/pohoda/popis-struktury-xml/.

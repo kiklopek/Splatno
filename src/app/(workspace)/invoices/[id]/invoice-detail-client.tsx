@@ -1,6 +1,7 @@
 "use client";
 
 import { InvoiceDetailHeading, InvoiceDetailWorkspace } from "./invoice-detail-workspace";
+import { CustomerPreview } from "./customer-preview";
 import { issuedDocument } from "@/lib/invoice-creation";
 import { ExactMoney } from "@/components/money-amount";
 import styles from "./invoice-detail.module.css";
@@ -116,6 +117,7 @@ export function InvoiceDetailClient({ id, initialData }: { id: string; initialDa
   const [notice, setNotice] = useState("");
   const [updating, setUpdating] = useState(false);
   const [editing, setEditing] = useState(false);
+  const [previewOpen, setPreviewOpen] = useState(false);
   const [recordingPayment, setRecordingPayment] = useState(false);
   const [paymentDate, setPaymentDate] = useState("");
   const [selectedBankPaymentId, setSelectedBankPaymentId] = useState("");
@@ -314,6 +316,7 @@ export function InvoiceDetailClient({ id, initialData }: { id: string; initialDa
       title: "Odeslat fakturu e-mailem?",
       description: `Faktura ${invoice?.invoice_number ?? ""} se odešle na ${invoice?.counterparty_email ?? "e-mail odběratele"}. Odeslaný e-mail už nelze vzít zpět.`,
       confirmLabel: "Odeslat",
+      confirmVariant: "primary",
     })) { emailAction.current.busy = false; return; }
     setSendingInvoice(true);
     setError("");
@@ -467,6 +470,17 @@ export function InvoiceDetailClient({ id, initialData }: { id: string; initialDa
               >
                 Stáhnout PDF
               </a>
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                disabled={updating || editing || deleting}
+                onClick={() => {
+                  closeActionsMenu();
+                  setPreviewOpen(true);
+                }}
+              >
+                Náhled pro odběratele
+              </button>
               {canManage && invoice.status === "paid" ? (
                 <>
                   <button
@@ -561,6 +575,23 @@ export function InvoiceDetailClient({ id, initialData }: { id: string; initialDa
       } />
       {error && <p className="form-error">{error}</p>}
       {notice && <p className="form-success">{notice}</p>}
+      <Modal
+        open={previewOpen}
+        onClose={() => setPreviewOpen(false)}
+        labelledBy="customer-preview-title"
+        className="payment-confirm-modal"
+      >
+        <header>
+          <div>
+            <h2 id="customer-preview-title">Náhled pro odběratele</h2>
+            <p>Jen pro interní kontrolu. Nic se neodesílá.</p>
+          </div>
+          <button type="button" aria-label="Zavřít náhled" onClick={() => setPreviewOpen(false)}>
+            <CloseIcon />
+          </button>
+        </header>
+        <CustomerPreview invoice={invoice} />
+      </Modal>
       <Modal
         open={recordingPayment}
         onClose={() => setRecordingPayment(false)}

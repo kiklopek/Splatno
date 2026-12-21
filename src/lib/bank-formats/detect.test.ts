@@ -85,3 +85,24 @@ describe("resolveGpcStatement", () => {
     expect(result.parsed.payments[0].counterparty_account_verified).toBe(false);
   });
 });
+
+describe('výběr banky při více účtech',()=>{
+ const accounts=['0800','2010'].map(code=>({account:'19-2000145399/'+code,currency:'CZK',primary:false}))
+ it('shodná lokální čísla ve dvou bankách nesmí rozhodnout pořadí',()=>{
+ for(const bankAccounts of [accounts,[...accounts].reverse()])expect(()=>resolveGpcStatement(gpc(header('0000192000145399'),line('0000000117840513','0300')),bankAccounts)).toThrow(/více bankám/)
+ })
+ it('prefix IBAN jiné banky se nepovažuje za KB',()=>{
+ const bytes=gpc(header('0000192000145399',true).replace('CZ650100MB','CZ650800  '),line('0000000117840513','0300'))
+ const result=resolveGpcStatement(bytes,accounts)
+ expect(result).toMatchObject({bankCode:'0800',dialect:'edition',verified:false,parsed:{accountNumber:'19-2000145399/0800'}})
+ })
+ it.each(['0300','0600','0800','2010','2700','3030','5500','6210','9999'])('čte syntetický ediční výpis %s bez důvěry v protiúčet',code=>{
+ // Pozice 119–122 = "0203" (Kč): Fio tam podle své specifikace nese měnu a jiný kód odmítne.
+ const row=line('0000000117840513','0300')
+ const bytes=gpc(header('0000192000145399'),row.slice(0,118)+'0203'+row.slice(122))
+ const result=resolveGpcStatement(bytes,[{...accounts[0],account:'19-2000145399/'+code}])
+ expect(result.bankCode).toBe(code)
+ expect(result.verified).toBe(false)
+ expect(result.parsed.payments[0].counterparty_account_verified).toBe(false)
+ })
+})

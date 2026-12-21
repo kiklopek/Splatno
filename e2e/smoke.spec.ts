@@ -10,7 +10,10 @@ test("dashboard loads without browser errors", async ({ page }) => {
 
   await page.goto("/dashboard");
   if (await requireWorkspaceSession(page, "dashboard bez chyb v konzoli")) return;
-  await expect(page.getByRole("heading", { level: 1 })).toContainText("Finanční přehled");
+  // Nadpis je pozdrav podle denní doby („Dobré ráno / Dobrý den / Dobrý
+  // večer, …“), proto se nástěnka ověřuje podle něj a podle sekce faktur.
+  await expect(page.getByRole("heading", { level: 1 })).toContainText(/Dobré ráno|Dobrý den|Dobrý večer/);
+  await expect(page.getByRole("heading", { name: "Poslední faktury" })).toBeVisible();
   expect(errors).toEqual([]);
 });
 

@@ -13,6 +13,10 @@
   --workspace-text-meta: 12px;
   --workspace-text-body: 14px;
   --workspace-text-input: 16px;
+  --work-gap: 16px;
+  --work-section: 24px;
+  --work-inset: 20px;
+  --work-target: 44px;
   --workspace-text-secondary: #526b5b;
   --dash-ink: #17251f;
   --dash-muted: #6b7673;
@@ -616,4 +620,70 @@
 }
 @media (min-width: 2200px) {
   .shell.shell :global(.sidebar > .brand) { margin-top: 9px; margin-bottom: 39px; }
+}
+
+@media screen and (min-width: 1024px) {
+  .shell.shell :global(.sidebar) { overflow-y: auto; scrollbar-width: thin; }
+  .shell.shell :global(.desktop-navigation) { flex-shrink: 0; }
+  .shell.shell :global(.desktop-navigation em) { font-variant-numeric: tabular-nums; }
+  .shell.shell :global(.sidebar-bottom) { flex-shrink: 0; }
+}
+@media screen and (max-width: 1023px) {
+  .shell { --work-gap: 12px; --work-section: 20px; --work-inset: 16px; }
+  .shell.shell > main[data-workspace-layout] :is(input:not([type=checkbox],[type=radio],[type=file],[type=hidden]), textarea, select) {
+    font-size: max(16px, var(--workspace-text-input));
+    scroll-margin-block: calc(var(--mobile-navigation-height, 64px) + 16px) 96px;
+  }
+  .shell.shell :global(.mobile-navigation-panel) { overscroll-behavior: contain; }
+}
+@media screen and (width < 360px) {
+  .shell { --work-inset: 14px; }
+}
+@media screen and (prefers-reduced-motion: no-preference) {
+  .shell :global(.desktop-navigation a), .shell :global(.btn) {
+    transition: background-color 120ms, border-color 120ms, color 120ms;
+  }
+  .shell main tbody tr { transition: background-color 120ms; }
+  .shell main dialog[open] { animation: workEnter 180ms ease-out; }
+  @keyframes workEnter { from { opacity: 0; translate: 0 4px; } }
+}
+
+.shell.shell :global(.sidebar) button.companySwitch {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  width: 100%;
+  min-width: 0;
+  min-height: 24px;
+  height: auto;
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+  font: inherit;
+  color: #17613f;
+  letter-spacing: normal;
+  text-align: left;
+}
+.shell.shell button.companySwitch small {
+  min-width: 0;
+  margin: 0;
+}
+.shell.shell button.companySwitch::after {
+  content: "⇄";
+  flex: none;
+  font-size: 15px;
+}
+.shell.shell button.companySwitch:hover small {
+  text-decoration: underline;
+}
+.shell.shell button.companySwitch:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+@media (pointer: coarse) {
+  .shell.shell :global(.sidebar) button.companySwitch {
+    min-height: 44px;
+  }
 }

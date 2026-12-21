@@ -5,7 +5,8 @@ import Link from "next/link";
 import { Inter } from "next/font/google";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Bank, Bell, Check, FileText, Home, Mail, Shield, Users } from "@/components/landing/landing-icons";
-import { findPlan, formatCzk, isBillingPeriod, monthlyPrice, PLANS, quote, TRIAL_DAYS, TRIAL_INVOICE_LIMIT, type BillingPeriod, type PlanId } from "@/lib/plans";
+import {Order} from "@/components/landing/checkout";
+import { findPlan, formatCzk, isBillingPeriod, TRIAL_DAYS, TRIAL_INVOICE_LIMIT, type BillingPeriod, type PlanId } from "@/lib/plans";
 import { RibbonMark } from "@/components/landing/landing-icons";
 import { COMPANY_INPUT_LIMITS, isValidBankAccount, isValidIco } from "@/lib/company-validation";
 import { confirmAction } from "@/lib/confirm-action";
@@ -612,7 +613,7 @@ export function OnboardingClient({ accountId, accountEmail, accountName, payment
 
   return (
     <main className={`${styles.page} ${inter.className}`}>
-      <div className={styles.card}>
+      <div className={styles.card} data-checkout={step===8||undefined}>
         <aside className={styles.rail} aria-label="Postup nastavení">
           <div className={styles.railHeader}>
             <Link href="/" className={styles.logo} aria-label="Splatno"><RibbonMark size={34} /><span>splatno</span></Link>
@@ -903,33 +904,10 @@ export function OnboardingClient({ accountId, accountEmail, accountName, payment
                     <div className={styles.info} style={{ marginTop: 20 }}><Shield /><p><b>Platbu dokončuje administrátor firmy.</b> Jakmile zadá kartu, Splatno se vám otevře. Stačí potom tuto stránku obnovit.</p></div>
                   ) : (
                     <div className={styles.form}>
-                      <div className={styles.periodSwitch} role="radiogroup" aria-label="Období platby">
-                        {(["monthly", "yearly"] as const).map((value) => (
-                          <button key={value} type="button" role="radio" aria-checked={period === value} data-active={period === value || undefined}
-                            disabled={Boolean(denied) || paymentState !== "idle"} onClick={() => setPeriod(value)}>
-                            {value === "monthly" ? "Měsíčně" : <>Ročně <small>2 měsíce zdarma</small></>}
-                          </button>
-                        ))}
+                      <div className={styles.purchase}>
+                        <Order plan={plan} period={period} setPlan={setPlan} setPeriod={setPeriod} disabled={Boolean(denied)||paymentState!=="idle"} immediate={denied?.dueNowHalere}/>
                       </div>
-                      <div className={styles.planGrid} role="radiogroup" aria-label="Tarif">
-                        {PLANS.map((item) => (
-                          <label key={item.id} className={styles.planOption} data-active={plan === item.id || undefined}>
-                            <input type="radio" name="plan" value={item.id} checked={plan === item.id} disabled={Boolean(denied) || paymentState !== "idle"} onChange={() => setPlan(item.id)} />
-                            <span className={styles.planName}>{item.name}</span>
-                            <span className={styles.planPrice}>{monthlyPrice(item.id, period).toLocaleString("cs-CZ")} Kč <small>/ měsíc bez DPH</small></span>
-                            <span className={styles.planNote}>{item.features[0]}</span>
-                          </label>
-                        ))}
-                      </div>
-                      <div className={styles.info}>
-                        <Check />
-                        <p>
-                          {denied
-                            ? <><b>Dnes zaplatíte {formatCzk(denied.dueNowHalere)}.</b> Další platba za {denied.period === "yearly" ? "rok" : "měsíc"} se strhne automaticky.</>
-                            : <><b>Dnes 0 Kč.</b> Po {TRIAL_DAYS} dnech {formatCzk(quote(plan, period).netHalere)} bez DPH za {period === "yearly" ? "rok" : "měsíc"}. Tarif změníte kdykoli.</>}
-                        </p>
-                      </div>
-                      {paymentInfo ? <p className={styles.notice}>{paymentInfo}</p> : null}
+                      {paymentInfo ? <p role="status" className={styles.notice}>{paymentInfo}</p> : null}
                       <p className={styles.hint}>Kartu zpracovává Stripe, Splatno číslo karty nikdy nevidí.</p>
                     </div>
                   )}

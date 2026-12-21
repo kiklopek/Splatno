@@ -8,6 +8,24 @@ import { czechAccountToIban } from "./czech-payment";
 
 // Candidate KB profile based on KB's public specification. Remains behind the
 // separate real-sample-verification gate; these fixtures do not certify KB+.
+/**
+ * VS z EndToEndId nebo ze strukturované reference věřitele. Tvary: "VS123",
+ * Fio od 6. 4. 2020 "VS:123SS:…KS:…" a starší "/VS/123/SS/…/KS/…"
+ * (docs/bank-formats/fio-camt.md). Dva různé VS se nerozhodují: vrací "".
+ */
+export function camtVariableSymbol(...sources: string[]): string {
+  const found = new Set<string>();
+  for (const raw of sources) {
+    const text = raw.trim();
+    const match =
+      /^VS(\d{1,20})$/.exec(text) ??
+      /^VS:(\d{1,10})(?:SS:\d{1,10})?(?:KS:\d{1,4})?$/.exec(text) ??
+      /^\/VS\/(\d{1,10})(?:\/SS\/\d{1,10})?(?:\/KS\/\d{1,4})?$/.exec(text);
+    if (match) found.add(match[1].replace(/^0+(?=\d)/, ""));
+  }
+  return found.size === 1 ? [...found][0] : "";
+}
+
 export const KB_CAMT_NAMESPACE = "urn:iso:std:iso:20022:tech:xsd:camt.053.001.02";
 type Element = { name: string; uri: string; attrs: Record<string,string>; text: string; children: Element[] };
 const children = (node: Element, name: string) => node.children.filter(c => c.name === name);
@@ -96,7 +114,7 @@ export function parseCamtStatement(bytes: Uint8Array): GpcParseResult {
         const ref = value(tx,"Refs/AcctSvcrRef") || (transactions.length === 1 ? value(ntry,"AcctSvcrRef") : "");
         const bankReference = ref && !["NOTPROVIDED","NONREF","0"].includes(ref.toUpperCase()) ? ref : undefined;
         const endToEnd = value(tx,"Refs/EndToEndId");
-        const vs = /^VS\d{1,20}$/.test(endToEnd) ? endToEnd.slice(2).replace(/^0+(?=\d)/,"") : "";
+        const vs = camtVariableSymbol(endToEnd, value(tx,"RmtInf/Strd/CdtrRefInf/Ref"));
         const name = value(tx,"RltdPties/Dbtr/Nm");
         const account = value(tx,"RltdPties/DbtrAcct/Id/IBAN") || value(tx,"RltdPties/DbtrAcct/Id/Othr/Id");
         const note = children(path(tx,"RmtInf") ?? { ...tx,children:[] },"Ustrd").map(n => n.text.trim()).join("\n") || value(tx,"AddtlTxInf");

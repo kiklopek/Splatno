@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allocationIsValid, matchingState, paymentMatchesQuery } from "./payment-matching-presentation";
+import { allocationLabel, allocationIsValid, matchingState, paymentMatchesQuery } from "./payment-matching-presentation";
 import type { Invoice, PreviewEntry } from "./payment-matching-types";
 
 const entry: PreviewEntry = { line_number: 1, fingerprint: "one", disposition: "accepted", reason: null, amount: 100, currency: "CZK", booked_on: "2026-10-03", variable_symbol: "2600201", counterparty_name: "Český zákazník", counterparty_account: null, counterparty_account_verified: false, proposal_kind: "exact", proposal_confidence: "safe", proposal_reason: "VS i částka odpovídají.", proposed_invoice_ids: ["invoice"] };
@@ -36,4 +36,18 @@ describe("payment matching presentation preserves actual state meanings", () => 
   it.each(["cesky zakaznik", "2600201", "100,00", "100"])("searches real payment fields: %s", query => {
     expect(paymentMatchesQuery(entry, query)).toBe(true);
   });
+});
+
+it("keeps a late overlap actionable without displaying a raw error code", () => {
+  const overlap = { ...entry, overlap_warning: true, processing_error: "possible_duplicate", proposal_confidence: "review" as const };
+  expect(matchingState(overlap, [invoice.id], false).label).toBe("Možná duplicita");
+  const checked = { ...overlap, overlap_acknowledged_by: "actor" };
+  expect(matchingState(checked, [invoice.id], false).tone).toBe("review");
+  expect(matchingState({ ...checked, processing_error: "invoice_balance_changed" }, [], false).detail).toContain("Zůstatek faktury");
+});
+
+it("explains the remaining balance in cents after a previous payment", () => {
+  const bill = { ...invoice, paid_amount: 30.25 };
+  expect(allocationLabel(70, bill)).toContain("přeplatek 0,25");
+  expect(allocationLabel(60, bill)).toContain("K doplacení zůstane 9,75");
 });

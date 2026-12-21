@@ -35,10 +35,28 @@ export type Database = {
   }
   public: {
     Tables: {
+      organization_api_keys: {
+        Row: OrganizationApiKeyRow
+        Insert: Omit<OrganizationApiKeyRow, "id" | "created_at" | "last_used_at" | "revoked_at" | "request_limit" | "rate_window_started_at" | "rate_window_count"> & { id?: string; created_at?: string }
+        Update: Partial<OrganizationApiKeyRow>
+        Relationships: []
+      }
+      api_key_requests: {
+        Row: ApiKeyRequestRow
+        Insert: Omit<ApiKeyRequestRow, "id" | "created_at"> & { id?: string; created_at?: string }
+        Update: never
+        Relationships: []
+      }
       onboarding_drafts: {
         Row: { user_id: string; payload: Json; updated_at: string }
         Insert: { user_id: string; payload: Json; updated_at?: string }
         Update: { user_id?: string; payload?: Json; updated_at?: string }
+        Relationships: []
+      }
+      pilot_budget_revisions: {
+        Row: { organization_id: string; month_start: string; revision: number; budget_czk: number | null; changed_by: string | null; created_at: string }
+        Insert: never
+        Update: never
         Relationships: []
       }
       payment_assistance_settings: AssistanceTable<AssistanceSettingsRow>
@@ -68,6 +86,19 @@ export type Database = {
           requested_at?: string
           subject_hash?: string
         }
+        Relationships: []
+      }
+      payment_allocation_events: {
+        Row: {
+          id: number
+          organization_id: string
+          allocation_id: string
+          operation: string
+          recorded_at: string
+          snapshot: Json
+        }
+        Insert: never
+        Update: never
         Relationships: []
       }
       bank_payment_allocations: {
@@ -263,6 +294,7 @@ export type Database = {
           created_at: string
           currency: string | null
           disposition: string
+          csv_original_id: string | null
           external_id: string | null
           fingerprint: string
           id: string
@@ -287,6 +319,7 @@ export type Database = {
           created_at?: string
           currency?: string | null
           disposition: string
+          csv_original_id?: string | null
           external_id?: string | null
           fingerprint: string
           id?: string
@@ -311,6 +344,7 @@ export type Database = {
           created_at?: string
           currency?: string | null
           disposition?: string
+          csv_original_id?: string | null
           external_id?: string | null
           fingerprint?: string
           id?: string
@@ -359,6 +393,7 @@ export type Database = {
       }
       bank_statement_imports: {
         Row: {
+          pilot_metered: boolean
           bank_code: string | null
           format_dialect: string | null
           accepted_count: number
@@ -376,6 +411,10 @@ export type Database = {
           ignored_count: number
           organization_id: string
           original_filename: string
+          statement_currency: string | null
+          opening_minor: number | null
+          closing_minor: number | null
+          coverage_verified: boolean
           period_from: string | null
           period_to: string | null
           revision: number
@@ -386,6 +425,7 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          pilot_metered?: boolean
           bank_code?: string | null
           format_dialect?: string | null
           accepted_count?: number
@@ -403,6 +443,10 @@ export type Database = {
           ignored_count?: number
           organization_id: string
           original_filename: string
+          statement_currency?: string | null
+          opening_minor?: number | null
+          closing_minor?: number | null
+          coverage_verified?: boolean
           period_from?: string | null
           period_to?: string | null
           revision?: number
@@ -413,6 +457,7 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          pilot_metered?: boolean
           bank_code?: string | null
           format_dialect?: string | null
           accepted_count?: number
@@ -430,6 +475,10 @@ export type Database = {
           ignored_count?: number
           organization_id?: string
           original_filename?: string
+          statement_currency?: string | null
+          opening_minor?: number | null
+          closing_minor?: number | null
+          coverage_verified?: boolean
           period_from?: string | null
           period_to?: string | null
           revision?: number
@@ -1304,6 +1353,8 @@ export type Database = {
           settings_revision: number
           allowed_email_domain: string | null
           auto_booking: string
+          pilot_approved_by: string | null
+          pilot_approved_at: string | null
           logo_path: string | null
           created_by: string | null
           onboarding_completed_at: string | null
@@ -1327,6 +1378,8 @@ export type Database = {
           settings_revision?: number
           allowed_email_domain?: string | null
           auto_booking?: string
+          pilot_approved_by?: string | null
+          pilot_approved_at?: string | null
           logo_path?: string | null
           created_by?: string | null
           onboarding_completed_at?: string | null
@@ -1350,6 +1403,8 @@ export type Database = {
           settings_revision?: number
           allowed_email_domain?: string | null
           auto_booking?: string
+          pilot_approved_by?: string | null
+          pilot_approved_at?: string | null
           logo_path?: string | null
           created_by?: string | null
           onboarding_completed_at?: string | null
@@ -1930,6 +1985,30 @@ export type Database = {
       }
     }
     Functions: {
+      authenticate_organization_api_key: {
+        Args: { target_hash: string; required_scope: string }
+        Returns: Json
+      }
+      set_api_invoice_reminders: {
+        Args: { target_org: string; actor_user: string; target_invoice: string; paused: boolean }
+        Returns: Json
+      }
+      list_api_payments_page: {
+        Args: { target_org: string; actor_user: string; target_invoice?: string; cursor_time?: string; cursor_id?: string; page_size?: number }
+        Returns: Json
+      }
+      create_organization_api_key: {
+        Args: { target_org: string; actor_user: string; key_name: string; display_prefix: string; secret_hash: string; granted_scopes: string[]; expiration_time?: string | null }
+        Returns: Json
+      }
+      revoke_organization_api_key: {
+        Args: { target_org: string; actor_user: string; target_key: string }
+        Returns: boolean
+      }
+      reserve_invoice_number: {
+        Args: { target_org: string; actor_user: string; invoice_year: number }
+        Returns: string
+      }
       claim_invoice_email: {
         Args: { target_org: string; actor_user: string; target_invoice: string; send_purpose: string; action_id: string | null; payload_hash: string }
         Returns: Json
@@ -1981,9 +2060,20 @@ export type Database = {
       search_document: { Args: { fields: (string | null)[] }; Returns: string }
       search_prefilter: { Args: { search_query: string | null }; Returns: string | null }
       run_bank_reconciliation_jobs: { Args: Record<PropertyKey, never>; Returns: Json }
+      save_pilot_followup: { Args: { target_org:string; target_invoice:string; actor_user:string; expected_revision:number; expected_update:string; new_kind:string; new_date:string|null; new_note:string }; Returns:number }
+      pilot_followup_history: { Args: {target_org:string;targets:string[]}; Returns:{invoice_id:string;revision:number;kind:string;follow_on:string|null;note:string;created_at:string}[] }
+      save_pilot_budget: {
+        Args: { target_org: string; actor_user: string; target_month: string; expected_revision: number; new_budget: number | null }
+        Returns: number
+      }
+      pilot_usage: { Args: { target_org: string; month_start: string }; Returns: {issued:number; closed:number; late:number}[] }
       configure_payment_assistance: { Args: { target_org: string; new_mode: string; new_memory: boolean; new_reevaluation: boolean }; Returns: undefined }
       payment_assistance_overview: { Args: { target_org: string; actor_user: string }; Returns: Json }
       create_camt_statement_preview: { Args: { target_org: string; actor_user: string; import_data: Json; entry_rows: Json }; Returns: Json }
+      statement_overlap_details: {
+        Args: { target_org: string; actor_user: string; target_entry: string }
+        Returns: Array<{ external_id: string | null; booked_on: string; amount: number; currency: string; variable_symbol: string | null; counterparty_account: string | null; match_status: string; invoice_id: string | null; invoice_number: string | null }>
+      }
       acknowledge_statement_overlap: { Args: { target_org: string; actor_user: string; target_entry: string; expected_revision: number }; Returns: undefined }
       payment_assistance_inputs: { Args: { target_org: string }; Returns: Json }
       claim_payment_assistance_job: { Args: { target_org: string }; Returns: Json }
@@ -2125,6 +2215,15 @@ export type Database = {
           target_window_seconds: number
         }
         Returns: boolean
+      }
+      create_csv_statement_preview: {
+        Args: {
+          actor_user: string
+          entry_rows: Json
+          import_data: Json
+          target_org: string
+        }
+        Returns: Json
       }
       create_bank_statement_preview: {
         Args: {
@@ -2369,6 +2468,7 @@ export type Database = {
         Args: { actor_user: string; target_org: string; target_payment: string }
         Returns: Json
       }
+      reserve_fio_read: { Args: { token_digest: string }; Returns: boolean }
       unassign_bank_payment_allocations: {
         Args: { actor_user: string; target_org: string; target_payment: string }
         Returns: Json
@@ -2527,3 +2627,15 @@ export const Constants = {
     Enums: {},
   },
 } as const
+
+// Service-only integration credential and request records.
+type OrganizationApiKeyRow = {
+  id: string; organization_id: string; name: string; key_prefix: string; key_hash: string;
+  scopes: string[]; created_by: string; created_at: string; last_used_at: string | null;
+  expires_at: string | null; revoked_at: string | null; request_limit: number;
+  rate_window_started_at: string; rate_window_count: number;
+}
+type ApiKeyRequestRow = {
+  id: string; organization_id: string; key_id: string; request_id: string; method: string;
+  path: string; status: number; duration_ms: number; created_at: string;
+}

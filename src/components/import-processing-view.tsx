@@ -20,11 +20,12 @@ export function ImportProcessingView({ kind, title, description, phase, stages, 
   return <section className={styles.card} aria-labelledby={titleId} aria-busy="true"
     data-ocr-processing={kind === "ocr" ? "" : undefined}
     data-statement-processing={kind === "statement" ? "" : undefined}>
-    {onStop && <button type="button" className={styles.stop} onClick={onStop}>Zastavit zpracování</button>}
     <div className={styles.content}>
-      <div className={styles.srOnly} role="status" aria-live="polite">
-        <h2 id={titleId}>{title}</h2><p>{description}</p>
+      <div className={styles.heading}>
+        <h2 id={titleId}>{title}</h2>
+        {onStop && <button type="button" className={styles.stop} onClick={onStop}>Zastavit zpracování</button>}
       </div>
+      <p className={styles.srOnly} role="status" aria-live="polite">{description}</p>
       <div className={styles.progressRow}>
         <div className={styles.progress} role="progressbar" aria-label={progressLabel} aria-valuetext={progressText}><span/></div>
         <span className={styles.count}>{count}</span>

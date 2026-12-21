@@ -1,35 +1,28 @@
+import {decodeStatement, csvSource, mappedCsv, type Mapping} from "./bank-formats/mapped-csv";
 import { createHash } from "node:crypto";
 import { parseStatementCsv } from "./payment-import";
+import { readFioCsvPreamble } from "./bank-formats/fio-csv";
 import type { GpcParseResult, GpcPreviewEntry } from "./gpc-parser";
 
 function sha256(value: Uint8Array | string) {
   return createHash("sha256").update(value).digest("hex");
 }
 
-function decodeCsv(bytes: Uint8Array) {
-  let utf8: string;
-  try {
-    utf8 = new TextDecoder("utf-8", { fatal: false }).decode(bytes);
-  } catch {
-    throw new Error("Soubor CSV nelze přečíst.");
-  }
-  // A replacement character means the bytes weren't valid UTF-8 in the first
-  // place -- rather than silently keep that mojibake, fall back to
-  // Windows-1250 (CP1250), the encoding Czech banks' CSV exports commonly
-  // use instead of UTF-8 (same encoding already handled for GPC files).
-  if (!utf8.includes("�")) return utf8.replace(/^﻿/, "");
-  try {
-    return new TextDecoder("windows-1250", { fatal: true }).decode(bytes).replace(/^﻿/, "");
-  } catch {
-    return utf8.replace(/^﻿/, "");
-  }
-}
-
 // CSV statements carry no bank account number, so account-mismatch checking
 // (which only applies to structured formats like GPC) is skipped for this format.
-export function parseCsvStatement(bytes: Uint8Array): GpcParseResult {
+export function parseCsvStatement(bytes: Uint8Array, custom?: {headerLine:number; map:Mapping}): GpcParseResult {
   if (bytes.byteLength === 0) throw new Error("Soubor CSV je prázdný.");
-  const rows = parseStatementCsv(decodeCsv(bytes));
+  // Fio CSV uvádí vlastní účet a řádek se sloupci až za blokem hlavičky.
+  const fio = readFioCsvPreamble(decodeStatement(bytes).text);
+  if (!custom) {
+    const source = csvSource(bytes, fio?.headerLine ?? 1);
+    if (fio) custom = { headerLine: fio.headerLine, map: source.map };
+    if (source.split)
+      throw Error("Výpis rozlišuje příjmy a výdaje. Použijte volbu Jiný formát CSV a zkontrolujte oba sloupce.");
+    if (source.map.direction !== undefined)
+      throw Error("Výpis rozlišuje směr platby. Použijte volbu Jiný formát CSV a zkontrolujte sloupec směru.");
+  }
+  const rows = parseStatementCsv(custom ? mappedCsv(bytes,custom.headerLine,custom.map) : decodeStatement(bytes).text);
 
   const entries: GpcPreviewEntry[] = rows.map((row) => ({
     line: row.line,
@@ -44,6 +37,7 @@ export function parseCsvStatement(bytes: Uint8Array): GpcParseResult {
   return {
     fileHash: sha256(bytes),
     accountNumber: null,
+    declaredAccount: fio?.account ?? null,
     entries,
     payments,
     totals: {

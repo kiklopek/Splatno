@@ -7,6 +7,8 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import useSWR from "swr";
+import { useSmallMobile } from "@/components/layout/mobile-header-slot";
+import { WorkspaceTopbar } from "@/components/layout/workspace-topbar";
 import { AppFrame } from "@/components/layout/app-shell";
 import { Icon } from "@/components/icons";
 import { useRevalidateOnRevisit } from "@/lib/revalidate-on-revisit";
@@ -20,10 +22,7 @@ import {
   PaymentTrendChart,
   SectionError,
 } from "./dashboard-widgets";
-import {
-  dashboardCountChange,
-  dashboardDate,
-} from "./dashboard-presentation";
+import { dashboardCountChange, dashboardDate } from "./dashboard-presentation";
 import { DashboardReminderOverview as ReminderOverview } from "./dashboard-reminders";
 import styles from "./dashboard-summary.module.css";
 import { emptyDashboardData } from "@/lib/dashboard-summary";
@@ -104,7 +103,10 @@ export function DashboardClient({
     // Only transient read failures retry; permission failures must stay visible.
     shouldRetryOnError: (error: unknown) =>
       error instanceof ApiRequestError &&
-      (error.status === 0 || error.status === 408 || error.status === 429 || error.status >= 500),
+      (error.status === 0 ||
+        error.status === 408 ||
+        error.status === 429 ||
+        error.status >= 500),
     errorRetryCount: 2,
     errorRetryInterval: 1_500,
   });
@@ -117,15 +119,49 @@ export function DashboardClient({
   const chart = periodSummary?.charts?.[currency];
   const report = chart ?? { monthly: [] };
   const statusReports = chart?.statuses ?? {
-    paid: { monthly: [] }, pending: { monthly: [] }, overdue: { monthly: [] },
+    paid: { monthly: [] },
+    pending: { monthly: [] },
+    overdue: { monthly: [] },
   };
   const currencies = [
     ...new Set(["CZK", currency, ...(periodSummary?.currencies ?? [])]),
   ].sort();
 
+  const mobile = useSmallMobile();
+  const charts = (
+    <section key="charts" className={styles.charts} aria-label="Grafy faktur">
+      <PaymentTrendChart
+        data={report}
+        statusReports={statusReports}
+        loading={!periodSummary}
+        failed={Boolean(summaryError)}
+        retry={() => {
+          void reloadSummary();
+        }}
+        currency={currency}
+        currencies={currencies}
+        onCurrencyChange={setCurrency}
+      />
+      <InvoiceStatusChart
+        summary={summary}
+        paidCount={periodSummary?.paid_invoice_count}
+        failed={Boolean(summaryError)}
+        retry={() => {
+          void reloadSummary();
+        }}
+      />
+    </section>
+  );
+  const lists = (
+    <div key="lists" className={styles.lists}>
+      <RecentInvoices invoices={summary.recent} invoiceQuery={rangeParams} />
+      <ReminderOverview summary={summary} canManage={canManage} today={today} />
+    </div>
+  );
   return (
     <AppFrame
       layout="overview"
+      topbar={mobile ? null : undefined}
       invoiceCount={summary.active_count}
       className={`content ${styles.page}`}
     >
@@ -183,6 +219,7 @@ export function DashboardClient({
           </label>
         </div>
       </header>
+      {mobile && <WorkspaceTopbar />}
       {summaryError ? (
         <SectionError
           retry={() => {
@@ -229,39 +266,7 @@ export function DashboardClient({
               void reloadSummary();
             }}
           />
-          <section className={styles.charts} aria-label="Grafy faktur">
-            <PaymentTrendChart
-              data={report}
-              statusReports={statusReports}
-              loading={!periodSummary}
-              failed={Boolean(summaryError)}
-              retry={() => {
-                void reloadSummary();
-              }}
-              currency={currency}
-              currencies={currencies}
-              onCurrencyChange={setCurrency}
-            />
-            <InvoiceStatusChart
-              summary={summary}
-              paidCount={periodSummary?.paid_invoice_count}
-              failed={Boolean(summaryError)}
-              retry={() => {
-                void reloadSummary();
-              }}
-            />
-          </section>
-          <div className={styles.lists}>
-            <RecentInvoices
-              invoices={summary.recent}
-              invoiceQuery={rangeParams}
-            />
-            <ReminderOverview
-              summary={summary}
-              canManage={canManage}
-              today={today}
-            />
-          </div>
+          {mobile ? [lists, charts] : [charts, lists]}
         </>
       ) : !summaryError ? (
         <p role="status">Načítání dat za vybrané období…</p>
@@ -334,7 +339,7 @@ function RecentInvoices({
                     onClick={(event) => {
                       if (window.getSelection()?.toString()) return;
                       if (
-                        event.target instanceof HTMLElement &&
+                        event.target instanceof Element &&
                         event.target.closest(
                           "a, button, input, select, textarea, summary, details",
                         )
@@ -360,7 +365,10 @@ function RecentInvoices({
                       <small>{invoice.counterparty_email}</small>
                     </td>
                     <td className={styles.amount}>
-                      <ExactMoney value={Number(invoice.amount)} currency={invoice.currency} />
+                      <ExactMoney
+                        value={Number(invoice.amount)}
+                        currency={invoice.currency}
+                      />
                     </td>
                     <td
                       title={`${invoice.reminders_sent}× upomínka`}
@@ -390,7 +398,7 @@ function RecentInvoices({
             role="list"
             aria-label="Poslední faktury"
           >
-            {preview.map((invoice) => (
+            {preview.slice(0, 3).map((invoice) => (
               <article
                 className={styles.invoiceCard}
                 key={invoice.id}
@@ -404,17 +412,26 @@ function RecentInvoices({
                 <strong>{invoice.counterparty_name}</strong>
                 <span>{invoice.counterparty_email}</span>
                 <div className={styles.invoiceCardAmount}>
-                  <ExactMoney value={Number(invoice.amount)} currency={invoice.currency} />
+                  <ExactMoney
+                    value={Number(invoice.amount)}
+                    currency={invoice.currency}
+                  />
                 </div>
                 <footer>
-                  {invoice.reminders_sent > 0 && <span className={styles.invoiceCardReminders}>{invoice.reminders_sent}× upomínka</span>}
+                  {invoice.reminders_sent > 0 && (
+                    <span className={styles.invoiceCardReminders}>
+                      {invoice.reminders_sent}× upomínka
+                    </span>
+                  )}
                 </footer>
                 <div className={styles.invoiceCardSide}>
                   {badges(invoice)}
                   <small>VS {invoice.variable_symbol || "—"}</small>
                   <span className={styles.invoiceCardDue}>
                     <span>Splatnost</span>
-                    <time dateTime={invoice.due_date}>{dashboardDate(invoice.due_date)}</time>
+                    <time dateTime={invoice.due_date}>
+                      {dashboardDate(invoice.due_date)}
+                    </time>
                   </span>
                 </div>
               </article>

@@ -25,3 +25,18 @@ export function multiplyRatio(value: number, numerator: number, denominator: num
   const rounded = (absolute + divisor / 2n) / divisor;
   return Number(product < 0n ? -rounded : rounded) / 100;
 }
+
+// Kódy měn podle ISO 4217 z Intl (Node i prohlížeč). Samotný tvar /^[A-Z]{3}$/
+// by pustil překlep jako "CZC", který se pak nikdy nespáruje a v QR kódu ho
+// banka odmítne. Prostředí bez Intl.supportedValuesOf spadne zpět na tvar.
+const ISO_CURRENCIES: ReadonlySet<string> | null = (() => {
+  try {
+    return new Set(Intl.supportedValuesOf("currency"));
+  } catch {
+    return null;
+  }
+})();
+
+export function isIsoCurrency(code: string) {
+  return /^[A-Z]{3}$/.test(code) && (ISO_CURRENCIES?.has(code) ?? true);
+}

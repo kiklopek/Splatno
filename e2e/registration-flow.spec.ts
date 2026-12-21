@@ -6,6 +6,10 @@ import { getDictionary } from "../src/i18n/dictionaries";
 const user = { id: "11111111-1111-4111-8111-111111111111", aud: "authenticated", role: "authenticated", email: "founder@example.org", identities: [{ id: "identity-1" }], created_at: "2026-01-01T00:00:00Z" };
 
 
+// Registrace je pro nepřihlášené: s uloženou session aplikace /register
+// přesměruje na nástěnku a formulář se vůbec nezobrazí.
+test.use({ storageState: { cookies: [], origins: [] } });
+
 async function fillRegistration(page: Page, locale: "cs" | "en") {
   const common = getDictionary(locale).auth.common;
   await page.getByLabel(common.fullName, { exact: true }).fill("Jana Nováková");

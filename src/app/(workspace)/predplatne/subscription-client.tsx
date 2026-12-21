@@ -247,7 +247,7 @@ export function SubscriptionClient() {
   const stateLabel = sub?.billing_exempt ? "Aktivní" : sub?.cancel_at_period_end ? "Naplánované ukončení" : sub?.status === "paused" ? "Pozastaveno" : sub?.status === "incomplete" || sub?.status === "incomplete_expired" ? "Aktivace nedokončena" : ({ trial: "Zkušební období", active: "Aktivní", past_due: "Problém s platbou", needs_payment: "Bez předplatného", expired: "Ukončeno" }[sub?.state ?? "needs_payment"]);
   const daysLeft = sub?.trial_ends_at ? Math.max(0, Math.ceil((Date.parse(sub.trial_ends_at) - observedAt) / 86400000)) : 0;
   const portal = () => void run("portal", () => post("portal"), "");
-  const goToPlans = () => { plansRef.current?.scrollIntoView({ behavior: "smooth", block: "start" }); plansRef.current?.focus({ preventScroll: true }); };
+  const goToPlans = () => { plansRef.current?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "start" }); plansRef.current?.focus({ preventScroll: true }); };
 
   return <AppFrame className={`content section-page ${styles.frame}`}>
     <div className={styles.page} data-subscription aria-busy={Boolean(busy)}>
@@ -266,9 +266,9 @@ export function SubscriptionClient() {
           <div className={styles.billingSummary}><span className={styles.eyebrow}>{price?.nextAmount != null ? "Příští vyúčtování (odhad)" : "Cena za období"}</span>
             <p className={styles.currentPrice}>{sub.billing_exempt ? "Bez platby" : price && (price.nextAmount ?? price.amount) != null ? <><ExactMoney value={(price.nextAmount ?? price.amount)! / 100} currency={price.currency.toUpperCase()} /> <small>/ {actualInterval}</small></> : "Dle vyúčtování"}</p>
             {price?.nextAmount == null && price?.amount != null && <small>Základní cena před slevami a daní.</small>}
-            {sub.cancel_at_period_end ? <p>Přístup do {date(sub.state === "trial" ? sub.trial_ends_at : sub.current_period_end)}</p> : sub.current_period_end ? <p>Další platba: {date(sub.current_period_end)}</p> : null}
+            {sub.cancel_at_period_end ? <p>Přístup do {date(sub.state === "trial" ? sub.trial_ends_at : sub.current_period_end)}</p> : sub.state === "trial" && sub.trial_ends_at && !sub.billing_exempt ? <p>První plánovaná platba: {date(sub.trial_ends_at)}</p> : sub.current_period_end ? <p>Další platba: {date(sub.current_period_end)}</p> : null}
             {sub.scheduled_plan && <p>Od {date(sub.scheduled_at)}: {planLabel(sub.scheduled_plan, sub.scheduled_period)}</p>}
-            {billing.can_manage && sub.has_card && !sub.billing_exempt && <button type="button" className={styles.textButton} disabled={!manage || disabled} onClick={() => document.getElementById("subscription-history")?.scrollIntoView({ behavior: "smooth" })}>Zobrazit faktury a historii <span aria-hidden="true">→</span></button>}
+            {billing.can_manage && sub.has_card && !sub.billing_exempt && <button type="button" className={styles.textButton} disabled={!manage || disabled} onClick={() => document.getElementById("subscription-history")?.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" })}>Zobrazit faktury a historii <span aria-hidden="true">→</span></button>}
           </div>
           <div className={styles.management}>
             {!sub.billing_exempt && <div className={styles.manageTop}><button type="button" className="btn secondary" disabled={!manage || disabled || providerRecovery || individual} onClick={goToPlans}>Změnit plán</button>{manage && <details className={styles.context} open={menuOpen} onToggle={event => setMenuOpen(event.currentTarget.open)}><summary aria-label="Možnosti předplatného"><Icon name="more"/></summary><div data-popup>

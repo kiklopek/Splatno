@@ -69,13 +69,11 @@ test("invoice detail preserves the overall count and Escape closes payment confi
   await expect(page).toHaveURL(/\/invoices\/[^/]+$/);
   await expect(page.getByRole('button', { name: 'Potvrdit úhradu', exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Smazat fakturu', exact: true })).toBeVisible();
-  // "Upravit údaje" se mezitím přesunulo do rozbalovacího menu akcí, takže
-  // v hlavičce zůstaly jen dvě hlavní akce. Spec to nezachytil dřív, protože
-  // se roky přeskakoval kvůli chybějící session.
-  await expect(page.locator('.detail-page-header .section-actions').getByRole('button')).toHaveText([
-    'Potvrdit úhradu',
-    'Smazat fakturu',
-  ]);
+  // Méně časté akce ("Upravit údaje", storno, náhled pro odběratele) jsou
+  // v rozbalovacím menu, takže na stránce nejsou vidět jako samostatná
+  // tlačítka. Po redesignu hlavička nemá třídu .detail-page-header, proto se
+  // to ověřuje podle viditelnosti, ne podle struktury.
+  await expect(page.getByRole('button', { name: 'Upravit údaje', exact: true })).toBeHidden();
   await expect(page.locator('.sidebar em')).toHaveText(count!);
   await page.getByRole('button', { name: 'Potvrdit úhradu', exact: true }).click();
   await expect(page.getByRole('dialog')).toBeVisible();
@@ -84,6 +82,8 @@ test("invoice detail preserves the overall count and Escape closes payment confi
 });
 
 test("Escape also closes payment confirmation from the invoice list", async ({ page }) => {
+  // Akce řádku jsou po redesignu v menu „Akce faktury …“.
+  await page.getByRole('button', { name: /^Akce faktury/ }).first().click();
   await page.getByRole('button', { name: 'Potvrdit úhradu', exact: true }).first().click();
   await expect(page.getByRole('dialog')).toBeVisible();
   await page.keyboard.press('Escape');
@@ -93,11 +93,13 @@ test("Escape also closes payment confirmation from the invoice list", async ({ p
 test("invoice filters stay in the URL without overriding later navigation", async ({
   page,
 }) => {
+  // Hledání v tabulce je v rozbalovacích filtrech („Další filtry“, na
+  // užším displeji „Datum a další“), proto se otevírá přes aria-controls.
   const search = page.getByPlaceholder(
-    "Číslo faktury, odběratel, IČO, e-mail nebo VS",
+    "Číslo faktury, odběratel, IČO, DIČ, e-mail, VS nebo poznámka",
   );
   if (!(await search.isVisible()))
-    await page.getByRole("button", { name: "Filtry a export" }).click();
+    await page.locator('[aria-controls="invoice-advanced-filters"]').click();
   await search.fill("Novák");
   await expect(page).toHaveURL(/q=Nov%C3%A1k/);
   await page.locator('.sidebar nav a[href="/reports"]').click();

@@ -1,6 +1,7 @@
 "use client";
 
 import { ExactMoney } from "@/components/money-amount";
+import { ChevronDown } from "@/components/chevron-down";
 import { CloseIcon } from "@/components/close-icon";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -56,6 +57,7 @@ export function CustomersClient({ initialData }: { initialData: CustomersPageDat
   useEffect(() => {
     if (highlightId) highlightRef.current?.scrollIntoView({ block: "center", behavior: "smooth" });
   }, [highlightId]);
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
   const [query, setQuery] = useState("");
   const [sort, setSort] = useState<{ key: SortKey; dir: "asc" | "desc" }>({ key: "outstanding", dir: "desc" });
   const [editingPhoneId, setEditingPhoneId] = useState<string | null>(null);
@@ -192,7 +194,7 @@ export function CustomersClient({ initialData }: { initialData: CustomersPageDat
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Název, IČO, DIČ, kontakt, adresa nebo poznámka"
+                placeholder="Název, IČO nebo kontakt…"
                 enterKeyHint="search"
               />
               {query && (
@@ -231,10 +233,21 @@ export function CustomersClient({ initialData }: { initialData: CustomersPageDat
                 {filtered.map((customer: CustomerSummary) => (
                   <tr
                     key={customer.id}
+                    data-expanded={expanded[customer.id] ?? (customer.id === highlightId)}
                     ref={customer.id === highlightId ? highlightRef : null}
                     className={customer.id === highlightId ? "customer-row-highlight" : ""}
                   >
                     <td data-label="Zákazník" className="customer-identity-cell">
+                      <button type="button" className="customer-overview"
+                        aria-expanded={expanded[customer.id] ?? (customer.id === highlightId)}
+                        onClick={() => setExpanded(current => ({ ...current, [customer.id]: !(current[customer.id] ?? (customer.id === highlightId)) }))}>
+                        <strong>{customer.name}</strong><ChevronDown />
+                        {!(expanded[customer.id] ?? (customer.id === highlightId)) && <>
+                          <span>{customer.email || customer.phone || "Bez kontaktu"}</span>
+                          <span className="customer-balance">Neuhrazeno <CustomerAmount value={customer.outstanding} /></span>
+                          {customer.overdue_amount > 0 && <span className="customer-balance overdue">Po splatnosti <CustomerAmount value={customer.overdue_amount} /></span>}
+                        </>}
+                      </button>
                       <div className="customer-identity">
                         <span className="customer-avatar" aria-hidden="true">{customer.name.trim().charAt(0).toUpperCase() || "?"}</span>
                         <span>

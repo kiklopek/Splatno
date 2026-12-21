@@ -270,3 +270,21 @@
   .page .actions :global(.btn.primary:hover:not(:disabled)) { background: #195b3b; }
   .page .actions :global(.btn.secondary:hover:not(:disabled)) { background: #f3f7f4; color: #243c30; }
 }
+
+/* The summary stays compact. Opening it reveals the full file name and status. */
+.pickerPanel { overscroll-behavior: contain; scroll-padding-block: 6px; }
+.pickerPanel button :is(strong, small) {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  color: inherit;
+}
+.pickerPanel button small { color: #53675c; }
+.pickerPanel button[aria-current] { color: #15583b; }
+.formPanel :global(.import-queue-summary) { overflow-wrap: anywhere; }
+@media (max-width: 1023px), (pointer: coarse) {
+  .headerControls .back, .picker summary, .pickerPanel button, .tabs button { min-height: 44px; }
+  .documentPanel :global(.document-preview-toolbar .btn) { min-width: 44px; min-height: 44px; }
+}
+@media (max-height: 560px) {
+  .page .actions { position: static; }
+}

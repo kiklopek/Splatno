@@ -138,7 +138,8 @@ export function proposePaymentMatch(
           counterparty,
       );
       const found = exactCombinations(group, target);
-      if (found.combinations.length === 1)
+      // Částka sama nesmí nahradit doklad identifikovaný plátcem.
+      if (found.combinations.length === 1 && vsMatches.some(invoice => found.combinations[0].includes(invoice.id)))
         return {
           kind: "combination",
           confidence: "review",
@@ -149,7 +150,7 @@ export function proposePaymentMatch(
         return {
           kind: "ambiguous",
           confidence: "review",
-          invoiceIds: found.combinations[0],
+          invoiceIds: [],
           reason: "Existuje více přesných kombinací faktur.",
         };
       if (found.complex)
@@ -167,6 +168,10 @@ export function proposePaymentMatch(
     if (identified.length === 1) return {
       kind: "manual", confidence: "review", invoiceIds: [identified[0].id],
       reason: target < remaining(identified[0]) ? "Shoda identifikátoru; částečná úhrada vyžaduje potvrzení." : "Shoda identifikátoru; přeplatek vyžaduje potvrzení a ponechání nepřiřazeného zůstatku.",
+    };
+    if (identified.length > 1) return {
+      kind: "ambiguous", confidence: "review", invoiceIds: [],
+      reason: "Variabilní symbol odpovídá více fakturám. Vyberte doklady podle údajů plátce.",
     };
   }
   const known = new Set(confirmedCounterpartyIcos.filter(Boolean));

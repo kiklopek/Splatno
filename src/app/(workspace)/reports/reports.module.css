@@ -733,7 +733,7 @@
 }
 .empty {
   padding: 26px 8px;
-  color: #687e6f;
+  color: var(--state-muted, #52635a);
   line-height: 1.7;
   margin: 0;
   text-align: center;
@@ -749,9 +749,9 @@
   line-height: 1.6;
 }
 .error {
-  border-color: #e4c6c2;
-  background: #fff3f1;
-  color: #9b443c;
+  border-color: var(--state-error-line, #f0cdcc);
+  background: var(--state-error-bg, #fff3f2);
+  color: var(--state-error, #932e30);
 }
 .error button {
   color: inherit;
@@ -1211,11 +1211,20 @@
   background: #dcece1;
 }
 
-@media (max-width: 1100px) {
-  .metrics {
-    grid-auto-columns: minmax(180px, 1fr);
-    padding-bottom: 6px;
+@media screen and (min-width: 768px) {
+  .page { container-type: inline-size; }
+  @container (max-width: 755px) {
+    .metrics { grid-auto-flow: row; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
+}
+.chartJumps { display: flex; justify-content: space-between; gap: 8px; }
+.chartJumps button {
+  min-height: var(--work-target); padding: 0 6px; border: 0; background: transparent;
+  color: #176247; font-size: 13px; font-weight: 600;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .column i { transition: height 280ms ease-out; }
+  .chartScroll { scroll-behavior: smooth; }
 }
 
 /* Report-only mobile presentation; the desktop/tablet rules above stay intact. */
@@ -1388,4 +1397,8 @@
   .page > :is(.tabs, .filters, .panel) {
     zoom: var(--header-zoom, 1);
   }
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .error button { min-height: 44px; white-space: normal; }
 }

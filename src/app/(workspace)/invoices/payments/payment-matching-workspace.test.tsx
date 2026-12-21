@@ -51,6 +51,17 @@ beforeEach(async () => {
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
 
 describe("payment matching review and existing transports", () => {
+  it("requests only the selected Fio day without uploading a file or committing", async () => {
+    expect(buttons("Načíst výpis ke kontrole")).toHaveLength(0);
+    await act(async () => root.render(<GpcImportPanel invoices={candidates} canManage fioEnabled onCommitted={committed}/>));
+    expect(buttons("Načíst výpis ke kontrole")[0].disabled).toBe(true);
+    await inputText(host.querySelector<HTMLInputElement>('input[type="date"]')!, "2026-01-05");
+    await click("Načíst výpis ke kontrole");
+    const calls = mocks.fetch.mock.calls.filter(([url, opts]) => url === "/api/payments/imports" && opts?.method === "POST");
+    expect(calls).toHaveLength(1);
+    expect([...calls[0][1].body.entries()]).toEqual([["fioDay","2026-01-05"]]);
+    expect(mutations()).toHaveLength(0);
+  });
   it("renders a safe proposal and leaves ambiguous and unknown rows unselected", async () => {
     await upload();
     expect(scoped(1).textContent).toContain("Firma invoice-1");
@@ -174,6 +185,20 @@ describe("payment matching review and existing transports", () => {
     await inputText(host.querySelector<HTMLInputElement>('[data-invoice-dropdown] input[aria-label="Částka k faktuře invoice-4"]')!, "40");
     await click("Hotovo", host.querySelector("[data-invoice-dropdown]")!);
     expect(buttons("Potvrdit", scoped(3))[0].disabled).toBe(false);
+  });
+  it("requires fresh consent after changing the invoice selection", async () => {
+    await upload();
+    await action("Vybrat fakturu · řádek 3");
+    const toggle = (id: string) => host.querySelector<HTMLInputElement>(`[data-invoice-dropdown] input[aria-label="Přidat fakturu VS ${id} k platbě"]`)!;
+    const consent = () => [...host.querySelectorAll<HTMLLabelElement>("[data-invoice-dropdown] label")]
+      .find(label => label.textContent?.includes("přeplatek"))!.querySelector("input")!;
+    await act(async () => toggle("split-a").click());
+    await act(async () => consent().click());
+    expect(consent().checked).toBe(true);
+    await act(async () => toggle("split-b").click());
+    await act(async () => toggle("split-a").click());
+    expect(consent().checked).toBe(false);
+    expect(mutations()).toHaveLength(0);
   });
   it("requires the explicit partial-payment choice", async () => {
     candidates[0].amount = 120; detail.allocations[0].amount = 120;
@@ -306,5 +331,59 @@ describe("payment matching review and existing transports", () => {
     expect(host.querySelector('[data-invoice-dropdown] [role="alert"]')).toBeNull();
     await click("Hotovo", host.querySelector("[data-invoice-dropdown]")!);
     expect(scoped(1).textContent).toContain("Firma invoice-1");
+  });
+});
+
+it("loads comparisons only in open details and allows retry after a transient failure", async () => {
+  preview.entries[0].overlap_warning = true;
+  const original = mocks.fetch.getMockImplementation()!;
+  const comparison = vi.fn().mockRejectedValueOnce(Error("offline")).mockResolvedValueOnce({
+    items: [{ external_id: "TRANS-8", booked_on: "2026-12-01", amount: 100, currency: "CZK", variable_symbol: "123", counterparty_account: "123/0100", match_status: "matched", invoice_id: "invoice-1", invoice_number: "INV-888" }],
+    more: true,
+  });
+  mocks.fetch.mockImplementation((url: string, options?: { method?: string }) => url.includes("/overlap?") ? comparison(url) : original(url, options));
+  await upload();
+  expect(comparison).not.toHaveBeenCalled();
+  await action("Detail platby · řádek 1");
+  expect(comparison).toHaveBeenCalledWith("/api/payments/imports/overlap?entry_id=entry-1");
+  const button = [...document.querySelectorAll("button")].find(el=>el.textContent==="Zkusit znovu")!;
+  await act(async()=>button.click());
+  expect(document.body.textContent).toContain("TRANS-8");
+  expect(document.body.textContent).toContain("prvních 5");
+  expect(document.querySelector('a[href="/invoices/invoice-1"]')?.textContent).toContain("INV-888");
+  expect(mutations()).toEqual([]);
+});
+
+describe("návrh faktury ke kontrole je vidět přímo na řádku", () => {
+  function propose(overrides: Partial<PreviewEntry>) {
+    const entries = preview.entries.map(entry => entry.line_number === 3 ? { ...entry, ...overrides } : entry);
+    preview = { ...preview, entries };
+    detail = { ...detail, entries: entries as PreviewDetail["entries"] };
+  }
+
+  it("shows a single-proposal hint without preselecting it, and applies it on request", async () => {
+    // Typicky CSV: přesná shoda VS a částky, ale účet protistrany neověřený,
+    // proto jen „ke kontrole“. Návrh se nesmí sám předvyplnit.
+    propose({ proposal_kind: "exact", proposal_confidence: "review", proposed_invoice_ids: ["invoice-3"] });
+    await upload();
+    const hint = scoped(3).querySelector('[data-proposal-hint]');
+    expect(hint?.textContent).toContain("Návrh: VS invoice-3");
+    expect(hint?.textContent).toContain("Firma invoice-3");
+    expect(buttons("Potvrdit", scoped(3))[0].disabled).toBe(true);
+    await click("Použít návrh", scoped(3));
+    expect(scoped(3).querySelector('[data-proposal-hint]')).toBeNull();
+    expect(scoped(3).textContent).toContain("Firma invoice-3");
+    expect(mutations()).toEqual([]);
+  });
+
+  it("names every invoice of a combination proposal", async () => {
+    propose({ proposal_kind: "combination", proposal_confidence: "review", proposed_invoice_ids: ["split-a", "split-b"] });
+    await upload();
+    expect(scoped(3).querySelector('[data-proposal-hint]')?.textContent).toContain("VS split-a + VS split-b");
+  });
+
+  it("does not offer alternatives of an ambiguous match as one proposal", async () => {
+    await upload();
+    expect(scoped(4).querySelector('[data-proposal-hint]')).toBeNull();
   });
 });

@@ -1,9 +1,16 @@
+import { scopeCsv } from "@/lib/bank-formats/scope-csv";
+import { importRequiresReview } from "@/lib/bank-formats/review-policy";
+import { statementProblem } from "@/lib/bank-formats/preflight";
+import { overlapWarnings } from "@/lib/bank-formats/overlap";
+import { pilotOrg, provisioned, pilotCandidate } from "@/lib/pilot/policy";
 import { NextResponse } from "next/server";
 import { apiError } from "@/lib/api-response";
-import { logError } from "@/lib/structured-log";
+import { logError, requestId as traceId } from "@/lib/structured-log";
 import { canManageInvoices, getRequestIdentity } from "@/lib/auth";
 import { detectStatementFormat, resolveGpcStatement } from "@/lib/bank-formats/detect";
-import { organizationAccounts } from "@/lib/bank-accounts";
+import { kbEvidence, statementCurrencies } from "@/lib/bank-formats/coverage";
+import { todayInTimeZone } from "@/lib/reminders";
+import { canonicalAccount, organizationAccounts } from "@/lib/bank-accounts";
 import { detectOwnTransfer } from "@/lib/payment-unrelated-rows";
 import { bankName } from "@/lib/bank-formats/registry";
 import { parseCsvStatement } from "@/lib/csv-statement-parser";
@@ -36,6 +43,21 @@ export async function GET(request: Request) {
       { status: 401 },
     );
   const url = new URL(request.url);
+  if (url.searchParams.get("accounts")==="1") {
+    if (!canManageInvoices(identity.membership.role) || identity.support) return new Response(null,{status:403});
+    const org=identity.membership.organization_id;
+    const [main,other]=await Promise.all([
+      identity.service.from("organizations").select("bank_account_czk,bank_account_eur").eq("id",org).single(),
+      identity.service.from("organization_bank_accounts").select("account,currency",{count:"exact"}).eq("organization_id",org),
+    ]);
+    if(main.error||other.error||!main.data||other.count!==other.data?.length)return apiError(request,"Účty firmy nelze načíst.",503,"statement_accounts_unavailable");
+    const choices=new Map<string,string>();
+    for(const row of organizationAccounts(main.data,other.data??[])){
+      const iban=canonicalAccount(row.account);
+      if(iban)choices.set(iban,row.account);
+    }
+    return NextResponse.json({accounts:Array.from(choices.values())},{headers:{"Cache-Control":"private, no-store"}});
+  }
   const page = Math.max(1, Number(url.searchParams.get("page")) || 1);
   const pageSize = 20;
   const from = (page - 1) * pageSize;
@@ -88,7 +110,23 @@ export async function POST(request: Request) {
       { status: 403 },
     );
   const form = await request.formData().catch(() => null);
-  const file = form?.get("file");
+  let file = form?.get("file");
+  let fioAccount: string | undefined;
+  if (form?.has("fioDay")) {
+    const day = form.get("fioDay");
+    if (file || form.has("csvLayout") || typeof day !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(day))
+      return NextResponse.json({error:"Vyberte jeden uzavřený den.", request_id:id}, {status:400});
+    const { fioAvailable, pilotStatement } = await import("@/lib/bank-formats/fio-pilot");
+    if (!fioAvailable(identity)) return NextResponse.json({error:"Připojení Fio není aktivní.", request_id:id}, {status:403});
+    try {
+      const statement = await pilotStatement(identity, day);
+      file = statement.file;
+      fioAccount = statement.account;
+    } catch {
+      logError("Načtení výpisu Fio selhalo", "fio_read_failed", { request_id: traceId(request) });
+      return apiError(request, "Výpis Fio nelze ověřit. Zkontrolujte účet a datum nebo zkuste znovu za minutu.", 503, "fio_read_failed");
+    }
+  }
   if (!(file instanceof File)) {
     return NextResponse.json(
       { error: "Vyberte soubor výpisu (GPC nebo CSV).", request_id: id },
@@ -107,7 +145,7 @@ export async function POST(request: Request) {
   const sourceFormat = detectedFormat === "camt053" && !assistanceFlags(identity.membership.organization_id).camt ? null : detectedFormat;
   if (!sourceFormat) {
     return NextResponse.json(
-      { error: "Soubor nevypadá jako výpis ve formátu GPC ani CSV.", request_id: id },
+      { error: statementProblem(bytes) ?? (detectedFormat === "camt053" ? "Import CAMT.053 není pro tuto firmu aktivní. Vyberte GPC nebo CSV." : "Soubor nevypadá jako výpis ve formátu GPC ani CSV."), request_id: id },
       { status: 400 },
     );
   }
@@ -139,17 +177,54 @@ export async function POST(request: Request) {
     const extraAccounts = extraAccountRows ?? [];
     // GPC se čte „klíčem“ banky, ke které výpis patří (registr bank).
     const gpc = sourceFormat === "gpc" ? resolveGpcStatement(bytes, organizationAccounts(company, extraAccounts)) : null;
-    const parsed = gpc ? gpc.parsed : sourceFormat === "csv" ? parseCsvStatement(bytes) : parseCamtStatement(bytes);
+    const layout = form?.get("csvLayout");
+    if (layout !== null && layout !== undefined && (sourceFormat !== "csv" || typeof layout !== "string" || layout.length>2048))
+      throw Error("Neplatné nastavení CSV.");
+    const custom = typeof layout === "string" ? (()=>{try{return JSON.parse(layout)}catch{return null}})() : undefined;
+    if (typeof layout === "string" && (!custom?.map || !Number.isInteger(custom.headerLine)))
+      throw Error("Neplatné nastavení sloupců.");
+    const parsed = gpc ? gpc.parsed : sourceFormat === "csv" ? parseCsvStatement(bytes, custom) : parseCamtStatement(bytes);
     // GPC nemá pole měny. Měnu určí účet firmy, ke kterému výpis patří
     // (eurový účet → EUR). Dřív byl každý GPC výpis v CZK, takže 1 000 EUR
     // zaplatilo fakturu na 1 000 Kč. Neznámý účet zůstává v CZK, ale import
     // hlásí neshodu účtu a automatika ho bez člověka nezaúčtuje.
+    const csvIds=sourceFormat==="csv" ? scopeCsv(parsed,fioAccount ?? custom?.account,organizationAccounts(company,extraAccounts)) : null;
+    const currencies = statementCurrencies(parsed.accountNumber, organizationAccounts(company, extraAccounts));
+    const statementCurrency = currencies.length === 1 ? currencies[0] : null;
+    const evidence = gpc?.verified && gpc.bankCode === "0100" && gpc.dialect === "km" ? kbEvidence(bytes) : null;
+    const coverage = evidence && evidence.date <= todayInTimeZone() && statementCurrency && !parsed.totals.errors ? evidence : null;
     if (sourceFormat === "gpc") {
-      const statementCurrency = statementCurrencyFor(parsed.accountNumber, company, extraAccounts);
+      if (currencies.length > 1) throw Error("Účet má několik měn. Nahrajte CSV s uvedenou měnou každé platby.");
       if (statementCurrency && statementCurrency !== "CZK")
         for (const entry of parsed.entries) if (entry.payment) entry.payment.currency = statementCurrency;
     }
 
+    const dates = parsed.payments.map(p=>p.booked_on).sort();
+    const previous = [];
+    let incompleteHistory=false;
+    if (dates.length) {
+      for (let offset=0;offset<10000;offset+=500) {
+        const {data:history,error:historyError,count}=await identity.service.from("bank_payments")
+          .select("external_id,booked_on,amount,currency,variable_symbol",{count:"exact"})
+          .eq("organization_id",org).gte("booked_on",dates[0]).lte("booked_on",dates[dates.length-1])
+          .order("id").range(offset,offset+499);
+        if (historyError || !history || count===null) { incompleteHistory=true; break; }
+        previous.push(...history);
+        if (previous.length>=count) break;
+        if (history.length<500 || offset===9500) { incompleteHistory=true; break; }
+      }
+    }
+    const warnings=overlapWarnings(parsed.payments,previous);
+    // Bez účtu výpisu (běžné CSV) nebo bez úplných dat vždy jen ke kontrole.
+    let reviewOnly = Boolean(fioAccount) || importRequiresReview({
+      sourceFormat,
+      statementAccount: parsed.accountNumber,
+      customLayout: !!custom,
+      incompleteHistory,
+      gpcCoverageVerified: !!coverage,
+      hasReversals: parsed.entries.some(row => row.transactionCode === "4" || row.transactionCode === "5"),
+    });
+    if (custom) for(const payment of parsed.payments) payment.counterparty_account_verified=false;
     const invoices: MatchableInvoice[] = [];
     for (let from = 0; from <= 10_000; from += 1000) {
       const { data, error } = await identity.service
@@ -219,17 +294,19 @@ export async function POST(request: Request) {
       ),
     ].filter((value): value is string => Boolean(value));
     const settledInvoices: MatchableInvoice[] = [];
-    if (quotedSymbols.length > 0 && quotedSymbols.length <= 500) {
+    for (let at=0;at<quotedSymbols.length;at+=200) {
+      const symbols=quotedSymbols.slice(at,at+200);
       const columns =
         "id, invoice_number, counterparty_name, counterparty_ico, variable_symbol, currency, amount, paid_amount, due_date, issue_date";
       const [bySymbol, byNumber] = await Promise.all([
         identity.service.from("invoices").select(columns)
           .eq("organization_id", org).eq("status", "paid")
-          .in("variable_symbol", quotedSymbols).limit(500),
+          .in("variable_symbol", symbols).limit(500),
         identity.service.from("invoices").select(columns)
           .eq("organization_id", org).eq("status", "paid")
-          .in("invoice_number", quotedSymbols).limit(500),
+          .in("invoice_number", symbols).limit(500),
       ]);
+      if (bySymbol.error || byNumber.error || bySymbol.data?.length===500 || byNumber.data?.length===500) reviewOnly=true;
       for (const invoice of [...(bySymbol.data ?? []), ...(byNumber.data ?? [])])
         settledInvoices.push({
           ...invoice,
@@ -258,6 +335,13 @@ export async function POST(request: Request) {
     // Co smí firma zaúčtovat bez člověka (nová firma jen podle VS); databáze
     // to při zaúčtování vynucuje znovu.
     const bookingPolicy = (company.auto_booking ?? "vs") as AutoBookingPolicy;
+    const pilot = pilotOrg(org);
+    const consent = pilot ? await identity.service.from("organizations")
+      .select("pilot_approved_at").eq("id", org).single() : null;
+    const approved = !!consent?.data?.pilot_approved_at && provisioned(org) && bookingPolicy === "vs" &&
+      gpc?.verified === true && gpc.bankCode === "0100" && gpc.dialect === "km" &&
+      !!parsed.accountNumber && parsed.totals.errors === 0 &&
+      !!statementCurrencyFor(parsed.accountNumber, company, extraAccounts);
     const assignments = applyAutoBookingPolicy(assignStatementPayments(
       parsed.entries.flatMap((entry) =>
         entry.payment && entry.disposition === "accepted" && !isOwnAccountTransfer(entry.payment)
@@ -269,7 +353,7 @@ export async function POST(request: Request) {
       settledInvoices,
     ), bookingPolicy);
     const entries = resolveBatchConflicts(parsed.entries.map((entry) => {
-      const historyIcos = entry.payment
+      const historyIcos = entry.payment && entry.payment.counterparty_account_verified !== false
         ? (icoByAccount.get(entry.payment.counterparty_account ?? "") ?? [])
         : [];
       const assigned = assignments.get(entry.fingerprint)?.proposal ?? null;
@@ -303,7 +387,14 @@ export async function POST(request: Request) {
                 historyIcos,
               )
             : null);
-      const proposal = bookingPolicy === "off" && candidate?.confidence === "safe"
+      const warning=entry.payment && warnings.get(entry.payment.external_id);
+      const proposal = warning
+        ? {kind:"ambiguous",confidence:"review",reason:warning,invoiceIds:candidate?.invoiceIds??[]}
+        : reviewOnly && candidate?.confidence === "safe"
+        ? {...candidate, confidence:"review" as const, reason:"Zkontrolujte formát výpisu, účet a částku. " + candidate.reason}
+        : pilot
+        ? pilotCandidate(candidate, entry.payment, vsMatches, approved && !!entry.payment && !isOwnAccountTransfer(entry.payment))
+        : bookingPolicy === "off" && candidate?.confidence === "safe"
         ? { ...candidate, confidence: "review" as const, reason: `Ke kontrole: ${candidate.reason}` }
         : candidate;
       return {
@@ -313,6 +404,7 @@ export async function POST(request: Request) {
         ...(sourceFormat === "camt053" ? { bank_reference: entry.payment?.bank_reference ?? null, provenance: entry.provenance ?? null } : {}),
         disposition: entry.disposition,
         reason: entry.reason ?? null,
+        ...(csvIds?.size && entry.payment ? {csv_original_id:csvIds.get(entry.payment.external_id)} : {}),
         external_id: entry.payment?.external_id ?? null,
         booked_on: entry.payment?.booked_on ?? null,
         amount: entry.payment?.amount ?? null,
@@ -335,7 +427,7 @@ export async function POST(request: Request) {
       company,
       extraAccounts,
     });
-    const expectedAccount = resolveConfiguredAccountForCurrencies(paymentCurrencies, company, extraAccounts);
+    const expectedAccount = resolveConfiguredAccountForCurrencies(paymentCurrencies, company, extraAccounts, parsed.accountNumber);
     const storagePath = `${org}/${parsed.fileHash}.${sourceFormat}`;
     const { error: storageError } = await identity.service.storage
       .from("bank-statements")
@@ -345,10 +437,10 @@ export async function POST(request: Request) {
       });
     if (storageError && !/already exists|duplicate/i.test(storageError.message))
       throw new Error(
-        "Originální GPC soubor se nepodařilo uložit do soukromého archivu.",
+        "Originální soubor se nepodařilo uložit do soukromého archivu.",
       );
     const { data, error } = await identity.service.rpc(
-      sourceFormat === "camt053" ? "create_camt_statement_preview" : "create_bank_statement_preview",
+      sourceFormat === "camt053" ? "create_camt_statement_preview" : sourceFormat==="csv" ? "create_csv_statement_preview" : "create_bank_statement_preview",
       {
         target_org: org,
         actor_user: identity.user.id,
@@ -358,16 +450,19 @@ export async function POST(request: Request) {
           file_hash: parsed.fileHash,
           storage_path: storagePath,
           statement_account: parsed.accountNumber,
+          period_from: coverage?.previous,
+          period_to: coverage?.date,
           account_mismatch: accountMismatch,
           accepted_count: parsed.totals.accepted,
           ignored_count: parsed.totals.ignored,
           error_count: parsed.totals.errors,
-          automation_mode: sourceFormat !== "camt053" && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" ? "automatic" : "shadow",
+          automation_mode: !reviewOnly && (!pilot || (approved && !accountMismatch)) && sourceFormat !== "camt053" && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" ? "automatic" : "shadow",
         },
         entry_rows: entries as unknown as Json,
       },
     );
     if (error) {
+      if(error.message.includes("csv_account_changed")) throw Error("Tento soubor již byl nahrán s jinou volbou účtu. Zkontrolujte původní výpis v historii.");
       // Content-addressed paths are shared by concurrent imports. A failed
       // request must not delete the original another request just committed.
       throw new Error(
@@ -387,7 +482,10 @@ export async function POST(request: Request) {
     };
     // Audit: z jaké banky a jakým klíčem se výpis četl.
     const { error: dialectError } = await identity.service.from("bank_statement_imports")
-      .update({ bank_code: gpc?.bankCode ?? null, format_dialect: gpc ? gpc.dialect : sourceFormat })
+      .update({
+        ...(!result.duplicate && gpc ? { statement_currency: statementCurrency } : {}),
+        ...(!result.duplicate && coverage && !accountMismatch ? { opening_minor: coverage.opening, closing_minor: coverage.closing, coverage_verified: true } : {}),
+        ...(!reviewOnly && pilot && !result.duplicate && approved && !accountMismatch && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" ? {pilot_metered:true} : {}), bank_code: gpc?.bankCode ?? null, format_dialect: gpc ? gpc.dialect : sourceFormat })
       .eq("id", result.id).eq("organization_id", org);
     if (dialectError) logError("Banku výpisu se nepodařilo zapsat", dialectError, { import_id: result.id });
     // Book the safe rows now, rather than leaving them for the cron.
@@ -398,11 +496,11 @@ export async function POST(request: Request) {
     // here makes the import itself the trigger; the cron stays as the retry for
     // whatever this pass could not finish. A failure must never fail the import:
     // the preview is already stored and the worker will come back to it.
-    // Deliberately NOT gated on `!result.duplicate`: re-uploading the same file
+    // Outside the pilot, deliberately NOT gated on `!result.duplicate`: re-uploading the same file
     // is the normal way to retry, and the second upload is exactly when a
     // statement that never got booked most needs to be. The RPC skips entries
     // that already carry a payment, so running it again is harmless.
-    if (sourceFormat !== "camt053" && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" && result.status === "review") {
+    if (!reviewOnly && (!pilot || (approved && !accountMismatch && !result.duplicate && !dialectError)) && sourceFormat !== "camt053" && process.env.PAYMENT_RECONCILIATION_MODE === "automatic" && result.status === "review") {
       const { error: bookingError } = await identity.service.rpc("reconcile_bank_statement", {
         target_org: org,
         actor_user: identity.user.id,
@@ -426,7 +524,7 @@ export async function POST(request: Request) {
         account_mismatch: accountMismatch,
         statement_account: parsed.accountNumber,
         // Banka výpisu a zda je její formát ověřený (neověřená = párování jen podle VS).
-        statement_bank: gpc ? { code: gpc.bankCode, name: bankName(gpc.bankCode), verified: gpc.verified } : null,
+        statement_bank: gpc ? { code: gpc.bankCode, name: bankName(gpc.bankCode), verified: gpc.verified, warning: gpc.verified && !coverage ? "Období, měnu nebo součty výpisu nelze ověřit. Platby zkontrolujte ručně." : null } : null,
         expected_account: expectedAccount,
         totals: result.totals ?? parsed.totals,
         entries: previewEntries,
@@ -446,7 +544,7 @@ export async function POST(request: Request) {
         error:
           cause instanceof Error
             ? cause.message
-            : "GPC výpis se nepodařilo zpracovat.",
+            : "Výpis se nepodařilo zpracovat.",
         request_id: id,
       },
       { status: 400 },

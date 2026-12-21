@@ -12,6 +12,7 @@ import { createPortal } from "react-dom";
 export function Modal({
   open,
   modal = true,
+  presentation = "standard",
   id,
   onClose,
   closeDisabled = false,
@@ -21,6 +22,7 @@ export function Modal({
 }: {
   open: boolean;
   modal?: boolean;
+  presentation?: "standard" | "custom";
   id?: string;
   onClose: () => void;
   closeDisabled?: boolean;
@@ -72,6 +74,7 @@ export function Modal({
       ref={ref}
       id={id}
       className={`modal ${className}`.trim()}
+      data-dialog-surface={modal && presentation === "standard" ? "" : undefined}
       aria-labelledby={labelledBy}
       onKeyDown={(event) => {
         if (!modal && event.key === "Escape" && !closeDisabled) {

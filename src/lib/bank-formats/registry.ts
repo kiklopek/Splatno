@@ -34,6 +34,10 @@ export type GpcProfile = { dialect: GpcDialect; verified: boolean; spec?: string
 
 const GPC_PROFILES: Record<string, GpcProfile> = {
   "0100": { dialect: "km", verified: true, spec: "docs/bank-formats/kb-gpc-km.md" },
+  // Fio: prosté pořadí účtů podle oficiální specifikace. Neověřeno, dokud
+  // nebude potvrzeno reálným exportem: čísla protiúčtů se zatím nepoužijí
+  // k automatickému párování.
+  "2010": { dialect: "edition", verified: false, spec: "docs/bank-formats/fio-gpc.md" },
 };
 
 /** Klíč pro výpis GPC dané banky; neznámá banka = prostý tvar, neověřeno. */

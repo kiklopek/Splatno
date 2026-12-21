@@ -53,7 +53,7 @@ export function PaymentAssistancePanel({ flags, payments, onConfirmed }: { flags
     if (accept) {
       const p = row.proposal;
       const amount = p.allocations.reduce((sum,a) => sum+a.amount,0);
-      if (!await confirmAction({ title:"Potvrdit navržené přiřazení?",description:`${p.payment_ids.length} plateb → ${p.invoice_ids.length} faktur, celkem ${money(amount,p.currency)}. Faktury budou označeny jako uhrazené.`,confirmLabel:"Potvrdit přiřazení" })) return;
+      if (!await confirmAction({ title:"Potvrdit navržené přiřazení?",description:`${p.payment_ids.length} plateb → ${p.invoice_ids.length} faktur, celkem ${money(amount,p.currency)}. Faktury budou označeny jako uhrazené.`,confirmLabel:"Potvrdit přiřazení", confirmVariant:"primary" })) return;
     }
     await mutate({ action:"decide",proposal_id:row.id,accept },accept);
   }

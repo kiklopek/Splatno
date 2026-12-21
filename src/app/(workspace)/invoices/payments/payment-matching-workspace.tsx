@@ -1,5 +1,6 @@
 "use client";
 
+import { OverlapDetails } from "./overlap-details";
 import { ExactMoney } from "@/components/money-amount";
 
 import { CloseIcon } from "@/components/close-icon";
@@ -11,7 +12,7 @@ import { OWN_TRANSFER_LABEL, UNRELATED_LABEL } from "@/lib/payment-unrelated-row
 import { reconciliationError } from "@/lib/reconciliation-errors";
 import { MatchingDropdown, MatchingPopover, MatchingStatus } from "./payment-matching-popover";
 import { MatchingNotice } from "./payment-matching-notice";
-import { isOpenPayment, matchingState, paymentDate, paymentMatchesQuery, paymentMoney } from "./payment-matching-presentation";
+import { allocationLabel, activeProcessingError, isOpenPayment, matchingState, paymentDate, paymentMatchesQuery, paymentMoney } from "./payment-matching-presentation";
 import type { Invoice, Preview, PreviewEntry, PersistedPreviewEntry } from "./payment-matching-types";
 import styles from "./payment-matching.module.css";
 
@@ -44,12 +45,13 @@ function SelectAll({ checked, mixed, disabled, onChange }: { checked: boolean; m
   return <input ref={ref} type="checkbox" aria-label="Vybrat vše na aktuální stránce" checked={checked} disabled={disabled} onChange={event => onChange(event.target.checked)}/>;
 }
 
-function PaymentDetails({ entry, data }: { entry: PreviewEntry; data: Props }) {
+function PaymentDetails({ entry, data, interactive = false }: { entry: PreviewEntry; data: Props; interactive?: boolean }) {
   const reason = entry.bank_payment_id ? data.matchReasons[entry.bank_payment_id] : null;
   const persisted = data.loadedEntries[entry.fingerprint];
   const own = persisted ? data.ownTransfers[persisted.id] : null;
   return <div className={styles.paymentDetail}>
     <dl>
+      {entry.overlap_warning && <><dt>ID pohybu</dt><dd>{persisted?.csv_original_id || entry.csv_original_id || persisted?.external_id || entry.external_id || "Neuvedeno"}</dd></>}
       <dt>Datum</dt><dd>{paymentDate(entry.booked_on)}</dd>
       <dt>Částka</dt><dd>{entry.amount == null ? "—" : entry.currency ? <ExactMoney value={Number(entry.amount)} currency={entry.currency} /> : `${Number(entry.amount).toLocaleString("cs-CZ")} · měna neuvedena`}</dd>
       <dt>Protistrana</dt><dd>{entry.counterparty_name || "Neznámý plátce"}</dd>
@@ -60,9 +62,10 @@ function PaymentDetails({ entry, data }: { entry: PreviewEntry; data: Props }) {
       {entry.proposal_reason && <><dt>Důvod návrhu</dt><dd>{entry.proposal_reason}</dd></>}
       {reason && <><dt>Automatické zaúčtování</dt><dd>{reason}</dd></>}
       {own && <><dt>Vlastní převod</dt><dd>{own}</dd></>}
-      {entry.processing_error && <><dt>Chyba zpracování</dt><dd>{reconciliationError(entry.processing_error).error}</dd></>}
-      {entry.overlap_warning && <><dt>Možná duplicita</dt><dd>{entry.overlap_acknowledged_by ? "Kontrola původní transakce potvrzena." : "Ověřte původní transakci z jiného formátu výpisu."}</dd></>}
+      {entry.processing_error && activeProcessingError(entry) && <><dt>Chyba zpracování</dt><dd>{reconciliationError(entry.processing_error).error}</dd></>}
+      {entry.overlap_warning && <><dt>Možná duplicita</dt><dd>{entry.overlap_acknowledged_by ? "Kontrola původní transakce potvrzena." : "Porovnejte ID pohybu, datum, částku a účet s původním výpisem."}</dd></>}
     </dl>
+    {interactive && data.canManage && persisted && entry.overlap_warning && !entry.bank_payment_id && !entry.unrelated_at && data.preview.import.status === "review" && <OverlapDetails key={persisted.id} entryId={persisted.id}/>}
     {entry.proposed_invoice_ids.length > 0 && <div className={styles.proposalDetails}><strong>Navržené faktury</strong>{entry.proposed_invoice_ids.map(id => {
       const invoice = data.invoiceById.get(id);
       return <p key={id}>{invoice ? <>{invoice.invoice_number} · {invoice.counterparty_name} · <ExactMoney value={Number(invoice.amount) - Number(invoice.paid_amount)} currency={invoice.currency} /></> : id}</p>;
@@ -92,6 +95,13 @@ function PaymentRow({ entry, data, checked, onToggle }: { entry: PreviewEntry; d
     .filter(invoice => !entry.currency || invoice.currency === entry.currency)
     .filter(invoice => !data.invoiceQuery.trim() || data.candidates.some(candidate => candidate.id === invoice.id));
   const edit = () => setPickerOpen(true);
+  // Návrh ke kontrole (např. CSV s neověřeným účtem) se nepředvyplňuje, ale
+  // musí být vidět bez otevírání menu. U „ambiguous“ jsou ID alternativy,
+  // ne jedna kombinace, proto se tam jako jeden návrh nenabízí.
+  const proposal = open && !unrelated && !ids.length && entry.proposal_confidence !== "safe" && entry.proposal_kind !== "ambiguous"
+    ? entry.proposed_invoice_ids.map(id => data.invoiceById.get(id)).filter((value): value is Invoice => Boolean(value))
+    : [];
+  const proposalReady = proposal.length > 0 && proposal.length === entry.proposed_invoice_ids.length;
   return <article className={`${styles.row} ${styles[state.tone]} ${unrelated ? styles.unrelated : ""}`} data-payment-row={key}>
     <input type="checkbox" aria-label={`Vybrat platbu, řádek ${entry.line_number}`} checked={checked} disabled={!eligible} onChange={onToggle}/>
     <MatchingStatus {...state}/>
@@ -102,7 +112,7 @@ function PaymentRow({ entry, data, checked, onToggle }: { entry: PreviewEntry; d
     </div>
     <span className={styles.infoWrap}>
       <MatchingPopover label={`Detail platby · řádek ${entry.line_number}`} className={styles.infoButton} trigger={<span aria-hidden="true">i</span>}>
-        {() => <PaymentDetails entry={entry} data={data}/>}
+        {() => <PaymentDetails entry={entry} data={data} interactive/>}
       </MatchingPopover>
       <span id={hoverId} role="tooltip" className={styles.hoverInfo}><PaymentDetails entry={entry} data={data}/></span>
     </span>
@@ -150,18 +160,22 @@ function PaymentRow({ entry, data, checked, onToggle }: { entry: PreviewEntry; d
             <p className={styles.hint}>Součet částek musí odpovídat platbě.</p>
             {info.values.map(invoice => <label key={invoice.id}><span>Faktura {invoice.invoice_number}</span><input aria-label={`Částka k faktuře ${invoice.invoice_number}`} type="number" min="0.01" step="0.01" max={Math.max(0, Number(invoice.amount) - Number(invoice.paid_amount))} value={data.allocationAmounts[key]?.[invoice.id] ?? Math.max(0, Number(invoice.amount) - Number(invoice.paid_amount))} disabled={!editable} onChange={event => data.onAllocation(key, invoice.id, Number(event.target.value))}/></label>)}
           </fieldset>}
-          {info.values.length === 1 && (info.difference !== 0 || data.partial[key]) && <label className={styles.partial}><input type="checkbox" checked={Boolean(data.partial[key])} disabled={!editable} onChange={event => data.onPartial(key, event.target.checked)}/>Povolit výslovnou částečnou úhradu této faktury</label>}
+          {info.values.length === 1 && (info.difference !== 0 || data.partial[key]) && <label className={styles.partial}><input type="checkbox" checked={Boolean(data.partial[key])} disabled={!editable} onChange={event => data.onPartial(key, event.target.checked)}/>{allocationLabel(Number(entry.amount), info.values[0])}</label>}
           <p className={`${styles.balance} ${info.difference !== 0 ? styles.unbalanced : ""}`}>{info.values.length ? `Platba ${paymentMoney(Number(entry.amount), entry.currency || "CZK")} · vybráno ${paymentMoney(info.allocated, entry.currency || "CZK")} · rozdíl ${paymentMoney(info.difference, entry.currency || "CZK")}` : "Vyberte fakturu, nebo při konečném zaúčtování ponechte platbu nespárovanou."}</p>
           <button type="button" className={styles.primary} onClick={close}>Hotovo</button>
         </>}
       </MatchingDropdown>}
+      {proposalReady && <p className={styles.proposalHint} data-proposal-hint title={entry.proposal_reason ?? undefined}>
+        <span>Návrh: {proposal.map(invoice => invoice.variable_symbol ? `VS ${invoice.variable_symbol}` : invoice.invoice_number).join(" + ")} · {[...new Set(proposal.map(invoice => invoice.counterparty_name))].join(", ")}</span>
+        {editable && <button type="button" disabled={Boolean(data.blockedReason)} onClick={() => data.onSelected(key, entry.proposed_invoice_ids)}>Použít návrh</button>}
+      </p>}
       {open && info.values.length > 0 && !data.canConfirm(entry) && <small className={styles.inlineWarning}>Ověřte částky{entry.overlap_warning && !entry.overlap_acknowledged_by ? " a možnou duplicitu" : " nebo částečnou úhradu"}.</small>}
     </div>
     <div className={styles.rowActions}>
       {open ? <button type="button" className={styles.primary} disabled={!eligible} title="Uložit kontrolu přiřazení. Samotné zaúčtování provedete akcí Zaúčtovat výpis." onClick={() => data.onSaveRows([key])}>{saved ? "Potvrzeno" : data.working ? "Čekejte…" : "Potvrdit"}</button> : <span className={styles.finished}>{entry.bank_payment_id ? "Zaúčtováno" : dispositionLabels[entry.disposition]}</span>}
       <MatchingPopover label={`Akce platby · řádek ${entry.line_number}`} trigger={<Icon name="more"/>} className={styles.rowMenu}>
         {close => <div className={styles.menu}>
-          <MatchingPopover label={`Detail platby · řádek ${entry.line_number}`} trigger="Zobrazit detail platby">{() => <PaymentDetails entry={entry} data={data}/>}</MatchingPopover>
+          <MatchingPopover label={`Detail platby · řádek ${entry.line_number}`} trigger="Zobrazit detail platby">{() => <PaymentDetails entry={entry} data={data} interactive/>}</MatchingPopover>
           {editable && <>
             <button type="button" onClick={() => { close(); edit(); }}>Změnit přiřazení</button>
             {ids.length > 0 && <button type="button" disabled={Boolean(data.blockedReason)} onClick={() => { close(); data.onClearAssignment(entry); }}>Odstranit přiřazení</button>}
@@ -205,6 +219,7 @@ export function PaymentMatchingWorkspace(data: Props) {
 
       <label className={styles.search}><Icon name="search"/><input aria-label="Hledat platby na aktuální stránce" placeholder="Hledat částku, VS nebo název…" value={query} onChange={event => { setQuery(event.target.value); selectAll(false); }}/></label>
       <MatchingPopover label="Filtry plateb" trigger={<><Icon name="filter"/>{activeFilterCount > 0 && <span className={styles.filterCount} aria-hidden="true">{activeFilterCount}</span>}</>} className={`${styles.filterButton} ${activeFilterCount ? styles.filterActive : ""}`}>{close => <div className={styles.filters}><span className={styles.filterLabel}>Stav párování</span><div className={styles.chips} role="group" aria-label="Stav párování">{([ ["review", "K ověření"], ["unmatched", "Nespárováno"], ["all", "Všechny"] ] as const).map(([filter, label]) => <button type="button" key={filter} aria-pressed={mainFilter === filter} onClick={() => { setMainFilter(filter); selectAll(false); }}><i className={styles[filter]} aria-hidden="true"/>{label}<b>{data.preview.entries.filter(entry => matchesMain(entry, filter)).length}</b></button>)}</div><label>Typ položek<select aria-label="Typ položek" value={data.entryFilter} onChange={event => { data.onEntryFilter(event.target.value as Props["entryFilter"]); selectAll(false); }}>{Object.entries(dispositionLabels).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select></label><dl><dt>Přijaté</dt><dd>{data.preview.totals.accepted}</dd><dt>Ignorované</dt><dd>{data.preview.totals.ignored}</dd><dt>Chyby</dt><dd>{data.preview.totals.errors}</dd><dt>Celkem</dt><dd>{data.preview.total_entries}</dd></dl>
+        {data.preview.statement_bank?.warning && <p role="status">{data.preview.statement_bank.warning}</p>}
         {data.preview.statement_bank && <p>{data.preview.statement_bank.name || "Banka neurčena"}{!data.preview.statement_bank.verified && " · Banka zatím není ověřená na vzorku. Párování používá VS a částku, nikoli číslo účtu plátce."}</p>}
         <details className={styles.technical}><summary>Údaje importu<ChevronDown /></summary><pre>{JSON.stringify(data.preview.import, null, 2)}</pre></details>
         <div className={styles.filterActions}><button type="button" onClick={resetFilters}>Resetovat</button><button type="button" onClick={close}>Zobrazit výsledky</button></div>

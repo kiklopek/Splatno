@@ -80,3 +80,13 @@ li[data-unread] .row { background: #fcfefd; }
     zoom: var(--header-zoom, 1);
   }
 }
+
+.day { margin: 0; padding: 12px 16px; font-size: 14px; background: #f3f7f4; color: #385847; }
+.history .row { padding-block: 12px; min-height: 48px; }
+.history .row time { font-size: 12px; font-variant-numeric: tabular-nums; color: #52665d; }
+.history .textButton { min-height: var(--work-target); }
+@media screen and (max-width: 767px) {
+  .history .row { grid-template-columns: 34px minmax(0,1fr) auto; gap: 8px; padding: 12px; }
+  .history .row time { grid-column: 3; }
+  .history .message { overflow-wrap: anywhere; }
+}

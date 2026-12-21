@@ -1,3 +1,4 @@
+import { statementProblem } from "@/lib/bank-formats/preflight";
 import { parseGpc, readHeaderAccount, type GpcDialect, type GpcParseResult } from "@/lib/gpc-parser";
 import { czechIbanToAccount, parseCzechAccount } from "@/lib/czech-payment";
 import type { OrganizationAccount } from "@/lib/bank-accounts";
@@ -10,12 +11,14 @@ export type StatementFormat = "gpc" | "csv" | "camt053";
  * .txt a CAMT jako .dat). Null = nic, co umíme přečíst.
  */
 export function detectStatementFormat(bytes: Uint8Array, fileName: string): StatementFormat | null {
+  if (statementProblem(bytes)) return null;
   const head = new TextDecoder("latin1").decode(bytes.slice(0, 4096)).replace(/^﻿|^ï»¿/, "").trimStart();
+  if ((bytes[0]===255 && bytes[1]===254)||(bytes[0]===254&&bytes[1]===255)) return "csv";
   if (/^074\d{16}/.test(head)) return "gpc";
   if (/^<\?xml|^<Document/i.test(head) && /urn:iso:std:iso:20022:tech:xsd:camt\.053/i.test(head)) return "camt053";
   const firstLine = head.split(/\r?\n/, 1)[0] ?? "";
-  if (/[;,\t]/.test(firstLine) && !/^</.test(firstLine)) return "csv";
-  return fileName.toLowerCase().endsWith(".csv") ? "csv" : null;
+  if (/[;,|\t]/.test(firstLine) && !/^</.test(firstLine)) return "csv";
+  return /\.(?:csv|tsv)$/i.test(fileName) ? "csv" : null;
 }
 
 export type ResolvedGpc = {
@@ -31,12 +34,13 @@ export type ResolvedGpc = {
  * jinak se hlavička výpisu s ním nespárovala (falešná neshoda účtu).
  */
 function accountsByLocalNumber(accounts: OrganizationAccount[]) {
-  const map = new Map<string, string>();
+  const map = new Map<string, Set<string>>();
   for (const item of accounts) {
     const parsed = parseCzechAccount(item.account) ?? parseCzechAccount(czechIbanToAccount(item.account));
     if (!parsed) continue;
     const local = `${parsed.prefix.replace(/^0+/, "") ? `${parsed.prefix.replace(/^0+/, "")}-` : ""}${parsed.number.replace(/^0+/, "")}`;
-    map.set(local, parsed.bank);
+    if (!map.has(local)) map.set(local, new Set());
+    map.get(local)!.add(parsed.bank);
   }
   return map;
 }
@@ -56,16 +60,20 @@ export function resolveGpcStatement(bytes: Uint8Array, accounts: OrganizationAcc
 
   const raw = auto.headerAccountDigits ?? "";
   const ownAccounts = accountsByLocalNumber(accounts);
+  const candidates = new Map<string, GpcDialect>();
   for (const dialect of ["edition", "km"] as const) {
     const local = readHeaderAccount(raw, dialect);
-    const bankCode = local ? ownAccounts.get(local) : undefined;
-    if (!bankCode) continue;
-    const profile = gpcProfileFor(bankCode);
-    // Číslo sedí jen jedním dialektem; když banka v registru říká jiný,
-    // výpis nečteme ani jedním -- to je rozpor, ne rozhodnutí.
-    if (profile.dialect !== dialect) continue;
-    return finish(parseGpc(bytes, { dialect, bankCode }), bankCode, dialect);
+    if (!local) continue;
+    for (const code of ownAccounts.get(local) ?? []) {
+      if (auto.headerBankCode && auto.headerBankCode !== code) continue;
+      if (gpcProfileFor(code).dialect === dialect) candidates.set(code, dialect);
+    }
   }
+  if (candidates.size > 1)
+    throw Error("Číslo účtu odpovídá více bankám. Použijte CSV s jednoznačným účtem.");
+  for (const [bankCode, dialect] of candidates)
+    return finish(parseGpc(bytes, { dialect, bankCode }), bankCode, dialect);
+  if (auto.headerBankCode) return finish(auto, auto.headerBankCode, "edition");
   return finish(auto, null, "edition");
 }
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { AccountingExport } from "./accounting-export";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { AppFrame } from "@/components/layout/app-shell";
@@ -11,7 +12,7 @@ import styles from "./payments-upload.module.css";
 // Tato podstránka slouží výhradně k nahrání a zpracování bankovního výpisu.
 // Zaúčtované platby a archiv výpisů mají vlastní podstránku
 // /invoices/payments/archive, kde je na ně podstatně víc místa.
-export function PaymentsClient({ initialData }: { initialData: PaymentsPageData }) {
+export function PaymentsClient({ initialData, fioEnabled = false }: { initialData: PaymentsPageData; fioEnabled?: boolean }) {
   const [committed, setCommitted] = useState(false);
   const [reviewActive, setReviewActive] = useState(false);
   const gpcEnabled = initialData.gpc_enabled;
@@ -28,7 +29,7 @@ export function PaymentsClient({ initialData }: { initialData: PaymentsPageData 
         <div className="payments-hero-copy">
           <p>BANKOVNÍ PÁROVÁNÍ</p>
           <h1><span className={styles.desktopTitle}>Spárujte platby s fakturami</span><span className={styles.mobileTitle}>Nahrát bankovní výpis</span></h1>
-          <span>Nahrajte výpis z internetového bankovnictví a spárujte platby s vašimi fakturami.</span>
+          <span>Po nahrání výpisu zkontrolujete navržené přiřazení plateb k fakturám.</span>
         </div>
         <div className="payments-hero-side">
           <Link href="/invoices/payments/archive" className="payments-switch payments-switch-archive">
@@ -45,6 +46,7 @@ export function PaymentsClient({ initialData }: { initialData: PaymentsPageData 
       <div id="import-vypisu" className="payments-anchor" />
       {gpcEnabled ? (
         <GpcImportPanel
+          fioEnabled={fioEnabled}
           invoices={initialData.open_invoices}
           canManage={initialData.can_manage}
           onCommitted={() => setCommitted(true)}
@@ -67,6 +69,7 @@ export function PaymentsClient({ initialData }: { initialData: PaymentsPageData 
           <Link href="/invoices/payments/archive">Platby a archiv</Link>.
         </p>
       )}
+      {!reviewActive && initialData.can_manage && <AccountingExport />}
       </div>
     </AppFrame>
   );

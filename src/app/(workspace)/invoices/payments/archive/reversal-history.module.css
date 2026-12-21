@@ -1,0 +1,54 @@
+.history {
+  margin-block: 16px;
+  border-block: 1px solid var(--line);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.history summary {
+  padding-block: 16px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.history ul {
+  padding: 0;
+  list-style: none;
+}
+.history li {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 12px;
+  border-top: 1px solid var(--line);
+  padding-block: 12px;
+  align-items: baseline;
+}
+.history strong {
+  text-align: right;
+}
+.history div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-block: 12px;
+}
+.history button {
+  min-height: 44px;
+  padding: 8px 14px;
+  color: var(--green);
+  background: white;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  cursor: pointer;
+}
+.history :is(button, summary, a):focus-visible {
+  outline: 2px solid #16583f;
+  outline-offset: 2px;
+}
+@media (max-width: 700px) {
+  .history li {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 6px;
+  }
+  .history time {
+    grid-column: 1/-1;
+  }
+}

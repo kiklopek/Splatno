@@ -131,6 +131,11 @@
 .balance { padding: 10px; background: #eff7f2; border-radius: 6px; color: #285e40; font-size: 11px; line-height: 1.6; }
 .balance.unbalanced { background: #fff8e9; color: #92621e; }
 .inlineWarning { color: #a16c23 !important; font-size: 10px; line-height: 1.5; }
+.proposalHint { display: flex; align-items: center; flex-wrap: wrap; gap: 6px 10px; margin: 8px 0 0; color: #285e40; font-size: 11px; line-height: 1.5; }
+.proposalHint span { min-width: 0; overflow-wrap: anywhere; }
+.proposalHint button { min-height: 32px; padding: 5px 10px; border: 1px solid #b9d6c5; border-radius: 6px; background: #eff7f2; color: #14734e; font-size: 11px; font-weight: 600; cursor: pointer; }
+.proposalHint button:focus-visible { outline: 2px solid #26855b; outline-offset: 2px; }
+.proposalHint button:disabled { opacity: .5; cursor: not-allowed; }
 .pagination { display: flex; justify-content: center; align-items: center; gap: 14px; margin: 14px 0; font-size: 11px; color: #7b8793; }
 .pagination button { padding: 7px 10px; border: 1px solid #dee6e1; border-radius: 6px; background: #fff; color: #315342; }
 .footer { position: sticky; bottom: 14px; z-index: 5; display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 28px; padding: 16px 18px 12px; border: 1px solid #e2e8e9; border-radius: 11px; background: #fffffff2; box-shadow: 0 5px 20px #1e3c2c06; }
@@ -141,7 +146,7 @@
 .footerActions > .bookButton { border-color: #24754c !important; color: #17613f !important; }
 .footer > p { flex-basis: 100%; margin: 0; color: #849088; font-size: 10px; line-height: 1.5; }
 .error, .success, .duplicate { margin: 10px 0; padding: 10px 13px; border-radius: 7px; font-size: 12px; line-height: 1.6; }
-.error { color: #af3544; background: #fff1f2; border: 1px solid #f1cdd2; }
+.error { color: var(--state-error, #932e30); background: var(--state-error-bg, #fff3f2); border: 1px solid var(--state-error-line, #f0cdcc); }
 .success, .duplicate { color: #21664a; background: #edf8f1; border: 1px solid #d5eadd; }
 .accountWarning { margin-bottom: 14px; border: 1px solid #efd6a6; border-radius: 8px; background: #fffbf3; color: #94631d; font-size: 12px; }
 .accountWarning summary { display: flex; align-items: center; gap: 9px; padding: 10px 13px; cursor: pointer; }
@@ -149,7 +154,7 @@
 .accountWarning summary > span { margin-left: auto; font-size: 10px; }
 .accountWarning > div { padding: 0 13px 12px; line-height: 1.6; }
 .accountWarning label { display: flex; gap: 9px; align-items: center; }
-.empty { padding: 35px 15px; border: 1px solid #e2e8e5; border-radius: 10px; background: #fff; text-align: center; color: #768477; font-size: 13px; }
+.empty { padding: 35px 15px; border: 1px solid #e2e8e5; border-radius: 10px; background: #fff; text-align: center; color: var(--state-muted, #52635a); font-size: 13px; }
 .empty strong { color: #304c3a; }
 .empty button { border: 0; background: transparent; color: #19764b; text-decoration: underline; }
 .completed { margin: 20px 0; display: flex; align-items: center; justify-content: space-between; }
@@ -291,3 +296,38 @@
    of a large dash in the amount's place. */
 .payment strong[data-empty] { font-size: 14px; font-weight: 550; color: #7a8696; letter-spacing: 0; }
 
+
+/* Match surfaces keep their own anchor positioning and keyboard handling. */
+.popup.popup, .dropdownPanel {
+  color: #17251f;
+  border-radius: 12px;
+  overflow-wrap: anywhere;
+  scroll-padding-block: 8px;
+  overscroll-behavior: contain;
+}
+.popup.popup .popupHead h2, .dropdownPanel .popupHead strong {
+  min-width: 0;
+  font-size: 15px;
+  line-height: 1.35;
+  letter-spacing: -.015em;
+}
+.workspace :is(.scope, .hint, .inlineWarning, .partial, .footer > p, .invoiceBlock .matchLabel),
+.popup :is(.hint, .partial, .filters p) {
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+.workspace :is(.scope, .hint, .footer > p), .popup :is(.hint, .filters p) { color: #57695f; }
+.error, .success, .duplicate { padding: 12px 14px; border-radius: 10px; font-size: 13px; overflow-wrap: anywhere; }
+@media (max-width: 767px), (pointer: coarse) {
+  .popup.popup .popupHead > button, .dropdownPanel .popupHead > button {
+    min-width: 44px;
+    min-height: 44px;
+    border-radius: 9px;
+  }
+  .popup.popup .pickerSearch, .dropdownPanel .pickerSearch { height: 44px; }
+  .popup.popup .pickerSearch input, .dropdownPanel .pickerSearch input { font-size: 16px; }
+  .invoiceOption > button, .clearAssignment, .pagination button { min-height: 44px; }
+}
+@media (max-height: 560px) {
+  .workspace .footer { position: static; }
+}

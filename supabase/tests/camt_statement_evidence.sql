@@ -24,6 +24,17 @@ begin
   select id into entry from public.bank_statement_entries where import_id=statement;
   if not (select overlap_warning from public.bank_statement_entries where id=entry) then raise exception 'Cross-format overlap not flagged'; end if;
   if (select automation_mode from public.bank_statement_imports where id=statement)<>'shadow' then raise exception 'CAMT allowed automatic booking'; end if;
+  if has_function_privilege('authenticated','public.statement_overlap_details(uuid,uuid,uuid)','EXECUTE') then
+    raise exception 'Public overlap comparison';
+  end if;
+  begin
+    perform public.statement_overlap_details(org,gen_random_uuid(),entry);
+    raise exception 'Missing membership accepted';
+  exception when raise_exception then if sqlerrm<>'insufficient_permission' then raise; end if;
+  end;
+  if (select count(*) from public.statement_overlap_details(org,actor,entry) where external_id='gpc-cross-test' and amount=100)<>1 then
+    raise exception 'Original payment missing';
+  end if;
   response:=public.reconcile_bank_statement(org,actor,statement,1,false,false);
   if response->'errors'->0->>'code'<>'possible_duplicate' then raise exception 'Overlap booked without acknowledgement: %',response; end if;
   if (select count(*) from public.bank_payments where organization_id=org)<>1 then raise exception 'Overlap double-booked'; end if;

@@ -13,6 +13,7 @@ import { apiFetch } from "@/lib/api-client";
 import type { PaymentsPageData, PaymentsPagePayment, PaymentsPageOpenInvoice } from "@/lib/payments-page-data";
 import { proposePaymentMatch } from "@/lib/payment-matching";
 import { StatementArchive } from "./statement-archive";
+import { ReversalHistory } from "./reversal-history";
 import { PaymentAssistancePanel } from "./payment-assistance-panel";
 
 type SavedPayment = PaymentsPagePayment;
@@ -28,10 +29,10 @@ const statusLabel = {
   ambiguous: "Vyžaduje kontrolu",
 };
 const matchStatusOrder: Record<SavedPayment["match_status"], number> = {
-  matched: 0,
-  split: 1,
-  ambiguous: 2,
-  unmatched: 3,
+  unmatched: 0,
+  ambiguous: 1,
+  matched: 2,
+  split: 3,
 };
 
 export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { initialData: PaymentsPageData; highlightPaymentId?: string }) {
@@ -106,6 +107,7 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
       title: "Přiřadit platbu k faktuře?",
       description: "Platba se zapíše k vybrané faktuře a změní její uhrazenou částku. Vrátit to lze uvolněním platby.",
       confirmLabel: "Přiřadit",
+      confirmVariant: "primary",
     }))) return;
     setWorking(true);
     setMessage("");
@@ -293,7 +295,7 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
       </header>
 
       {message && <p className="form-error">{message}</p>}
-      {notice && <p className="form-success">{notice}</p>}
+      {notice && <p className="form-success" role="status">{notice}</p>}
       {highlightPaymentId && !history.some(payment => payment.id === highlightPaymentId) ? <p role="status">Vybraná platba už není dostupná.</p> : null}
 
       <section className="page-panel data-panel payments-history" id="historie-plateb" aria-label="Importované platby">
@@ -318,7 +320,7 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
           </label>
           <label className="payments-unmatched-toggle">
             <input type="checkbox" checked={unmatchedOnly} onChange={(event) => setUnmatchedOnly(event.target.checked)} />
-            <span>Jen nespárované</span>
+            <span>Nespárované ({history.filter(payment => payment.match_status === "unmatched").length})</span>
           </label>
         </div>
         {filteredHistory.length ? (
@@ -372,6 +374,7 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
       </section>
 
       {canManage && initialData.assistance_flags && initialData.assistance_flags.mode !== "off" && <PaymentAssistancePanel flags={initialData.assistance_flags} payments={history} onConfirmed={refreshPayments} />}
+      {canManage && <ReversalHistory />}
       <StatementArchive />
     </AppFrame>
   );

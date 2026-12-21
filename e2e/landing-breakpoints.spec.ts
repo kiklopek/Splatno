@@ -48,18 +48,21 @@ for (const route of ["/", "/en"]) {
     await expect(page.locator("h1")).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
     const problems: string[] = [];
+    // Počet otázek se bere ze stránky: obsah FAQ se mění, chování ne.
+    const questions = await page.locator("#caste-otazky summary").count();
+    expect(questions).toBeGreaterThan(0);
     // Resize both ways without a reload: open answers and billing state must survive.
     for (const [expanded, widths] of [[false, WIDTHS], [true, [...WIDTHS].reverse()]] as const) {
       if (expanded) {
         for (const summary of await page.locator("#caste-otazky summary").all()) await summary.click();
-        await page.getByRole("switch").click();
+        await page.locator('[class*="periodChoice"] button').last().click();
       }
       for (const width of widths) {
         await resize(page, width);
         problems.push(...(await layoutProblems(page)).map((issue) => `${width}px, ${expanded ? "expanded/yearly" : "closed/monthly"}: ${issue}`));
-        await expect(page.locator("#caste-otazky details[open]")).toHaveCount(expanded ? 5 : 0);
-        const periodControl = width <= 640 ? page.getByRole("radio").last() : page.getByRole("switch");
-        await expect(periodControl).toHaveAttribute("aria-checked", String(expanded));
+        await expect(page.locator("#caste-otazky details[open]")).toHaveCount(expanded ? questions : 0);
+        // Období ceníku přepínají dvě tlačítka (aria-pressed) na všech šířkách.
+        await expect(page.locator('[class*="periodChoice"] button').last()).toHaveAttribute("aria-pressed", String(expanded));
         if (!expanded && [390, 768, 1024, 1440, 1920].includes(width)) {
           await testInfo.attach(`hero-${width}`, { body: await page.locator('[class*="heroGrid"]').screenshot({ animations: "disabled" }), contentType: "image/png" });
           await testInfo.attach(`process-${width}`, { body: await page.locator("#jak-to-funguje").screenshot({ animations: "disabled", style: "header { visibility: hidden !important; }" }), contentType: "image/png" });

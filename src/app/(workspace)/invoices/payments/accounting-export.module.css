@@ -1,0 +1,105 @@
+.exportPanel {
+  margin-top: 20px;
+  border-top: 1px solid #dce4de;
+  padding: 8px 0 16px;
+  color: var(--upload-ink);
+  font-size: 14px;
+}
+.exportPanel summary {
+  cursor: pointer;
+  font-weight: 650;
+  padding: 14px 0;
+}
+.exportPanel p {
+  margin: 4px 0 12px;
+  max-width: 76ch;
+  line-height: 1.55;
+}
+.exportPanel form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+}
+.exportPanel label {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+  gap: 6px;
+}
+.exportPanel button,
+.exportPanel input {
+  box-sizing: border-box;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 14px;
+  border-radius: 10px;
+  min-height: 44px;
+  font-size: 16px;
+  background: white;
+  border: 1px solid #aec5b9;
+  color: inherit;
+}
+.exportPanel button {
+  font-size: 14px;
+  background: #16583f;
+  color: white;
+  border: 0;
+  cursor: pointer;
+  font-weight: 600;
+}
+.exportPanel button:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+@media (max-width: 520px) {
+  .exportPanel form > *,
+  .exportPanel input {
+    width: 100%;
+  }
+}
+.exceptions ul {
+  max-height: min(45vh, 24rem);
+  overflow: auto;
+  overflow-wrap: anywhere;
+  padding-inline-start: 1.4rem;
+}
+.exceptions li + li { margin-top: 0.5rem; }
+.exportPanel :is(button, input, summary):focus-visible {
+  outline: 3px solid #11462f;
+  outline-offset: 3px;
+}
+@media (hover: hover) {
+  .exportPanel button:hover:not(:disabled) { background: #11462f; }
+}
+.fioDay {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 12px;
+  padding-block: 16px;
+  border-top: 1px solid var(--line);
+}
+.fioDay label { display: grid; min-width: 0; gap: 6px; font-size: 14px; }
+.fioDay :is(input, button) {
+  min-height: 44px;
+  min-width: 0;
+  max-width: 100%;
+  border-radius: 10px;
+  border: 1px solid #aec5b9;
+  padding: 8px 14px;
+  background: white;
+  font-size: 16px;
+}
+.fioDay button { cursor: pointer; color: #16583f; font-weight: 600; }
+.fioDay button:disabled { cursor: default; opacity: .65; }
+.fioDay button:hover:not(:disabled) { background: #e6f2ec; }
+.fioDay :is(input, button):focus-visible { outline: 3px solid #16583f; outline-offset: 2px; }
+@media (max-width: 520px) {
+  .fioDay :is(label, input, button) { width: 100%; box-sizing: border-box; }
+}
+
+.receipt { margin-top: 16px; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.receipt input[type="file"] { width: fit-content; max-width: 100%; }
+.receiptRows { list-style: none; padding: 0; max-height: 24rem; overflow: auto; }
+.receiptRows li { display: grid; gap: 4px; padding-block: 10px; border-top: 1px solid var(--line); }

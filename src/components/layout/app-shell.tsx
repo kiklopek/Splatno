@@ -28,6 +28,7 @@ import { EskoAssistant } from "@/components/esko/esko-assistant";
 import { MobilePortraitGuard } from "./mobile-portrait-guard";
 import { PopupFitter } from "@/components/popup-fitter";
 import { confirmAction } from "@/lib/confirm-action";
+import { clearCompanySettingsDrafts } from "@/lib/company-settings-draft";
 import { signOutCurrentSession } from "@/lib/sign-out";
 import {
   canAccessPage,
@@ -43,6 +44,8 @@ import {
 import { profileInitials } from "@/lib/user-display";
 import { EskoAssistantProvider, EskoNavigationButton, useEskoAssistant } from "@/components/esko/esko-context";
 import "./mobile-navigation.css";
+
+const ACCOUNT_CHANGE_KEY = "splatno:account-change";
 
 type NavChild = { href: string; label: string };
 type NavItem = {
@@ -126,6 +129,7 @@ export function AppSidebar({
   const [eskoRequested, setEskoRequested] = useState(false);
   const { openAssistant, closeAssistant, open: eskoOpen } = useEskoAssistant();
   const mobileNavToggleRef = useRef<HTMLButtonElement>(null);
+  const menuScroll = useRef(0);
   const mobileNavPanelRef = useRef<HTMLDivElement>(null);
   const visibleItems = visibleNavForRole(role);
   const isChildActive = (href: string) =>
@@ -237,9 +241,11 @@ export function AppSidebar({
     const frame = window.requestAnimationFrame(() => {
       focusFrame = window.requestAnimationFrame(() => {
         (focusable()[0] ?? panel)?.focus({ preventScroll: true });
+        if (panel) panel.scrollTop = menuScroll.current;
       });
     });
     return () => {
+      if (panel) menuScroll.current = panel.scrollTop;
       document.body.classList.remove("mobile-navigation-lock");
       document.body.style.position = bodyStyle.position;
       document.body.style.top = bodyStyle.top;
@@ -269,11 +275,39 @@ export function AppSidebar({
     setMobileNavOpen(false);
   }} />;
 
-  async function signOut() {
+  // Sign-out clears cookies for every tab. Discard the old company workspace
+  // in other tabs before a new identity starts making requests.
+  useEffect(() => {
+    function onAccountChange(event: StorageEvent) {
+      if (event.key !== ACCOUNT_CHANGE_KEY || !event.newValue) return;
+      try {
+        clearCompanySettingsDrafts(window.sessionStorage);
+      } catch {
+        // Storage may be unavailable. Still leave the stale workspace.
+      }
+      window.location.replace("/login");
+    }
+    function onRestore(event: PageTransitionEvent) {
+      if (event.persisted) window.location.reload();
+    }
+    window.addEventListener("storage", onAccountChange);
+    window.addEventListener("pageshow", onRestore);
+    return () => {
+      window.removeEventListener("storage", onAccountChange);
+      window.removeEventListener("pageshow", onRestore);
+    };
+  }, []);
+
+  async function signOut(changeAccount = false) {
     if (signingOut) return;
-    const confirmed = await confirmAction({
+    const confirmed = await confirmAction(changeAccount ? {
+      title: "Přihlásit se k jiné firmě?",
+      description: `Právě pracujete ve firmě ${profile?.companyName} pod účtem ${profile?.email}. Nejdřív si uložte práci ve všech kartách. Po odhlášení zadejte účet druhé firmy.`,
+      confirmLabel: "Odhlásit a změnit účet",
+      confirmVariant: "primary",
+    } : {
       title: "Opravdu se chcete odhlásit?",
-      description: "Pro návrat do aplikace se budete muset znovu přihlásit.",
+      description: "Nejdřív si uložte práci ve všech kartách. Pro návrat do aplikace se budete muset znovu přihlásit.",
       confirmLabel: "Odhlásit se",
     });
     if (!confirmed) return;
@@ -281,7 +315,12 @@ export function AppSidebar({
     setLogoutError(null);
     try {
       await signOutCurrentSession();
-      window.location.replace("/");
+      try {
+        window.localStorage.setItem(ACCOUNT_CHANGE_KEY, String(Date.now()));
+      } catch {
+        // A disabled storage API must not block completed sign-out.
+      }
+      window.location.replace(changeAccount ? "/login" : "/");
     } catch (error) {
       setLogoutError(
         error instanceof Error ? error.message : "Odhlášení se nepodařilo.",
@@ -289,6 +328,26 @@ export function AppSidebar({
       setSigningOut(false);
     }
   }
+  const companySwitch = profile && role && (
+    <button
+      type="button"
+      className={workspaceStyles.companySwitch}
+      onClick={() => void signOut(true)}
+      disabled={signingOut}
+      aria-haspopup="dialog"
+      aria-label={`Přihlásit se k jiné firmě. Aktuální firma ${profile.companyName}, ${roleNames[role]}`}
+      title={`${profile.companyName} · ${profile.email} — Přihlásit se k jiné firmě`}
+    >
+      <small>
+        {profile.companyName}
+        {smallMobile ? (
+          <span className="small-mobile-role">{roleNames[role]}</span>
+        ) : (
+          ` · ${roleNames[role]}`
+        )}
+      </small>
+    </button>
+  );
   const profilePanel = role && (
     <div className="mobile-navigation-profile">
       <div className="avatar">
@@ -296,24 +355,13 @@ export function AppSidebar({
       </div>
       <div>
         <strong>{profile?.name ?? "Uživatel"}</strong>
-        <small>
-          {profile?.companyName ?? ""}
-          {profile && role ? (
-            smallMobile ? (
-              <span className="small-mobile-role">{roleNames[role]}</span>
-            ) : (
-              ` · ${roleNames[role]}`
-            )
-          ) : (
-            ""
-          )}
-        </small>
+        {companySwitch}
       </div>
       <button
         type="button"
         className={workspaceStyles.logoutButton}
         title={signingOut ? "Odhlašuji…" : "Odhlásit se"}
-        onClick={signOut}
+        onClick={() => void signOut()}
         disabled={signingOut}
         aria-label={signingOut ? "Odhlašuji" : "Odhlásit se"}
       >
@@ -586,15 +634,12 @@ export function AppSidebar({
               }
             >
               <strong>{profile?.name ?? "Načítám uživatele…"}</strong>
-              <small>
-                {profile?.companyName ?? ""}
-                {profile && role ? ` · ${roleNames[role]}` : ""}
-              </small>
+              {companySwitch}
             </div>
             <button
               type="button"
               className={workspaceStyles.logoutButton}
-              onClick={signOut}
+              onClick={() => void signOut()}
               disabled={signingOut}
               aria-label={signingOut ? "Odhlašuji" : "Odhlásit se"}
               title={signingOut ? "Odhlašuji…" : "Odhlásit se"}
