@@ -1,6 +1,5 @@
 "use client";
 
-import { FinancePanel } from "./finance-panel";
 import { ApiRequestError } from "@/lib/api-client";
 import { ExactMoney } from "@/components/money-amount";
 
@@ -19,17 +18,19 @@ import { todayInTimeZone } from "@/lib/reminders";
 import type { DashboardPageData } from "@/lib/dashboard-page-data";
 import {
   DashboardKpiGrid,
-  InvoiceStatusChart,
   PaymentTrendChart,
   SectionError,
 } from "./dashboard-widgets";
-import { dashboardCountChange, dashboardDate } from "./dashboard-presentation";
+import { dashboardDate } from "./dashboard-presentation";
+import { OutlookCard, TasksCard } from "./overview-cards";
+import { financeTasks, summaryTasks } from "./overview-model";
+import { useFinance } from "./use-finance";
 import { DashboardReminderOverview as ReminderOverview } from "./dashboard-reminders";
 import styles from "./dashboard-summary.module.css";
+import o from "./overview.module.css";
 import { emptyDashboardData } from "@/lib/dashboard-summary";
 import {
   dashboardPeriodRange,
-  dashboardPreviousRange,
   dashboardRangeParams,
   type DashboardPeriod,
 } from "@/lib/dashboard-period";
@@ -40,6 +41,34 @@ const statusLabel = {
   paid: "Zaplaceno",
   cancelled: "Stornováno",
 };
+
+function useSnapshot(today: string, period: DashboardPeriod, initialData: DashboardPageData) {
+  const range = dashboardPeriodRange(today, period);
+  const params = dashboardRangeParams(range).toString();
+  const key = `/api/dashboard?${params}`;
+  const fallback =
+    initialData.period?.from === range.from &&
+    initialData.period?.to === range.to
+      ? initialData
+      : undefined;
+  const revalidateOnRevisit = useRevalidateOnRevisit(key);
+  const { data, error, mutate } = useSWR<DashboardPageData>(key, {
+    fallbackData: fallback,
+    revalidateOnMount: !fallback || revalidateOnRevisit,
+    keepPreviousData: false,
+    refreshInterval: 60_000,
+    // Only transient read failures retry; permission failures must stay visible.
+    shouldRetryOnError: (error: unknown) =>
+      error instanceof ApiRequestError &&
+      (error.status === 0 ||
+        error.status === 408 ||
+        error.status === 429 ||
+        error.status >= 500),
+    errorRetryCount: 2,
+    errorRetryInterval: 1_500,
+  });
+  return { data, error, params, reload: () => { void mutate(); } };
+}
 
 export function DashboardClient({
   initialData,
@@ -85,40 +114,21 @@ export function DashboardClient({
   );
   const greeting =
     hour < 11 ? "Dobré ráno" : hour < 18 ? "Dobrý den" : "Dobrý večer";
-  const range = dashboardPeriodRange(today, months);
-  const rangeParams = dashboardRangeParams(range).toString();
-  const summaryKey = `/api/dashboard?${rangeParams}`;
-  const fallback =
-    initialData.period?.from === range.from &&
-    initialData.period?.to === range.to
-      ? initialData
-      : undefined;
-  const revalidateOnRevisit = useRevalidateOnRevisit(summaryKey);
+  // Cards and tasks always describe everything that is open. Only the chart
+  // follows the period, so a shorter period can never hide an overdue invoice.
+  const {
+    data: overall,
+    error: summaryError,
+    reload: reloadSummary,
+    params: rangeParams,
+  } = useSnapshot(today, "all", initialData);
   const {
     data: periodSummary,
-    error: summaryError,
-    mutate: reloadSummary,
-  } = useSWR<DashboardPageData>(summaryKey, {
-    fallbackData: fallback,
-    revalidateOnMount: !fallback || revalidateOnRevisit,
-    keepPreviousData: false,
-    refreshInterval: 60_000,
-    // Only transient read failures retry; permission failures must stay visible.
-    shouldRetryOnError: (error: unknown) =>
-      error instanceof ApiRequestError &&
-      (error.status === 0 ||
-        error.status === 408 ||
-        error.status === 429 ||
-        error.status >= 500),
-    errorRetryCount: 2,
-    errorRetryInterval: 1_500,
-  });
-  const summary = periodSummary ?? emptyDashboardData;
-  const previousRange = dashboardPreviousRange(range);
-  const countChange = dashboardCountChange(
-    periodSummary?.invoice_count,
-    periodSummary?.previous_invoice_count ?? undefined,
-  );
+    error: periodError,
+    reload: reloadPeriod,
+  } = useSnapshot(today, months, initialData);
+  const summary = overall ?? emptyDashboardData;
+  const finance = useFinance(financeOrg);
   const chart = periodSummary?.charts?.[currency];
   const report = chart ?? { monthly: [] };
   const statusReports = chart?.statuses ?? {
@@ -131,35 +141,47 @@ export function DashboardClient({
   ].sort();
 
   const mobile = useSmallMobile();
-  const charts = (
-    <section key="charts" className={styles.charts} aria-label="Grafy faktur">
-      <PaymentTrendChart
-        data={report}
-        statusReports={statusReports}
-        loading={!periodSummary}
-        failed={Boolean(summaryError)}
-        retry={() => {
-          void reloadSummary();
-        }}
-        currency={currency}
-        currencies={currencies}
-        onCurrencyChange={setCurrency}
-      />
-      <InvoiceStatusChart
-        summary={summary}
-        paidCount={periodSummary?.paid_invoice_count}
-        failed={Boolean(summaryError)}
-        retry={() => {
-          void reloadSummary();
-        }}
-      />
-    </section>
+  const chartCard = (
+    <PaymentTrendChart
+      key="chart"
+      data={report}
+      statusReports={statusReports}
+      summary={periodSummary ?? emptyDashboardData}
+      paidCount={periodSummary?.paid_invoice_count}
+      loading={!periodSummary}
+      failed={Boolean(periodError)}
+      retry={reloadPeriod}
+      currency={currency}
+      currencies={currencies}
+      onCurrencyChange={setCurrency}
+      period={months}
+      onPeriodChange={setMonths}
+    />
   );
-  const lists = (
-    <div key="lists" className={styles.lists}>
-      <RecentInvoices invoices={summary.recent} invoiceQuery={rangeParams} />
-      <ReminderOverview summary={summary} canManage={canManage} today={today} />
+  const lead = financeOrg ? (
+    <TasksCard
+      key="lead"
+      tasks={finance.snapshot && financeTasks(finance.snapshot)}
+      failed={finance.failed}
+      retry={() => void finance.reload()}
+      done="Výpisy, platby i splatnosti jsou v pořádku."
+    />
+  ) : canManage ? (
+    <div key="lead" className={o.lead}>
+      <TasksCard
+        tasks={summaryTasks(summary, rangeParams)}
+        retry={reloadSummary}
+        done="Nic není po splatnosti a žádná platba ani doklad nečeká na kontrolu."
+      />
+      <RecentInvoices invoices={summary.recent} invoiceQuery={rangeParams} limit={3} />
     </div>
+  ) : (
+    <RecentInvoices key="lead" invoices={summary.recent} invoiceQuery={rangeParams} />
+  );
+  const next = financeOrg ? (
+    <OutlookCard key="next" snapshot={finance.snapshot} failed={finance.failed} retry={() => void finance.reload()} />
+  ) : (
+    <ReminderOverview key="next" summary={summary} canManage={canManage} today={today} />
   );
   return (
     <AppFrame
@@ -184,8 +206,8 @@ export function DashboardClient({
             {profile?.name ? `, ${profile.name}` : ""}!
           </h1>
           <p>
-            {!periodSummary ? (
-              "Načítání přehledu za vybrané období…"
+            {!overall ? (
+              "Načítání přehledu…"
             ) : summary.active_count ? (
               <>
                 {new Intl.NumberFormat("cs-CZ").format(summary.active_count)}{" "}
@@ -196,84 +218,50 @@ export function DashboardClient({
                 .
               </>
             ) : (
-              "Ve vybraném období nemáte neuhrazené faktury."
+              "Nemáte žádné neuhrazené faktury."
             )}
           </p>
         </div>
-        <div className={styles.headingActions}>
-          <label className={styles.periodControl}>
-            <span className={styles.srOnly}>Období dashboardu</span>
-            <Icon name="calendar" />
-            <select
-              value={months}
-              onChange={(event) =>
-                setMonths(
-                  event.target.value === "all"
-                    ? "all"
-                    : (Number(event.target.value) as 3 | 6 | 12),
-                )
-              }
-            >
-              <option value={3}>Poslední 3 měsíce</option>
-              <option value={6}>Posledních 6 měsíců</option>
-              <option value={12}>Posledních 12 měsíců</option>
-              <option value="all">Za celé období</option>
-            </select>
-          </label>
-        </div>
       </header>
       {mobile && <WorkspaceTopbar />}
-      {financeOrg && <FinancePanel org={financeOrg} />}
       {summaryError ? (
         <SectionError
-          retry={() => {
-            void reloadSummary();
-          }}
+          retry={reloadSummary}
         >
           Přehled se nepodařilo aktualizovat. Zkuste načtení zopakovat.
         </SectionError>
       ) : null}
-      {periodSummary ? (
+      {overall ? (
         <>
-          {periodSummary?.invoice_count === 0 ? (
+          {overall.invoice_count === 0 ? (
             <section className={styles.welcome}>
               <Icon name="document" />
               <div>
-                <h2>V tomto období nejsou žádné faktury</h2>
+                <h2>Zatím nemáte žádné faktury</h2>
                 <p>
                   {canManage
-                    ? "Vyberte jiné období nebo přidejte fakturu."
-                    : "Zkuste vybrat jiné období."}
+                    ? "Vystavte nebo přidejte první fakturu."
+                    : "Jakmile firma přidá fakturu, uvidíte ji tady."}
                 </p>
               </div>
             </section>
           ) : null}
           <DashboardKpiGrid
-            countChange={countChange}
-            allTime={months === "all"}
             invoiceQuery={rangeParams}
-            comparisonTitle={
-              previousRange
-                ? `Počet vystavených faktur od ${dashboardDate(range.from!)} do ${dashboardDate(range.to)} oproti stejně dlouhému předchozímu období, všechny měny.`
-                : undefined
-            }
-            comparisonFailed={Boolean(summaryError)}
-            retryComparison={() => {
-              void reloadSummary();
-            }}
             summary={summary}
-            total={periodSummary?.invoice_count}
-            paidCount={periodSummary?.paid_invoice_count}
-            totalFailed={Boolean(summaryError)}
-            paidFailed={Boolean(summaryError)}
-            retryCounts={() => {
-              void reloadSummary();
-            }}
+            total={overall.invoice_count}
+            paidCount={overall.paid_invoice_count}
+            failed={Boolean(summaryError)}
+            retry={reloadSummary}
+            finance={financeOrg ? finance : undefined}
           />
-          {mobile ? [lists, charts] : [charts, lists]}
+          <div className={o.board}>
+            {/* On phones the 30-day outlook is the last, less urgent card. */}
+            {mobile && financeOrg ? [lead, chartCard, next] : [lead, next, chartCard]}
+          </div>
         </>
       ) : !summaryError ? (
-        <p role="status">Načítání dat za vybrané období…</p>
+        <p role="status">Načítání přehledu…</p>
       ) : null}
     </AppFrame>
   );
@@ -282,12 +270,14 @@ export function DashboardClient({
 function RecentInvoices({
   invoices,
   invoiceQuery,
+  limit = 5,
 }: {
+  limit?: number;
   invoiceQuery: string;
   invoices: DashboardPageData["recent"];
 }) {
   const router = useRouter();
-  const preview = invoices.slice(0, 5);
+  const preview = invoices.slice(0, limit);
   const badges = (invoice: DashboardPageData["recent"][number]) => {
     const partial =
       (invoice.status === "pending" || invoice.status === "overdue") &&

@@ -199,7 +199,17 @@ Komponenta `PageHeader`: případný odkaz zpět, nadpis, nejvýš jedna věta, 
 |---|---|---|---|---|
 | vše pod sebou | hodnoty 2×2 | hodnoty 4 v řadě, pak 2 sloupce | totéž | větší hodnoty, panely vyplní výšku |
 
-Nahoře je to, co má uživatel udělat. Čísla jsou pod tím. Graf je až poslední.
+Nahoře jsou čtyři hodnoty v jednom řádku, pod nimi vlevo to, co má uživatel udělat. Graf je až poslední.
+
+Nástěnka se od 1024 px vejde na jednu obrazovku bez posouvání (1024×768, 1366×768, 1470×830, 1920×1080):
+
+- Vlevo „Co dnes vyřešit“, vpravo nahoře „Výhled na 30 dní“, vpravo dole „Faktury v čase“. Na mobilu jdou pod sebe v pořadí úkoly, graf, výhled a úkoly ukážou nejvýš čtyři řádky.
+- Firma bez finančního přehledu má místo výhledu nejbližší upomínky a od 1024 px pod úkoly poslední faktury.
+- Úkol je jeden řádek: ikona, co udělat, důvod, částka. Stejné úkoly se slučují do jednoho řádku s počtem. Podrobnosti patří na cílovou stránku.
+- Období mění jen graf. Hodnoty a úkoly platí vždy pro všechny faktury, aby kratší období neskrylo dluh.
+- Když chybí data, karta to řekne a odkáže na nápravu. Nikdy neukáže odhad ani nulu.
+
+Vzor: `dashboard/overview-cards.tsx` a `overview.module.css`.
 
 ### Seznam: Faktury, Přijaté faktury, Zákazníci, Platby, Archivy, Oznámení
 
@@ -302,6 +312,7 @@ Každá stránka řeší všechny:
 | `… --scenario=stress`, `empty`, `viewer` | dlouhé texty a velké částky, prázdný stav, role pouze pro čtení |
 | `… --nav=rail` | ručně sbalené menu |
 | `corepack pnpm lint:responsive` | nové hranice `@media` a hodnoty mezer, zaoblení a písma mimo řadu |
+| `node scripts/responsive-mockups/preview.mjs` | celá aplikace na `http://localhost:4310/dashboard` s ukázkovými daty, bez přihlášení a databáze; zápisy odmítne |
 | `node scripts/responsive-mockups/shot.mjs out.png /trasa 390,1470` | snímek jedné stránky |
 
 Po záměrném zlepšení ulož nový stav přepínačem `--update`. Přepínač zapíše cokoli, proto nejdřív porovnej čísla se starým stavem. Cestu k prohlížeči lze zadat v proměnné `PLAYWRIGHT_CHROMIUM`.

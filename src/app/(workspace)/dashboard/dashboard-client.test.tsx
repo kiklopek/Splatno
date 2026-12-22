@@ -57,6 +57,7 @@ function InvalidateTrigger() {
 let failSnapshot: boolean;
 let failureStatus: number;
 let urls: string[];
+let finance: object | null;
 const data: DashboardData = {
   ...emptyDashboardData,
   active_count: 25,
@@ -87,6 +88,7 @@ beforeEach(() => {
   failSnapshot = false;
   failureStatus = 503;
   urls = [];
+  finance = null;
   vi.stubGlobal("React", React);
   vi.stubGlobal("IS_REACT_ACT_ENVIRONMENT", true);
   vi.stubGlobal(
@@ -128,6 +130,8 @@ beforeEach(() => {
           }),
         );
       if (url.startsWith("/api/notifications")) return new Response(JSON.stringify({ items: [], unread_count: 0, total: 0, has_more: false, next_cursor: null, through: "2026-10-23T10:00:00Z" }));
+      if (url.startsWith("/api/pilot/finance"))
+        return new Response(JSON.stringify(finance ?? { error: "Unavailable" }), { status: finance ? 200 : 503 });
       if (url.startsWith("/api/dashboard?")) {
         if (failSnapshot) return new Response(JSON.stringify({ error: "Unavailable" }), { status: failureStatus });
         const params = new URL(url, "http://fixture.test").searchParams;
@@ -166,7 +170,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-async function render(summary = data, fields = snapshotFields) {
+async function render(summary = data, fields = snapshotFields, financeOrg?: string) {
   await act(async () => {
     root.render(
       <SWRConfig
@@ -178,6 +182,7 @@ async function render(summary = data, fields = snapshotFields) {
         }}
       >
         <DashboardClient
+          financeOrg={financeOrg}
           initialData={{
             ...summary,
             ...fields,
@@ -204,14 +209,15 @@ describe("dashboard UI with one server snapshot", () => {
     expect(container.textContent).toContain(
       "25 faktur čeká na úplnou úhradu, z toho 7 po splatnosti",
     );
-    expect(container.textContent).toContain("Nezaplacené, splatné dnes nebo později");
     const waiting = container.querySelector('article[data-tone="waiting"]')!;
     const overdue = container.querySelector('article[data-tone="overdue"]')!;
     expect(waiting.querySelector("strong")?.textContent).toBe("18");
     expect(overdue.querySelector("strong")?.textContent).toBe("7");
     expect(waiting.querySelector('[data-money-main]')?.getAttribute("aria-label")).toBe("1 020 000,00 Kč");
     expect(overdue.querySelector('[data-money-main]')?.getAttribute("aria-label")).toBe("320 000,00 Kč");
-    expect(container.textContent).toContain("Částka včetně částečných úhrad");
+    expect(waiting.getAttribute("title")).toBe("Nezaplacené, splatné dnes nebo později");
+    expect(container.querySelector('article[data-tone="paid"]')!.getAttribute("title")).toBe("Částka včetně částečných úhrad");
+    expect(container.textContent).toContain("80 % faktur uhrazeno (99 z celkem 124)");
     expect(container.textContent).toContain("EUR");
     expect(container.querySelectorAll("h1")).toHaveLength(1);
     expect(container.textContent).not.toContain("Tomáši");
@@ -294,10 +300,10 @@ describe("dashboard UI with one server snapshot", () => {
       currency.dispatchEvent(new Event("change", { bubbles: true }));
     });
     expect(urls).toHaveLength(requestsBeforeCurrency);
-    expect(container.textContent).toContain("2 faktur čeká");
-    expect(container.textContent).toContain("3 odesláno");
-    expect(container.textContent).toContain("200,00 Kč");
-    expect(container.textContent).not.toContain("1 340 000,00 Kč");
+    // The period belongs to the chart. What is open must not disappear with it.
+    expect(container.textContent).toContain("99 z celkem 101");
+    expect(container.textContent).toContain("25 faktur čeká");
+    expect(container.textContent).toContain("7 faktur po splatnosti");
   });
 
   it("renders historical chart and counts from server data without follow-up report requests", async () => {
@@ -309,7 +315,7 @@ describe("dashboard UI with one server snapshot", () => {
     expect(container.querySelector('a[href="/invoices?status=overdue&to=2026-10-17"]')).not.toBeNull();
   });
 
-  it("does not display the previous period's balances while a new period loads", async () => {
+  it("does not display the previous period's chart while a new period loads", async () => {
     await render();
     const originalFetch = globalThis.fetch;
     let release!: (response: Response) => void;
@@ -330,20 +336,19 @@ describe("dashboard UI with one server snapshot", () => {
       period.dispatchEvent(new Event("change", { bubbles: true }));
       await new Promise((resolve) => setTimeout(resolve, 20));
     });
-    expect(container.textContent).toContain("Načítání dat za vybrané období");
-    expect(container.textContent).not.toContain("1 340 000");
-    expect(
-      container.querySelector('[aria-label="Souhrn pohledávek"]'),
-    ).toBeNull();
+    expect(container.querySelector('[aria-label="Načítání grafu"]')).not.toBeNull();
+    expect(container.querySelector('[aria-label="Měsíční částky faktur"]')).toBeNull();
+    expect(container.textContent).not.toContain("z celkem 124");
+    expect(container.querySelector('[aria-label="Souhrn pohledávek"]')).not.toBeNull();
     await act(async () => {
       release(
         new Response(
-          JSON.stringify({ ...data, active_count: 1, overdue_count: 0 }),
+          JSON.stringify({ ...data, ...snapshotFields, active_count: 1, overdue_count: 0 }),
         ),
       );
       await new Promise((resolve) => setTimeout(resolve, 30));
     });
-    expect(container.textContent).toContain("1 faktur čeká");
+    expect(container.textContent).toContain("99 z celkem 100");
   });
 
   it("offers retry without presenting old data when the selected period fails", async () => {
@@ -368,9 +373,10 @@ describe("dashboard UI with one server snapshot", () => {
       await new Promise((resolve) => setTimeout(resolve, 30));
     });
     expect(container.querySelector('[role="alert"]')!.textContent).toContain(
-      "Přehled se nepodařilo aktualizovat",
+      "Graf se nepodařilo načíst",
     );
-    expect(container.textContent).not.toContain("1 340 000");
+    expect(container.querySelector('[aria-label="Měsíční částky faktur"]')).toBeNull();
+    expect(container.textContent).toContain("25 faktur čeká");
     vi.stubGlobal("fetch", originalFetch);
     await act(async () => {
       container
@@ -378,7 +384,7 @@ describe("dashboard UI with one server snapshot", () => {
         .click();
       await new Promise((resolve) => setTimeout(resolve, 30));
     });
-    expect(container.textContent).toContain("2 faktur čeká");
+    expect(container.textContent).toContain("99 z celkem 101");
   });
 
   it("refreshes every chart and counter together through workspace invalidation", async () => {
@@ -402,20 +408,51 @@ describe("dashboard UI with one server snapshot", () => {
     expect(container.querySelector('a[href="/reports"]')).not.toBeNull();
   });
 
-  it.each([false, true])("places KPIs first and prioritizes working lists on phones (mobile=%s)", async mobile => {
+  it("puts the cards first, then the work to do, the reminders and the chart", async () => {
+    await render();
+    const order = Array.from(container.querySelectorAll(
+      '[aria-label="Souhrn pohledávek"], #today-heading, #dashboard-invoices-heading, #dashboard-reminders-heading, #dashboard-trend-heading',
+    ), node => node.id || node.getAttribute("aria-label"));
+    expect(order).toEqual(["Souhrn pohledávek", "today-heading", "dashboard-invoices-heading", "dashboard-reminders-heading", "dashboard-trend-heading"]);
+    expect(container.textContent).not.toContain("Stav faktur");
+  });
+
+  it("gives viewers recent invoices without the task list", async () => {
+    state.role = "viewer";
+    await render();
+    expect(container.querySelector("#today-heading")).toBeNull();
+    expect(container.querySelector("#dashboard-invoices-heading")).not.toBeNull();
+  });
+
+  it.each([false, true])("shows finance cards, tasks and outlook from one request (mobile=%s)", async mobile => {
     vi.stubGlobal("matchMedia", (query: string) => ({
       matches: mobile && query === "(max-width: 767px)",
       addEventListener: vi.fn(),
       removeEventListener: vi.fn(),
     }));
-    await render();
-    const order = Array.from(container.querySelectorAll(
-      '[aria-label="Souhrn pohledávek"], [aria-label="Grafy faktur"], #dashboard-invoices-heading',
-    ), node => node.id || node.getAttribute("aria-label"));
-    expect(order).toEqual([
-      "Souhrn pohledávek",
-      ...(mobile ? ["dashboard-invoices-heading", "Grafy faktur"] : ["Grafy faktur", "dashboard-invoices-heading"]),
-    ]);
+    finance = {
+      org: "org", day: "2026-10-17", checkedAt: "2026-10-17T08:00:00Z", openings: { CZK: 48250000 }, payments: 0, review: 0, recurring: 0, editable: true,
+      accounts: [{ account: "123/0100", currency: "CZK", reason: "ok", through: "2026-10-16", closingMinor: 48250000, current: true }],
+      items: [{ id: "b1", direction: "out", name: "Dodavatel", number: "1", due: "2026-10-17", currency: "CZK", amount_minor: 1249000, kind: null, follow_on: null, revision: 1 }],
+    };
+    await render(data, snapshotFields, "org");
+    const order = Array.from(container.querySelectorAll("#today-heading, #outlook-heading, #dashboard-trend-heading"), node => node.id);
+    expect(order).toEqual(mobile ? ["today-heading", "dashboard-trend-heading", "outlook-heading"] : ["today-heading", "outlook-heading", "dashboard-trend-heading"]);
+    const cards = Array.from(container.querySelectorAll('[aria-label="Souhrn pohledávek"] article a'), node => node.textContent);
+    expect(cards).toEqual(["Na účtech", "Čeká na splatnost", "Po splatnosti", "Máte zaplatit"]);
+    expect(container.querySelector("article [data-money-main]")?.getAttribute("aria-label")).toBe("482 500,00 Kč".replaceAll(" ", "\u00a0"));
+    expect(container.querySelector('a[href="/invoices/received?bill=b1"]')).not.toBeNull();
+    expect(container.querySelector('a[href="/reports/finance"]')).not.toBeNull();
+    expect(urls.filter(url => url.startsWith("/api/pilot/finance"))).toHaveLength(1);
+  });
+
+  it("reports unverified finance data instead of an empty or zero state", async () => {
+    finance = null;
+    await render(data, snapshotFields, "org");
+    expect(container.textContent).toContain("Úkoly nelze ověřit");
+    expect(container.textContent).toContain("Finanční přehled nelze ověřit");
+    expect(container.textContent).toContain("Nedostupné");
+    expect(container.textContent).not.toContain("Dnes není co řešit");
   });
 
   it("retains the last successful balances when a background refresh fails and offers retry", async () => {
@@ -522,11 +559,11 @@ describe("dashboard UI with one server snapshot", () => {
         period.value = "3";
         period.dispatchEvent(new Event("change", { bubbles: true }));
       });
-      expect(container.textContent).toContain("Přehled se nepodařilo aktualizovat");
+      expect(container.textContent).toContain("Graf se nepodařilo načíst");
       failSnapshot = false;
       await act(async () => { await vi.advanceTimersByTimeAsync(10_000); });
-      expect(container.textContent).toContain("2 faktur čeká");
-      expect(container.textContent).not.toContain("Přehled se nepodařilo aktualizovat");
+      expect(container.textContent).toContain("99 z celkem 101");
+      expect(container.textContent).not.toContain("Graf se nepodařilo načíst");
       expect(urls.filter(url => url.startsWith("/api/dashboard?"))).toHaveLength(2);
     } finally { vi.useRealTimers(); }
   });

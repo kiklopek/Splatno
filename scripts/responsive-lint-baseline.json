@@ -1,8 +1,8 @@
 {
-  "total": 140,
+  "total": 126,
   "files": {
     "src/app/(onboarding)/onboarding/onboarding.module.css": 5,
-    "src/app/(workspace)/dashboard/dashboard-summary.module.css": 18,
+    "src/app/(workspace)/dashboard/dashboard-summary.module.css": 4,
     "src/app/(workspace)/invoices/[id]/invoice-detail.module.css": 6,
     "src/app/(workspace)/invoices/import/invoice-import.module.css": 3,
     "src/app/(workspace)/invoices/import/ocr-review.module.css": 3,

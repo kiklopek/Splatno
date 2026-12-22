@@ -23,34 +23,48 @@ export function dashboardReportRange(today: string, months: 3 | 6 | 12) {
   };
 }
 
-/** Disjoint display categories. Ambiguous bank payments are a separate entity. */
-export function dashboardStatusParts(
-  summary: DashboardData,
+/** Share of invoices that are fully paid. Never rounds up to 100 % while something is open. */
+export function dashboardPaidShare(
+  summary: Pick<DashboardData, "active_count">,
   paidCount: number | undefined,
 ) {
   if (
     paidCount === undefined ||
     !Number.isSafeInteger(paidCount) ||
     paidCount < 0 ||
-    summary.overdue_count < 0 ||
-    summary.active_count < summary.overdue_count
+    summary.active_count < 0
   )
     return null;
-  return [
-    { key: "paid", label: "Zaplaceno", count: paidCount, color: "#2b7753" },
-    {
-      key: "pending",
-      label: "Čeká na splatnost",
-      count: summary.active_count - summary.overdue_count,
-      color: "#edbe83",
-    },
-    {
-      key: "overdue",
-      label: "Po splatnosti",
-      count: summary.overdue_count,
-      color: "#d87570",
-    },
-  ];
+  const total = paidCount + summary.active_count;
+  if (!total) return null;
+  const percent = Math.round((paidCount / total) * 100);
+  return {
+    paid: paidCount,
+    total,
+    percent: paidCount < total ? Math.min(99, percent) : percent,
+  };
+}
+
+/** Two to four round steps that cover the highest column. */
+export function dashboardAxis(maximum: number, currency: string) {
+  const highest = Math.max(1, maximum);
+  let step = 1;
+  for (let power = 1; ; power *= 10) {
+    const fit = [1, 2, 2.5, 5].map((n) => n * power).find((n) => Number.isInteger(n) && n * 3 >= highest);
+    if (fit) { step = fit; break; }
+  }
+  const top = step * Math.ceil(highest / step);
+  const [unit, name] = top >= 1e9 ? [1e9, "mld. "] : top >= 1e6 ? [1e6, "mil. "] : top >= 1e4 ? [1e3, "tis. "] : [1, ""];
+  const symbol = new Intl.NumberFormat("cs-CZ", { style: "currency", currency })
+    .formatToParts(0).find((part) => part.type === "currency")!.value;
+  const format = new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 2 });
+  return {
+    top,
+    ticks: Array.from({ length: top / step + 1 }, (_, i) => ({
+      value: i * step,
+      label: i ? `${format.format((i * step) / unit)} ${name}${symbol}` : "0",
+    })),
+  };
 }
 
 export const dashboardMoney = (value: number, currency = "CZK") =>
@@ -171,20 +185,4 @@ export function dashboardComparisonRange(today: string) {
     current: { from: shift(-29), to: today },
     previous: { from: shift(-59), to: shift(-30) },
   };
-}
-export function dashboardCountChange(
-  current: number | undefined,
-  previous: number | undefined,
-) {
-  if (
-    current === undefined ||
-    previous === undefined ||
-    !Number.isSafeInteger(current) ||
-    !Number.isSafeInteger(previous) ||
-    current < 0 ||
-    previous < 0
-  )
-    return undefined;
-  if (previous === 0) return current === 0 ? 0 : null;
-  return ((current - previous) / previous) * 100;
 }

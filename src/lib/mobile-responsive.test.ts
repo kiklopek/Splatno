@@ -50,10 +50,11 @@ describe("mobile application layout", () => {
     expect(dashboardCss).toMatch(/\.invoiceTable\s*\{[^}]*overflow:\s*visible/);
     // The user explicitly requested scrolling within upcoming reminders.
     expect(dashboardCss).toMatch(/\.companyReminderList\s*\{[^}]*overflow-y:\s*auto/);
-    expect(dashboardCss).toContain("minmax(min-content");
-    expect(dashboardCss).toContain(
-      "(min-width: 1440px) and (min-height: 900px)",
+    // Rows fill the screen but never get shorter than their content.
+    const overviewCss = source(
+      "src/app/(workspace)/dashboard/overview.module.css",
     );
+    expect(overviewCss).toMatch(/grid-template-rows:\s*minmax\(min-content/);
   });
 
   it("keeps the dashboard card headings in normal flow with container-based narrow layouts", () => {

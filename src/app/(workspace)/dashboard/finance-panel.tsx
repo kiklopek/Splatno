@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import useSWR, { useSWRConfig } from "swr";
+import { useSWRConfig } from "swr";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api-client";
 import { confirmAction } from "@/lib/confirm-action";
@@ -10,6 +10,7 @@ import {
   type Scenario,
   type CashItem,
 } from "@/lib/pilot/forecast";
+import { useFinance } from "./use-finance";
 import s from "./finance-panel.module.css";
 
 const billHref = (id: string) => ({
@@ -138,130 +139,17 @@ function BalanceChart({
   );
 }
 
-/** Links to existing pages only. Nothing here changes money or sends messages. */
-function TodayTasks({ snapshot }: { snapshot: FinanceSnapshot }) {
-  const { items, day, review, payments, recurring, accounts } = snapshot;
-  const bills = items
-    .filter((row) => row.direction === "out" && row.due <= day)
-    .sort((a, b) => a.due.localeCompare(b.due));
-  const late = items.filter((row) => row.direction === "in" && row.due < day);
-  const agreed = late.filter(
-    (row) =>
-      row.kind === "dispute" ||
-      (row.kind === "promise" && !!row.follow_on && row.follow_on >= day),
-  ).length;
-  const unverified = accounts.filter(
-    (account) => !account.current || account.closingMinor === null,
-  );
-  const clear =
-    !review &&
-    !payments &&
-    !bills.length &&
-    !late.length &&
-    recurring === 0 &&
-    !unverified.length &&
-    accounts.length > 0;
-  return (
-    <section className={s.today} aria-labelledby="today-heading">
-      <h3 id="today-heading">Co dnes vyřešit</h3>
-      {clear && <p>Dnes není co řešit. Výpisy, platby i splatnosti jsou v pořádku.</p>}
-      <ul>
-        {!accounts.length && (
-          <li>
-            <Link href="/settings">Doplnit bankovní účet →</Link>
-          </li>
-        )}
-        {unverified.map((account) => (
-          <li key={account.account + account.currency}>
-            <Link href="/invoices/payments">
-              Doplnit výpis: {account.account} · {account.currency} →
-            </Link>
-            <small>{account.reason}</small>
-          </li>
-        ))}
-        {review > 0 && (
-          <li>
-            <Link href="/invoices/payments">
-              Zkontrolovat výpisy ({review}) →
-            </Link>
-          </li>
-        )}
-        {payments > 0 && (
-          <li>
-            <Link href="/invoices/payments/archive?scope=review">
-              Vyřešit platby ({payments}) →
-            </Link>
-          </li>
-        )}
-        {bills.slice(0, 3).map((row) => (
-          <li key={row.id}>
-            <Link href={billHref(row.id)}>
-              Zaplatit {row.name} · {row.number} →
-            </Link>
-            <small>
-              {value(row.amount_minor, row.currency)} ·{" "}
-              {row.due === day ? "splatné dnes" : `splatné ${date(row.due)}`}
-            </small>
-          </li>
-        ))}
-        {bills.length > 3 && (
-          <li>
-            <Link href="/invoices/received">
-              Další přijaté faktury k úhradě ({bills.length - 3}) →
-            </Link>
-          </li>
-        )}
-        {late.length > 0 && (
-          <li>
-            <Link href="/reports/pilot">
-              Projít pohledávky po splatnosti ({late.length}) →
-            </Link>
-            {agreed > 0 && <small>Z toho s příslibem nebo sporem: {agreed}</small>}
-          </li>
-        )}
-        {recurring === null ? (
-          <li>
-            <Link href="/invoices/recurring">
-              Opakované faktury se nepodařilo ověřit →
-            </Link>
-          </li>
-        ) : (
-          recurring > 0 && (
-            <li>
-              <Link href="/invoices/recurring">
-                Vystavit opakované faktury ({recurring}) →
-              </Link>
-            </li>
-          )
-        )}
-      </ul>
-    </section>
-  );
-}
-
 export function FinancePanel({ org }: { org: string }) {
-  const { data, error, mutate } = useSWR<FinanceSnapshot>(
-    "/api/pilot/finance?org=" + encodeURIComponent(org),
-    (url) => apiFetch(url),
-    { refreshInterval: 120000, keepPreviousData: false },
-  );
-  if (error || (data && data.org !== org))
+  const { snapshot, failed, reload } = useFinance(org);
+  if (failed)
     return (
-      <section data-finance className={s.panel} role="alert">
+      <section className={s.panel} role="alert">
         Finanční přehled nelze ověřit.{" "}
-        <button onClick={() => void mutate()}>Zkusit znovu</button>
+        <button onClick={() => void reload()}>Zkusit znovu</button>
       </section>
     );
-  if (!data) return <p data-finance role="status">Ověřuji výpisy a doklady…</p>;
-  return (
-    <FinanceView
-      key={org}
-      snapshot={data}
-      reload={async () => {
-        await mutate();
-      }}
-    />
-  );
+  if (!snapshot) return <p role="status">Ověřuji výpisy a doklady…</p>;
+  return <FinanceView key={org} snapshot={snapshot} reload={reload} />;
 }
 
 export function FinanceView({
@@ -397,10 +285,10 @@ export function FinanceView({
       </Link>
     );
   return (
-    <section data-finance className={s.panel} aria-labelledby="finance-heading">
+    <section className={s.panel} aria-labelledby="finance-heading">
       <div className={s.head}>
         <div>
-          <h2 id="finance-heading">Finance firmy</h2>
+          <h2 id="finance-heading">Zůstatky a závazky</h2>
           <small>
             Stav k {date(day)} · načteno{" "}
             {new Date(snapshot.checkedAt).toLocaleTimeString("cs-CZ", {
@@ -426,7 +314,6 @@ export function FinanceView({
         <Link href="/invoices/received">Přijaté faktury →</Link>
         <Link href="/reports/pilot">Denní kontrola →</Link>
       </div>
-      <TodayTasks snapshot={snapshot} />
       <div className={s.stats}>
         <div>
           <span>Na účtech</span>

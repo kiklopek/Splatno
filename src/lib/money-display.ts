@@ -28,13 +28,16 @@ export function compactMoneyLabel(value: number, currency = "CZK") {
 }
 
 /** Ordered fitting alternatives; source amounts and exported values remain exact. */
-export function responsiveMoneyOptions(value: number, currency = "CZK"): string[] {
+export function responsiveMoneyOptions(value: number, currency = "CZK", whole = false): string[] {
   const exact = exactMoney(value, currency);
   if (!Number.isFinite(value) || Math.abs(value) < 1000) return [exact];
   const symbol = new Intl.NumberFormat("cs-CZ", { style: "currency", currency })
     .formatToParts(0).find(part => part.type === "currency")?.value ?? currency;
   const units = [[1e12, "bil."], [1e9, "mld."], [1e6, "mil."], [1e3, "tis."]] as const;
   const options = [exact];
+  // Dropping ",00" loses nothing, so it comes before any rounding.
+  if (whole && Number.isInteger(value))
+    options.push(new Intl.NumberFormat("cs-CZ", { style: "currency", currency, maximumFractionDigits: 0 }).format(value));
   for (const precision of [3, 2, 1, 0]) {
     // Promote when rounding would otherwise say 1 000 tis./mil./mld.
     const [divisor, unit] = units.find(([scale]) => Math.abs(value) >= scale - .5 * scale / 10 ** precision) ?? units[3];

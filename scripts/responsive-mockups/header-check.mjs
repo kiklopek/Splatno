@@ -3,7 +3,7 @@
 import { chromium } from "@playwright/test";
 import { startHarness, installNetwork } from "../responsive-audit/harness.mjs";
 import { fixtures, NOW } from "../responsive-audit/fixtures.mjs";
-const routes = ["/dashboard", "/invoices", "/invoices/detail", "/invoices/new", "/invoices/create", "/invoices/import", "/invoices/received", "/invoices/recurring", "/invoices/payments", "/invoices/archive", "/invoices/payments/archive", "/customers", "/customers/detail", "/reminders", "/settings/email-template", "/reports", "/reports/pilot", "/settings", "/notifications", "/predplatne"];
+const routes = ["/dashboard", "/invoices", "/invoices/detail", "/invoices/new", "/invoices/create", "/invoices/import", "/invoices/received", "/invoices/recurring", "/invoices/payments", "/invoices/archive", "/invoices/payments/archive", "/customers", "/customers/detail", "/reminders", "/settings/email-template", "/reports", "/reports/finance", "/reports/pilot", "/settings", "/notifications", "/predplatne"];
 const sizes = process.argv.slice(2).map(Number).filter(Boolean);
 const widths = sizes.length ? sizes : [390, 1024, 1470, 1920];
 const browser = await chromium.launch({ executablePath: process.env.PLAYWRIGHT_CHROMIUM || undefined });

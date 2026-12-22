@@ -17,7 +17,7 @@ const flag = (k) => process.argv.includes(`--${k}`);
 const WORKSPACE = [
   "/dashboard", "/invoices", "/invoices/detail", "/invoices/new", "/invoices/create", "/invoices/import",
   "/invoices/received", "/invoices/recurring", "/invoices/payments", "/invoices/archive", "/invoices/payments/archive",
-  "/customers", "/customers/detail", "/reminders", "/settings/email-template", "/reports", "/reports/pilot",
+  "/customers", "/customers/detail", "/reminders", "/settings/email-template", "/reports", "/reports/finance", "/reports/pilot",
   "/settings", "/notifications", "/predplatne",
 ];
 const PUBLIC = ["/login", "/register", "/forgot-password", "/reset-password", "/mfa", "/pozvanka/audit", "/onboarding", "/podminky", "/ochrana-osobnich-udaju"];

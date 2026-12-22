@@ -6,14 +6,13 @@
   --dash-brand: #216444;
   position: relative;
   z-index: 1;
-  display: block;
-  width: calc(100% - 244px);
+  display: flex;
+  flex-direction: column;
   max-width: none;
   min-width: 0;
   height: auto;
   min-height: 100dvh;
-  margin: 0 0 0 244px;
-  padding: 18px 48px 110px 41px;
+  padding: 20px max(var(--page-gutter), env(safe-area-inset-right)) var(--page-gutter) max(var(--page-gutter), env(safe-area-inset-left));
   overflow: visible;
   color: var(--dash-ink);
   font-family: "Splatno Dashboard Inter", Inter, "Segoe UI", sans-serif;
@@ -30,8 +29,7 @@
   height: 19px;
   flex-shrink: 0;
 }
-.page :is(a, button, input, select, summary):focus-visible,
-.month:focus-visible {
+.page :is(a, button, input, select, summary):focus-visible {
   outline: 2px solid #2b7753;
   outline-offset: 3px;
 }
@@ -46,303 +44,57 @@
   white-space: nowrap;
   border: 0;
 }
-.topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 12px;
-  min-height: 44px;
-  margin-bottom: 32px;
-}
-.search {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  width: min(405px, 45%);
-  min-width: 0;
-  padding: 0 14px;
-  border: 1px solid #e1e6e3;
-  border-radius: 10px;
-  background: #ffffffdf;
-  color: #677480;
-}
-.page .search input {
-  width: 100%;
-  min-width: 0;
-  height: 42px;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: var(--dash-ink);
-  font: inherit;
-  font-size: 12px;
-  box-shadow: none;
-}
-.page .search input:focus {
-  outline: none;
-}
-.search:focus-within {
-  outline: 2px solid #2b7753;
-  outline-offset: 2px;
-}
-.search .searchSubmit {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  min-width: 0;
-  min-height: 0;
-  padding: 0;
-  clip-path: inset(50%);
-  overflow: hidden;
-  border: 0;
-}
-.search .searchSubmit:focus-visible {
-  position: static;
-  width: 36px;
-  height: 42px;
-  min-width: 36px;
-  clip-path: none;
-  background: #edf4ef;
-  color: var(--dash-brand);
-}
-.topbar :global(.dashboard-actions) {
-  position: relative;
-  top: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-  width: auto;
-  margin: 0;
-  padding: 0;
-  background: none;
-}
-.primaryButton,
-.secondaryButton {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  min-height: 44px;
-  padding: 10px 16px;
-  border: 1px solid var(--dash-line);
-  border-radius: 10px;
-  font-size: 13px;
-  font-weight: 600;
-  line-height: 1.4;
-  text-decoration: none;
-}
-.primaryButton {
-  color: #fff;
-  background: linear-gradient(115deg, #286e4a, #247049);
-  border-color: #276e4b;
-  box-shadow: 0 4px 12px #1e573016 !important;
-}
-.primaryButton:hover {
-  background: #1c583c;
-  color: #fff;
-}
-.secondaryButton {
-  color: #172b23;
-  background: #ffffffec;
-}
-.secondaryButton svg {
-  color: #236445;
-}
-.secondaryButton:hover {
-  background: #edf5ef;
-}
 .heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 24px;
-  margin: 0 10px 28px 12px;
-}
-.heading > div {
-  min-width: 0;
+  margin: 0 0 var(--stack);
 }
 .heading .date {
-  margin: 0 0 8px;
-  font-size: 13px;
-  line-height: 16px;
+  margin: 0 0 2px;
   color: #69747e;
+  font-size: 13px;
+  line-height: 18px;
 }
 .heading .date::first-letter {
   text-transform: uppercase;
 }
-.page h1 {
-  margin: 0 0 6px;
-  font-size: 36px;
+.page.page .heading h1 {
+  margin: 0;
+  color: #101b20;
+  font-size: var(--text-title);
   font-weight: 750;
   line-height: 1.2;
-  letter-spacing: -1px;
-  color: #101b20;
+  letter-spacing: -0.03em;
   overflow-wrap: anywhere;
 }
 .heading p {
-  margin: 0;
+  margin: 2px 0 0;
   color: #69747e;
-  font-size: 16px;
-  line-height: 24px;
-}
-.headingActions {
-  display: flex;
-  align-items: flex-end;
-  flex-shrink: 0;
-}
-.periodControl {
-  position: relative;
-  display: flex;
-  min-width: 0;
-  color: #23312c;
-  font-size: var(--workspace-text-input, 16px);
-}
-.periodControl > svg {
-  position: absolute;
-  left: 12px;
-  top: 10px;
-  width: 16px;
-  height: 16px;
-  pointer-events: none;
-}
-.periodControl select {
-  min-height: 38px;
-  max-width: 100%;
-  width: 194px;
-  padding: 8px 24px 8px 36px;
-  border: 1px solid var(--dash-line);
-  border-radius: 10px;
-  background: #ffffffdc;
-  color: inherit;
-  font: inherit;
-}
-.metrics {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
-  margin-bottom: 14px;
-}
-.metric {
-  position: relative;
-  display: flex;
-  align-items: flex-start;
-  gap: 20px;
-  min-width: 0;
-  min-height: 134px;
-  padding: 18px;
-  border: 1px solid var(--dash-line);
-  border-radius: 10px;
-  background: #ffffffeb;
-  box-shadow: 0 4px 22px #28493004 !important;
-}
-.metric[data-tone="waiting"] {
-  background: #fffbf7ee;
-}
-.metric[data-tone="overdue"] {
-  background: #fff7f8ed;
-}
-.metricIcon {
-  display: grid;
-  place-items: center;
-  width: 50px;
-  height: 50px;
-  flex: 0 0 50px;
-  border-radius: 50%;
-  background: #e7f1eb;
-  color: #216245;
-}
-.metricIcon svg {
-  width: 26px;
-  height: 26px;
-}
-.metric[data-tone="waiting"] .metricIcon {
-  color: #d56a0f;
-  background: #fcf0e3;
-}
-.metric[data-tone="overdue"] .metricIcon {
-  color: #ce4343;
-  background: #fce9e9;
-}
-.metricBody {
-  min-width: 0;
-  padding-top: 4px;
-}
-.metricLabel {
-  display: block;
-  color: #15231f;
   font-size: 14px;
   line-height: 20px;
-  font-weight: 550;
-  text-decoration: none;
 }
-.metricValue {
-  display: block;
-  min-height: 43px;
-  margin: 6px 0 2px;
-  color: #13241e;
-  font-size: 36px;
-  line-height: 43px;
-  font-weight: 750;
-  letter-spacing: -0.8px;
-  font-variant-numeric: tabular-nums;
-  overflow-wrap: anywhere;
+@media (max-width: 1023px) {
+  .page.page {
+    padding-top: calc(var(--mobile-navigation-height, 72px) + 16px + env(safe-area-inset-top));
+    padding-bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+  }
 }
-.metric[data-tone="waiting"] .metricValue {
-  color: #ce5d0e;
+@media (max-width: 767px) {
+  .page.page > [data-workspace-topbar] { margin: 0 0 12px; }
+  .heading p:not(.date) { display: none; }
+  .page.page .heading h1 { font-size: 24px; }
 }
-.metric[data-tone="overdue"] .metricValue {
-  color: #c13e3f;
+@media (min-width: 1024px) and (max-height: 899px) {
+  .page.page { --workspace-content-top: 24px; padding-bottom: 16px; }
+  .page.page > [data-workspace-topbar] { top: 0; margin-bottom: 12px; }
 }
-.metric[data-tone="paid"] .metricValue {
-  color: #155539;
-}
-.metricDetail {
-  font-size: 13px;
-  line-height: 20px;
-  font-weight: 550;
-  overflow-wrap: anywhere;
-}
-.metricBody > small {
-  display: block;
-  margin-top: 5px;
-  color: #738077;
-  font-size: 12px;
-  line-height: 18px;
-}
-.currencyTotals {
-  container-type: inline-size;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  font-variant-numeric: tabular-nums;
-}
-.currencyTotals > div {
-  max-width: 100%;
-  overflow-wrap: anywhere;
-}
-.metricRetry {
-  grid-column: 1 / -1;
-}
-.charts,
-.lists {
-  display: grid;
-  grid-template-columns: minmax(0, 755fr) minmax(0, 434fr);
-  align-items: stretch;
-  gap: 12px;
-  margin-bottom: 14px;
-}
+
 .card {
   position: relative;
   container-type: inline-size;
   min-width: 0;
   padding: 20px;
   border: 1px solid var(--dash-line);
-  border-radius: 10px;
-  background: #fffffff0;
+  border-radius: 16px;
+  background: #fff;
   box-shadow: 0 4px 22px #28493003 !important;
 }
 .cardHeader {
@@ -376,283 +128,6 @@
   color: #748078;
   font-size: 12px;
   line-height: 18px;
-}
-.chartControls {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  min-width: 0;
-}
-.chartControls select {
-  width: 100%;
-  min-width: 0;
-  height: 28px;
-  padding: 0 20px 0 8px;
-  border: 1px solid var(--dash-line);
-  border-radius: 6px;
-  background: #fff;
-  color: #58665c;
-  font-size: 12px;
-}
-.chartLegend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 20px;
-  margin: 0;
-  color: #6e7982;
-  font-size: 13px;
-  line-height: 18px;
-}
-.chartLegend > span {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-.chartLegend i {
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-}
-.legendPaid {
-  background: #307951;
-}
-.legendIssued {
-  background: #b3d3bf;
-}
-.barChart {
-  display: flex;
-  gap: 12px;
-  height: 122px;
-  min-height: 118px;
-  margin: 20px 0 0;
-}
-
-.bars {
-  display: flex;
-  flex: 1;
-  gap: 8px;
-  min-width: 0;
-}
-.month {
-  position: relative;
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  min-width: 0;
-  gap: 6px;
-  color: #7b838b;
-  font-size: 12px;
-  line-height: 16px;
-  text-align: center;
-}
-.barTrack {
-  position: relative;
-  flex: 1;
-  min-width: 0;
-  border-bottom: 1px solid #e5ebe7;
-  background: repeating-linear-gradient(
-    to top,
-    transparent 0,
-    transparent calc(25% - 1px),
-    #f0f3f1 calc(25% - 1px),
-    #f0f3f1 25%
-  );
-}
-.issuedBar,
-.paidBar {
-  position: absolute;
-  bottom: 0;
-  width: min(24px, 44%);
-  min-width: 1px;
-  border-radius: 3px 3px 0 0;
-}
-.issuedBar {
-  left: 5%;
-  background: linear-gradient(#b9d6c4, #a4c8b1);
-}
-.paidBar {
-  right: 5%;
-  background: linear-gradient(#39815c, #286a49);
-}
-.chartTooltip {
-  display: none;
-  position: absolute;
-  z-index: 4;
-  bottom: 30px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: max-content;
-  max-width: 240px;
-  padding: 10px 12px;
-  border-radius: 10px;
-  background: #203e2d;
-  color: #fff;
-  font-size: 12px;
-  text-align: left;
-  box-shadow: 0 4px 18px #183d2b22;
-  pointer-events: none;
-}
-.chartTooltip > span,
-.chartTooltip > strong {
-  display: block;
-  line-height: 1.6;
-}
-.month:is(:hover, :focus) .chartTooltip {
-  display: block;
-}
-.month:first-child .chartTooltip {
-  left: 0;
-  transform: none;
-}
-.month:last-child .chartTooltip {
-  left: auto;
-  right: 0;
-  transform: none;
-}
-.chartTable {
-  margin: 14px 0 0;
-  font-size: 12px;
-}
-.chartTable summary {
-  width: fit-content;
-  color: #52715e;
-  cursor: pointer;
-}
-.page .chartTable table {
-  width: 100%;
-  margin-top: 12px;
-  table-layout: fixed;
-}
-.page .chartTable th,
-.page .chartTable td {
-  padding: 7px 4px;
-  overflow-wrap: anywhere;
-  white-space: normal;
-  font-size: 12px;
-}
-.page .chartTable caption {
-  padding-block: 10px;
-  color: var(--dash-muted);
-  text-align: left;
-}
-.statusChart {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 20px;
-  min-height: 148px;
-}
-@container (min-width: 351px) {
-  .statusChart {
-    padding-inline-start: 32px;
-  }
-}
-.donut {
-  display: grid;
-  place-items: center;
-  width: 148px;
-  aspect-ratio: 1;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--donut-background);
-}
-.donut > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 72%;
-  height: 72%;
-  border-radius: 50%;
-  background: #fff;
-}
-.donut strong {
-  max-width: 90%;
-  color: #152320;
-  font-size: 30px;
-  line-height: 36px;
-  font-weight: 750;
-  letter-spacing: -0.8px;
-  overflow-wrap: anywhere;
-  text-align: center;
-}
-.donut span {
-  color: #77817e;
-  font-size: 12px;
-}
-.statusLegendWrap {
-  flex: 1;
-  min-width: 0;
-}
-.statusLegend {
-  margin: 0;
-  font-size: 13px;
-}
-@container (min-width: 351px) {
-  .statusChart .statusLegend {
-    width: fit-content;
-    max-width: 100%;
-    margin-inline-start: auto;
-  }
-  .statusChart .statusLegend > div {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) max-content;
-    column-gap: 16px;
-  }
-}
-.statusLegend > div {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-  padding: 6px 0;
-}
-.statusLegend dt {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  color: #707b83;
-  line-height: 18px;
-}
-.statusLegend dt i {
-  width: 9px;
-  height: 9px;
-  flex: 0 0 9px;
-  border-radius: 50%;
-}
-.statusLegend dd {
-  display: flex;
-  flex-shrink: 0;
-  gap: 12px;
-  margin: 0;
-  color: #18271f;
-  font-variant-numeric: tabular-nums;
-}
-.statusLegend dd > span {
-  width: 34px;
-  color: #7d858d;
-  font-size: 12px;
-  text-align: right;
-}
-.chartFootnote {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #6e7a80;
-  font-size: 12px;
-  line-height: 18px;
-  text-decoration: none;
-}
-.statusLegendWrap .chartFootnote {
-  padding: 6px 0;
-}
-.chartFootnote strong {
-  margin-left: auto;
-  color: #233f2d;
-}
-.chartFootnote svg {
-  width: 13px;
-  height: 13px;
 }
 .textLink {
   display: inline-flex;
@@ -757,8 +232,7 @@
   align-items: center;
   gap: 4px;
 }
-.status,
-.partial {
+.status {
   display: inline-block;
   max-width: 100%;
   padding: 3px 7px;
@@ -780,10 +254,6 @@
 .status[data-status="cancelled"] {
   background: #edf1ee;
   color: #66766c;
-}
-.partial {
-  background: #edf5f2;
-  color: #3a7068;
 }
 .invoiceCards {
   display: none;
@@ -848,102 +318,6 @@
   text-align: right;
   font-size: 12px;
 }
-.reminderList {
-  overflow: visible;
-}
-.reminderItem {
-  display: flex;
-  align-items: flex-start;
-  gap: 8px;
-  position: relative;
-  padding: 6px 8px;
-  color: inherit;
-  text-decoration: none;
-  border-bottom: 1px dashed var(--dash-line);
-}
-.reminderItem:hover {
-  background: #f6faf7;
-}
-.reminderItem[data-next="true"] {
-  border-radius: 10px;
-  background: #edf5ef;
-  border-bottom: 0;
-  margin-bottom: 5px;
-}
-.reminderItem > i {
-  display: block;
-  flex: 0 0 8px;
-  width: 8px;
-  height: 8px;
-  margin-top: 5px;
-  border-radius: 50%;
-  background: #8eb49c;
-}
-.reminderItem[data-next="true"] > i {
-  background: #26704a;
-}
-.reminderItem > div {
-  min-width: 0;
-  flex: 1;
-  overflow-wrap: anywhere;
-}
-.reminderItem strong {
-  display: block;
-  color: #203b2b;
-  font-size: 13px;
-  line-height: 18px;
-  font-weight: 600;
-}
-.reminderItem span,
-.reminderItem p,
-.reminderItem small {
-  display: block;
-  color: #77837c;
-  font-size: 12px;
-  line-height: 18px;
-  margin: 0;
-}
-.reminderMeta {
-  display: flex !important;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: 0 8px;
-}
-.reminderItem > svg {
-  width: 14px;
-  height: 14px;
-  margin: 3px 0;
-  color: #799b85;
-}
-.today {
-  display: inline;
-  color: #356c47;
-  font-size: 12px;
-}
-.reminderFooter {
-  display: flex;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 6px;
-}
-.reminderFooter :is(a, button) {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  padding: 3px 0;
-  min-height: 26px;
-  border: 0;
-  background: none;
-  color: #286a49;
-  font: inherit;
-  font-size: 12px;
-  text-decoration: none;
-}
-.reminderFooter svg {
-  width: 14px;
-  height: 14px;
-}
 .sectionError {
   display: flex;
   flex-wrap: wrap;
@@ -973,7 +347,6 @@
   color: var(--state-error, #932e30);
   font-size: 12px;
 }
-.skeleton,
 .chartSkeleton {
   display: block;
   border-radius: 10px;
@@ -981,23 +354,10 @@
   background-size: 200% 100%;
   animation: shimmer 1.8s ease-in-out infinite;
 }
-.skeleton {
-  width: 72px;
-  max-width: 100%;
-  height: 34px;
-  margin-block: 4px;
-}
 .chartSkeleton {
   min-height: 140px;
   margin-top: 16px;
 }
-.unavailable {
-  font-size: 15px;
-  color: #8a7460;
-  font-weight: 500;
-  letter-spacing: 0;
-}
-.emptyChart,
 .emptyList {
   display: grid;
   place-items: center;
@@ -1049,60 +409,8 @@
     flex-wrap: wrap;
   }
 }
-@container (max-width: 350px) {
-  .statusChart {
-    flex-direction: column;
-  }
-  .statusLegendWrap {
-    width: 100%;
-  }
-}
 @media (min-width: 1440px) and (min-height: 900px) {
-  .page.page {
-    --height-progress: clamp(0px, calc(100dvh - 900px), 124px);
-    --chart-reduction: clamp(0px, calc((100dvh - 900px) * 0.3), 56px);
-    display: grid;
-    padding: 18px 48px 22px 41px;
-    gap: 12px;
-    grid-template-rows:
-      max-content max-content var(--finance-row,) max-content
-      minmax(min-content, calc(218px + (100dvh - 900px) * 0.4 - var(--chart-reduction)))
-      minmax(min-content, 1fr);
-  }
-  .page > [data-workspace-topbar],
-  .heading,
-  .metrics,
-  .charts,
-  .lists {
-    margin-bottom: 0;
-  }
-  .topbar :global(.dashboard-actions) {
-    margin-right: 0;
-  }
-  .heading {
-    margin: calc(4px + var(--height-progress) * 0.17742 + var(--chart-reduction) / 2) 10px
-      calc(4px + var(--height-progress) * 0.09677 + var(--chart-reduction) / 2) 12px;
-  }
-  .page h1 {
-    font-size: calc(32px + var(--height-progress) * 0.03226);
-  }
-  .heading p:not(.date) {
-    font-size: calc(14px + var(--height-progress) * 0.01613);
-    line-height: calc(20px + var(--height-progress) * 0.03226);
-  }
-  .heading .date {
-    margin-bottom: calc(4px + var(--height-progress) * 0.03226);
-  }
-  .page h1 {
-    margin-bottom: calc(4px + var(--height-progress) * 0.01613);
-  }
-  .metrics {
-    grid-template-columns: 302fr 280fr 283fr 294fr;
-  }
-  .metricBody > small,
-  .charts .cardHeader p,
-  .page .invoiceTable td small,
-  .invoiceTable .partial {
+  .page .invoiceTable td small {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -1113,203 +421,16 @@
     white-space: nowrap;
     border: 0;
   }
-  .charts > .card {
-    display: flex;
-    flex-direction: column;
-  }
-  .charts .cardHeader {
-    margin-bottom: 10px;
-  }
-  .barChart {
-    flex: 1;
-    min-height: 94px;
-    height: auto;
-  }
-  .chartTable {
-    margin: 0;
-  }
-  .chartTable summary {
-    position: absolute;
-    top: 24px;
-    right: 86px;
-    font-size: 12px;
-    line-height: 18px;
-  }
-  .statusChart {
-    flex: 1;
-  }
-  .lists > .card {
-    min-height: 314px;
-  }
-  .lists > aside {
-    min-height: 322px;
-  }
-  .reminderFooter {
-    padding-right: 85px;
-  }
-  .reminderItem:last-child {
-    padding-right: 85px;
-  }
-}
-@media (min-width: 1440px) and (min-height: 900px) and (max-height: 959px) {
-  .card {
-    padding-block: 16px;
-  }
-  .metric {
-    padding-block: 16px;
-  }
-  .metricIcon {
-    width: 44px;
-    height: 44px;
-    flex-basis: 44px;
-  }
-  .metric {
-    gap: 12px;
-  }
-  .donut {
-    width: 132px;
-  }
-  .reminderItem {
-    padding-block: 5px;
-  }
-}
-@media (max-width: 1439px) {
-  .lists {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .topbar {
-    margin-bottom: 28px;
-  }
-}
-@media (min-width: 1024px) and (max-width: 1199px) {
-  .page.page {
-    margin-left: 220px;
-    width: calc(100% - 220px);
-    padding-inline: 24px;
-  }
-}
-@media (max-width: 1279px) {
-  .metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .search {
-    width: min(405px, 100%);
-  }
-  .heading {
-    margin-inline: 0;
-  }
-  .page h1 {
-    font-size: 32px;
-  }
-}
-@media (max-width: 1023px) {
-  .page.page {
-    width: 100%;
-    margin: calc(72px + env(safe-area-inset-top)) 0 0;
-    padding: 24px 24px 90px;
-    min-height: calc(100dvh - 72px);
-  }
-  .search {
-    flex: 1 1 250px;
-  }
-  .reminderFooter :is(a, button) {
-    min-height: 44px;
-  }
-  .chartControls select {
-    height: 44px;
-  }
-}
-@media (max-width: 899px) {
-  .charts {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .heading {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 16px;
-  }
-  .statusChart {
-    max-width: 480px;
-    margin-inline: auto;
-  }
 }
 @media (max-width: 599px) {
-  .page.page {
-    padding: 20px 16px 90px;
-  }
-  .topbar {
-    gap: 12px;
-  }
-  .search {
-    width: 100%;
-    flex-basis: 100%;
-  }
-  .topbar :global(.dashboard-actions) {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    width: 100%;
-    gap: 8px;
-  }
-  .primaryButton,
-  .secondaryButton {
-    padding-inline: 8px;
-    gap: 6px;
-    font-size: 12px;
-  }
-  .primaryButton svg,
-  .secondaryButton svg {
-    width: 16px;
-    height: 16px;
-  }
-  .page h1 {
-    font-size: 29px;
-  }
-  .heading p {
-    font-size: 14px;
-    line-height: 22px;
-  }
-  .metric {
-    gap: 12px;
-    padding: 16px;
-  }
-  .metricIcon {
-    width: 42px;
-    height: 42px;
-    flex-basis: 42px;
-  }
-  .metricValue {
-    font-size: 32px;
-  }
-  .card {
-    padding: 20px 16px;
-  }
-  .page h2 {
-    font-size: 18px;
-  }
-  .bars {
-    gap: 4px;
-  }
-
-  .month {
-    font-size: 12px;
-  }
   .cardHeader {
     flex-wrap: wrap;
   }
   .reminderHeader {
     flex-wrap: nowrap;
   }
-  .chartTooltip {
-    max-width: 210px;
-  }
-}
-@media (max-width: 429px) {
-  .metrics {
-    grid-template-columns: minmax(0, 1fr);
-  }
 }
 @media (prefers-reduced-motion: reduce) {
-  .skeleton,
   .chartSkeleton {
     animation: none;
   }
@@ -1322,31 +443,13 @@
     display: block;
     min-height: 0;
   }
-  .page > [data-workspace-topbar],
-  .headingActions {
+  .page > [data-workspace-topbar] {
     display: none;
-  }
-  .charts,
-  .lists {
-    display: block;
   }
   .card {
     break-inside: avoid;
     margin-bottom: 14px;
   }
-}
-
-@media (min-width: 1440px) and (min-height: 900px) {
-  .lists {
-    align-items: start;
-  }
-}
-.issuedBar,
-.paidBar {
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
-  width: min(24px, 76%);
 }
 /* Align the table's reading columns and period control with the reference. */
 .page .invoiceTable th:nth-child(1) {
@@ -1369,106 +472,14 @@
   text-align: center;
   font-weight: 700;
 }
-.secondaryButton {
-  padding-inline: 12px;
-}
-@media (min-width: 1440px) and (min-height: 900px) {
-  .headingActions {
-    position: relative;
-    top: 12px;
-  }
-  .lists > .card {
-    padding-top: 18px;
-    padding-bottom: 16px;
-  }
-  .lists .cardHeader {
-    margin-bottom: 10px;
-  }
-  .lists .reminderHeader {
-    margin-bottom: 6px;
-  }
-  .lists > aside.card {
-    min-height: 322px;
-  }
-}
 /* Three disjoint current-state stacks; values come from existing report filters. */
-.legendPending {
-  background: #f8bd7d;
-}
-.legendOverdue {
-  background: #e66a65;
-}
-.paidBar,
-.pendingBar,
-.overdueBar {
-  position: absolute;
-  left: 50%;
-  right: auto;
-  transform: translateX(-50%);
-  width: min(24px, 76%);
-  min-width: 1px;
-  border-radius: 2px 2px 0 0;
-}
-.pendingBar {
-  background: linear-gradient(#ffd1a0, #f2b773);
-}
-.overdueBar {
-  background: linear-gradient(#ed827b, #df625d);
-}
 
 /* Reference detail pass: preserve the verified grid, refine its contents. */
-.card,
-.metric {
+.card {
   border-color: #e9eeeb66;
   background: #ffffffed;
   box-shadow: 0 4px 24px #234d3002 !important;
 }
-.metric[data-tone="waiting"] {
-  background: linear-gradient(110deg, #fffaf5f0, #fffcf9ec);
-}
-.metric[data-tone="overdue"] {
-  background: linear-gradient(110deg, #fff6f7f0, #fff9faec);
-}
-.metric[data-tone="overdue"] .metricDetail {
-  color: #db2e2b;
-}
-.metric[data-tone="paid"] .metricDetail {
-  color: #16613c;
-}
-.searchShortcut {
-  flex: 0 0 auto;
-  padding: 2px 7px;
-  border: 1px solid #e1e6e4;
-  border-radius: 6px;
-  color: #89929a;
-  font: inherit;
-  font-size: 12px;
-  line-height: 19px;
-  white-space: nowrap;
-}
-.page .search input {
-  min-width: 0;
-}
-.chartControls {
-  flex-wrap: nowrap;
-  align-items: center;
-}
-.chartControls > label {
-  min-width: 0;
-}
-.chartControls > label > select {
-  height: 34px;
-  color: #626d77;
-  font-size: 12px;
-  padding-inline: 12px 24px;
-  border-color: #e5eae7;
-  border-radius: 10px;
-}
-.chartOptions {
-  position: relative;
-  flex: 0 0 22px;
-}
-.chartOptions > summary,
 .invoiceActions > summary {
   display: grid;
   place-items: center;
@@ -1479,16 +490,13 @@
   color: #51616c;
   cursor: pointer;
 }
-.chartOptions > summary::-webkit-details-marker,
 .invoiceActions > summary::-webkit-details-marker {
   display: none;
 }
-.chartOptions > summary svg,
 .invoiceActions > summary svg {
   width: 17px;
   height: 17px;
 }
-.chartOptions > div,
 .invoiceActions > div {
   position: absolute;
   z-index: 15;
@@ -1502,15 +510,6 @@
   background: #fff;
   box-shadow: 0 8px 30px #193d2920;
 }
-.chartOptions label {
-  display: block;
-  color: #5e6d63;
-  font-size: 12px;
-}
-.chartOptions select {
-  margin-top: 5px;
-}
-.chartOptions button,
 .page .invoiceActions :is(a, button) {
   display: block;
   width: 100%;
@@ -1524,7 +523,6 @@
   text-align: left;
   white-space: normal;
 }
-.chartOptions button:hover,
 .page .invoiceActions :is(a, button):hover {
   background: #edf5ef;
 }
@@ -1562,45 +560,9 @@
 .page .invoiceTable td:last-child {
   padding-inline: 0;
 }
-.lists .cardHeader {
-  border-bottom: 0;
-  padding-bottom: 0;
-}
 .page h2 {
   letter-spacing: -0.35px;
 }
-.paidBar {
-  background: linear-gradient(#2e8559, #28734e);
-}
-.pendingBar {
-  background: linear-gradient(#ffd3a2, #f7c28a);
-}
-.overdueBar {
-  background: linear-gradient(#f97972, #ed625b);
-}
-.chartLegend {
-  gap: 20px;
-}
-.chartTable:not([open]) > summary {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-}
-.chartTable[open] > summary,
-.chartTable > summary:focus-visible {
-  position: static;
-  width: auto;
-  height: auto;
-  margin: 0;
-  padding: 4px 0;
-  overflow: visible;
-  clip-path: none;
-}
-.chartOptions[open],
 .invoiceActions[open] {
   z-index: 20;
 }
@@ -1618,256 +580,15 @@
   gap: 8px;
   align-items: baseline;
 }
-.reminderControl {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 58px;
-  padding: 10px 12px;
-  margin-bottom: 6px;
-  border-radius: 10px;
-  background: #eaf3ed;
-  color: #24553b;
-}
-.reminderControl[data-paused="true"] {
-  background: #f1f4f2;
-  color: #66756c;
-}
-.reminderBell {
-  display: grid;
-  place-items: center;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
-  border-radius: 50%;
-  background: #dcece0;
-}
-.reminderBell svg {
-  width: 19px;
-  height: 19px;
-}
-.reminderControl > div {
-  flex: 1;
-  min-width: 0;
-}
-.reminderControl strong {
-  display: block;
-  font-size: 12px;
-  font-weight: 550;
-  line-height: 17px;
-}
-.reminderControl > div > span {
-  display: block;
-  font-size: 12px;
-  line-height: 16px;
-  overflow-wrap: anywhere;
-  color: #5a7e67;
-}
-.reminderControl button {
-  flex: 0 0 auto;
-  height: 32px;
-  padding: 0 12px;
-  border: 1px solid #dce6df;
-  border-radius: 6px;
-  background: #ffffffed;
-  color: #22583b;
-  font-size: 12px;
-  font-weight: 550;
-  cursor: pointer;
-}
-.reminderControl button:disabled {
-  opacity: 0.6;
-  cursor: wait;
-}
-.reminderTimeline {
-  margin: 0;
-  padding: 0 0 0 8px;
-  list-style: none;
-}
-.reminderTimeline > li {
-  display: flex;
-  position: relative;
-  gap: 16px;
-  min-height: 55px;
-  padding: 5px 0 5px 20px;
-  border-left: 1px solid #dce9df;
-}
-.reminderTimeline > li:last-child {
-  border-color: transparent;
-}
-.reminderTimeline > li > i {
-  position: absolute;
-  top: 10px;
-  left: -5px;
-  width: 9px;
-  height: 9px;
-  border-radius: 50%;
-  background: #b1d3bf;
-  outline: 3px solid white;
-}
-.reminderTimeline > li[data-state="sent"] > i {
-  background: #287c51;
-}
-.reminderTimeline > li[data-state="failed"] > i {
-  background: #d16b61;
-}
-.reminderTimeline > li > div {
-  flex: 1;
-  min-width: 0;
-  padding-bottom: 4px;
-  border-bottom: 1px solid #edf1ee;
-}
-.reminderTimeline > li:last-child > div {
-  border: 0;
-}
-.reminderTimeline strong,
-.reminderTimeline span,
-.reminderTimeline small {
-  display: block;
-  font-size: 12px;
-  line-height: 16px;
-  overflow-wrap: anywhere;
-}
-.reminderTimeline strong {
-  color: #19251f;
-  font-weight: 550;
-}
-.reminderTimeline span,
-.reminderTimeline small {
-  color: #7b858b;
-}
-.eventMore {
-  flex: 0 0 20px;
-  color: #61706a;
-}
-.eventMore svg {
-  width: 16px;
-  height: 16px;
-}
-.reminderSelector {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-top: auto;
-}
-.reminderSelector label {
-  flex: 1;
-  min-width: 0;
-}
-.reminderSelector select {
-  width: 100%;
-  padding: 2px 16px 2px 0;
-  border: 0;
-  background: transparent;
-  color: #698371;
-  font-size: 12px;
-  text-overflow: ellipsis;
-}
-.reminderSelector a {
-  flex: 0 0 18px;
-  color: #2b7753;
-}
-.reminderSelector svg {
-  width: 14px;
-  height: 14px;
-}
-.timelineExpand {
-  align-self: flex-start;
-  border: 0;
-  background: none;
-  padding: 2px 0;
-  color: #2b7753;
-  font-size: 12px;
-}
-.inlineError {
-  margin: 4px 0;
-  color: #b33630;
-  font-size: 12px;
-}
 @media (min-width: 1440px) and (min-height: 900px) {
-  .chartLegend {
-    margin-bottom: 12px;
-  }
-  .barChart {
-    min-height: 94px;
-  }
-  .reminderTimeline {
-    flex: 1;
-  }
   .reminderPanel .reminderHeader {
     margin-bottom: 8px;
   }
 }
-@media (max-width: 599px) {
-  .searchShortcut {
-    display: none;
-  }
-  .chartControls {
-    flex-wrap: wrap;
-  }
-  .reminderControl {
-    gap: 8px;
-    padding: 10px;
-    flex-wrap: wrap;
-  }
-  .reminderControl > div {
-    flex-basis: calc(100% - 48px);
-  }
-  .reminderControl button {
-    margin-left: 39px;
-  }
-  .reminderTimeline > li {
-    min-height: 62px;
-  }
-}
 /* The profile remains in the sidebar; the real notification bell is grouped with topbar actions. */
-@media (min-width: 1440px) and (min-height: 900px) {
-  .topbar :global(.dashboard-actions) {
-    margin-right: 0;
-  }
-}
-.page .lists .cardHeader {
-  padding: 0;
-  border: 0;
-}
 .page .reminderPanel .reminderHeader {
   margin: 0 0 8px;
   min-height: 26px;
-}
-.page .reminderTimeline {
-  margin: 0;
-  padding: 0 0 0 8px;
-  display: block;
-}
-.page .reminderTimeline > li {
-  margin: 0;
-}
-.page .reminderSelector {
-  padding: 0;
-  border: 0;
-  margin: 4px 0 0;
-  min-height: 18px;
-}
-.page .reminderSelector label {
-  display: block;
-  margin: 0;
-  padding: 0;
-}
-.page .reminderSelector select {
-  min-height: 18px;
-  height: 18px;
-  padding: 0 14px 0 0;
-  line-height: 18px;
-}
-.page .timelineExpand {
-  min-height: 18px;
-  line-height: 18px;
-  padding: 0 2px;
-  margin: 0;
-  flex: 0 0 auto;
-  font-family: inherit;
-  font-size: 12px;
 }
 .page .invoiceActions > summary {
   min-height: 0;
@@ -1877,57 +598,8 @@
   padding: 0;
   line-height: 20px;
 }
-.page .chartControls > label > select {
-  height: 34px;
-  min-height: 34px;
-}
-@media (min-width: 1440px) and (min-height: 900px) {
-  .chartLegend {
-    margin-bottom: 0;
-  }
-}
-.paymentLegendRow a {
-  color: #1b2b21;
-  font-weight: 650;
-  text-decoration: none;
-}
-.paymentLegendRow a:hover {
-  text-decoration: underline;
-}
-.paymentLegendRow dd > span {
-  color: #7c8881;
-}
 .page .reminderPanel .reminderHeader {
   align-items: center;
-}
-.page .reminderTimeline > li {
-  padding-block: 3px;
-  gap: 8px;
-}
-.page .reminderTimeline > li > div {
-  padding-bottom: 0;
-}
-.page .reminderTimeline small {
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-@media (min-width: 1440px) and (min-height: 900px) and (max-height: 959px) {
-  .barChart {
-    min-height: 84px;
-  }
-}
-.page .reminderSelector > a {
-  display: grid;
-  place-items: center;
-  height: 18px;
-  line-height: 18px;
-}
-@media (min-width: 1440px) and (min-height: 900px) {
-  .page .reminderTimeline > li {
-    padding-block: 2px;
-    min-height: 53px;
-  }
 }
 .page .invoiceTable th:nth-child(2) {
   width: 21%;
@@ -1939,12 +611,6 @@
   .page .reminderPanel .reminderHeader {
     margin-bottom: 6px;
   }
-  .page.page {
-    padding-bottom: 16px;
-  }
-}
-.search {
-  position: relative;
 }
 .page .invoiceTable th:nth-child(1) {
   width: 19%;
@@ -1964,137 +630,11 @@
 .page .invoiceTable table {
   border-top: 0;
 }
-@media (min-width: 1440px) and (min-height: 900px) {
-  .page .reminderSelector {
-    padding-right: 100px;
-  }
-  .page .reminderTimeline > li:last-child {
-    padding-right: 90px;
-  }
-}
 /* KPI details always remain real content, including compact desktop layouts. */
-.page .metricDetail {
-  display: block;
-  visibility: visible;
-  min-height: 20px;
-}
-.comparison {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 4px 8px;
-  font-size: 12px;
-  line-height: 18px;
-}
-.comparison strong {
-  color: #207343;
-  font-weight: 550;
-  white-space: nowrap;
-}
-.comparison[data-direction="down"] strong {
-  color: #be4840;
-}
-.comparison small {
-  color: #7a858b;
-  font-size: 12px;
-  font-weight: 400;
-}
-.comparisonRetry {
-  border: 0;
-  padding: 0;
-  background: none;
-  color: #8c6250;
-  font: inherit;
-  font-size: 12px;
-  text-align: left;
-  white-space: normal;
-}
 /* The browser's available height, rather than the physical screen, controls density. */
 @media (min-width: 1024px) and (min-height: 660px) and (max-height: 899px),
   (min-width: 1024px) and (max-width: 1439px) and (min-height: 900px) {
-  .page.page {
-    display: grid;
-    --chart-reduction: clamp(0px, calc((100dvh - 700px) * 0.3), 40px);
-    min-height: 100dvh;
-    height: auto;
-    padding: 10px 24px;
-    gap: 8px;
-    align-content: start;
-    grid-template-rows:
-      max-content max-content var(--finance-row,) max-content
-      minmax(min-content, clamp(148px, calc(170px + (100dvh - 700px) * 0.5 - var(--chart-reduction)), 300px))
-      minmax(min-content, 1fr);
-  }
-  .page > [data-workspace-topbar],
-  .heading,
-  .metrics,
-  .charts,
-  .lists {
-    margin: 0;
-  }
-  .search,
-  .primaryButton,
-  .secondaryButton {
-    height: 38px;
-    min-height: 38px;
-  }
-  .heading {
-    align-items: center;
-    gap: 12px;
-    margin-block: calc(var(--chart-reduction) / 2);
-  }
-  .page h1 {
-    margin: 0;
-    font-size: clamp(26px, 2.2vw, 32px);
-    line-height: 34px;
-  }
-  .heading .date {
-    margin: 0 0 2px;
-    font-size: 12px;
-    line-height: 16px;
-  }
-  .heading p:not(.date) {
-    margin: 0;
-    font-size: 13px;
-    line-height: 18px;
-  }
-  .headingActions {
-    top: 0;
-  }
-  .metrics {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .metric {
-    padding: 10px 12px;
-    min-height: 96px;
-    gap: 8px;
-  }
-  .metricIcon {
-    width: 34px;
-    height: 34px;
-    flex-basis: 34px;
-  }
-  .metricIcon svg {
-    width: 23px;
-    height: 23px;
-  }
-  .metricLabel {
-    font-size: 12px;
-    line-height: 18px;
-  }
-  .metricValue {
-    font-size: 29px;
-    line-height: 34px;
-  }
-  .metricDetail {
-    font-size: 12px;
-    line-height: 18px;
-  }
-  .metricBody > small,
-  .charts .cardHeader p,
-  .page .invoiceTable td small,
-  .invoiceTable .partial {
+  .page .invoiceTable td small {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -2103,72 +643,6 @@
     overflow: hidden;
     clip-path: inset(50%);
     white-space: nowrap;
-  }
-  .card {
-    padding: 10px 12px;
-  }
-  .page h2 {
-    font-size: 16px;
-    line-height: 22px;
-  }
-  .charts,
-  .lists {
-    grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
-    gap: 8px;
-    align-items: stretch;
-  }
-  .charts > .card {
-    display: flex;
-    flex-direction: column;
-  }
-  .charts .cardHeader {
-    margin-bottom: 5px;
-    flex-wrap: nowrap;
-  }
-  .page .chartControls > label > select {
-    min-height: 28px;
-    height: 28px;
-    padding-inline: 8px 18px;
-    font-size: 12px;
-  }
-  .chartLegend {
-    margin: 0;
-    gap: 12px;
-    font-size: 12px;
-    line-height: 18px;
-  }
-  .barChart {
-    flex: 1;
-    height: auto;
-    min-height: 74px;
-  }
-  .bars {
-    gap: 6px;
-  }
-  .donut {
-    width: clamp(92px, calc(100dvh * 0.14), 120px);
-  }
-  .donut strong {
-    font-size: 27px;
-  }
-  .statusChart {
-    flex: 1;
-    gap: 12px;
-  }
-  .statusLegend {
-    font-size: 12px;
-    row-gap: 4px;
-  }
-  .statusLegend dt,
-  .statusLegend dd {
-    font-size: 12px;
-    line-height: 18px;
-  }
-  .statusLegend dd {
-    gap: 8px;
-  }
-  .statusLegend dd > span {
-    width: 30px;
   }
   .invoiceTable {
     display: block;
@@ -2187,7 +661,7 @@
     line-height: 18px;
   }
   .page .invoiceTable td strong,
-  .page .invoiceTable a {
+.page .invoiceTable a {
     font-size: 12px;
   }
   .status {
@@ -2199,230 +673,12 @@
     margin-bottom: 5px;
     min-height: 22px;
   }
-  .reminderControl {
-    min-height: 48px;
-    padding: 6px 8px;
-    gap: 8px;
-    margin-bottom: 4px;
-  }
-  .reminderBell {
-    width: 28px;
-    height: 28px;
-    flex-basis: 28px;
-  }
-  .reminderControl button {
-    height: 28px;
-    padding-inline: 8px;
-    font-size: 12px;
-  }
-  .reminderControl strong {
-    font-size: 12px;
-    line-height: 16px;
-  }
-  .reminderControl > div > span {
-    font-size: 12px;
-    line-height: 15px;
-  }
-  .page .reminderTimeline > li {
-    padding-block: 1px;
-    min-height: 47px;
-  }
-  .reminderTimeline strong,
-  .reminderTimeline span,
-  .reminderTimeline small {
-    font-size: 12px;
-    line-height: 15px;
-  }
-  .page .reminderSelector {
-    padding-right: 76px;
-  }
-  .page .reminderTimeline > li:last-child {
-    padding-right: 60px;
-  }
   .sentCount {
     font-size: 12px;
     line-height: 22px;
   }
 }
-@media (min-width: 360px) and (max-width: 599px) {
-  .metrics {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
-  }
-  .metric {
-    padding: 12px 10px;
-    gap: 8px;
-  }
-  .metricIcon {
-    width: 30px;
-    height: 30px;
-    flex-basis: 30px;
-  }
-  .metricIcon svg {
-    width: 21px;
-    height: 21px;
-  }
-  .metricLabel {
-    font-size: 12px;
-    line-height: 17px;
-  }
-  .metricValue {
-    font-size: 28px;
-    line-height: 34px;
-  }
-  .metricDetail {
-    font-size: 12px;
-    line-height: 18px;
-  }
-}
-@media (min-width: 1024px) and (min-height: 660px) and (max-height: 899px),
-  (min-width: 1024px) and (max-width: 1439px) and (min-height: 900px) {
-  .statusChart {
-    flex-direction: row;
-  }
-  .statusLegendWrap {
-    width: auto;
-  }
-}
-@media (min-width: 1024px) and (min-height: 660px) and (max-height: 759px) {
-  .page.page {
-    gap: 6px;
-    padding-block: 8px;
-  }
-  .heading .date {
-    display: none;
-  }
-  .page h1 {
-    font-size: 27px;
-    line-height: 32px;
-  }
-  .metric {
-    min-height: 90px;
-    padding-block: 8px;
-  }
-  .metricValue {
-    margin-block: 2px;
-    font-size: 28px;
-    line-height: 32px;
-  }
-  .comparison {
-    gap: 0 6px;
-  }
-  .comparison small {
-    font-size: 12px;
-  }
-  .charts {
-    min-height: 140px;
-  }
-}
-@media (min-width: 1024px) and (min-height: 660px) and (max-height: 899px),
-  (min-width: 1024px) and (max-width: 1439px) and (min-height: 900px) {
-  .statusChart {
-    min-height: 0;
-  }
-  .statusLegend > div {
-    padding-block: 2px;
-    gap: 4px;
-  }
-}
-@media (min-width: 1024px) and (min-height: 660px) and (max-height: 759px) {
-  .heading .date {
-    display: block;
-    font-size: 12px;
-    line-height: 14px;
-    margin: 0;
-  }
-}
 /* Give monetary details their full card width at tighter sizes. */
-@media (min-width: 1024px) and (min-height: 660px) and (max-height: 899px),
-  (min-width: 1024px) and (max-width: 1439px) and (min-height: 900px),
-  (min-width: 360px) and (max-width: 599px) {
-  .metric {
-    display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
-    column-gap: 8px;
-    row-gap: 0;
-    align-content: start;
-  }
-  .metricBody {
-    display: contents;
-  }
-  .metricIcon {
-    grid-column: 1;
-    grid-row: 1 / span 2;
-  }
-  .metricLabel {
-    grid-column: 2;
-    grid-row: 1;
-  }
-  .metricValue {
-    grid-column: 2;
-    grid-row: 2;
-  }
-  .page .metricDetail {
-    grid-column: 1 / -1;
-    grid-row: 3;
-    margin-top: 3px;
-  }
-  .metricBody > small {
-    grid-column: 1 / -1;
-  }
-}
-@media (min-width: 1024px) and (min-height: 660px) and (max-height: 899px),
-  (min-width: 1024px) and (max-width: 1439px) and (min-height: 900px) {
-  .chartTable {
-    margin: 0;
-  }
-}
-@media (min-width: 1024px) and (min-height: 660px) and (max-height: 759px) {
-  .page.page {
-    gap: 4px;
-  }
-}
-.reminderEmpty > a {
-  display: flex;
-  gap: 6px;
-  align-items: center;
-  margin-top: 12px;
-  color: #397050;
-  font-size: 12px;
-  text-decoration: none;
-}
-.reminderEmpty > a svg {
-  width: 15px;
-  height: 15px;
-}
-@media (min-width: 1024px) and (min-height: 660px) and (max-height: 699px) {
-  .page.page {
-    gap: 4px;
-    padding-block: 6px;
-  }
-  .metricValue {
-    min-height: 32px;
-  }
-  .heading > div:first-child {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) max-content;
-    column-gap: 12px;
-  }
-  .heading h1 {
-    grid-column: 1;
-    grid-row: 1;
-  }
-  .heading .date {
-    grid-column: 2;
-    grid-row: 1;
-    align-self: center;
-  }
-  .heading p:not(.date) {
-    grid-column: 1 / -1;
-    grid-row: 2;
-  }
-
-}
-.shortActionLabel {
-  display: none;
-}
 @media (min-width: 1024px) and (min-height: 660px) and (max-height: 899px),
   (min-width: 1024px) and (max-width: 1439px) and (min-height: 900px) {
   .page .invoiceTable th:nth-child(1) {
@@ -2440,110 +696,15 @@
   .page .invoiceTable th:nth-child(5) {
     width: 19%;
   }
-  .fullActionLabel {
-    display: none;
-  }
-  .shortActionLabel {
-    display: inline;
-  }
 }
 
 /* Distribute available height between charts and lists, keeping the greeting intrinsic. */
 @media (min-width: 1024px) and (min-height: 660px) {
-  .page.page {
-    height: auto;
-    align-content: stretch;
-  }
-  .lists {
-    align-items: stretch;
-  }
-  .lists > section.card {
-    display: flex;
-    flex-direction: column;
-  }
-  .lists .invoiceTable {
-    flex: 1;
-  }
   .page .invoiceTable table {
     height: 100%;
   }
-  .heading {
-    align-self: stretch;
-    align-items: center;
-  }
 }
 /* Centre the icon against the entire card; keep the text in one vertical block. */
-.page .metric {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  min-height: 134px;
-  padding: 20px 24px;
-}
-.page .metricBody {
-  display: flex;
-  flex: 1;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  padding: 0;
-}
-.page .metricIcon {
-  flex: 0 0 48px;
-  width: 48px;
-  height: 48px;
-  align-self: center;
-}
-.page .metricValue {
-  display: block;
-  align-self: stretch;
-  min-height: 0;
-  margin: 0;
-  line-height: 1.2;
-  transform: none;
-}
-.page .metricDetail {
-  min-width: 0;
-  margin: 0;
-  padding: 0;
-  text-align: left;
-}
-.page .metricBody > small {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  padding: 0;
-  margin: -1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-}
-.page .comparison {
-  flex-direction: row;
-  align-items: baseline;
-  flex-wrap: wrap;
-  column-gap: 8px;
-  row-gap: 0;
-}
-.page .comparison small {
-  font-size: 12px;
-  line-height: 15px;
-}
-@media (min-width: 1024px) and (min-height: 660px) and (max-height: 899px),
-  (min-width: 1024px) and (max-width: 1439px) and (min-height: 900px) {
-  .page .metric {
-    min-height: 104px;
-    padding: 10px 12px;
-    gap: 12px;
-  }
-}
-@media (max-width: 599px) {
-  .page .metric {
-    min-height: 128px;
-    padding: 12px 10px;
-    gap: 8px;
-  }
-}
 
 /* Share the bell/text columns across the control, timeline and invoice selector. */
 .reminderPanel {
@@ -2555,25 +716,6 @@
 }
 .page .reminderPanel .reminderHeader {
   align-items: baseline;
-}
-.page .reminderTimeline {
-  padding-inline-start: calc(var(--reminder-inset) + var(--reminder-marker) / 2);
-}
-.page .reminderTimeline > li {
-  padding-inline-start: calc(var(--reminder-marker) / 2 + var(--reminder-gap));
-  padding-block: var(--reminder-row-pad);
-}
-.page .reminderTimeline > li > i {
-  top: calc(var(--reminder-row-pad) + (var(--reminder-line) - 9px) / 2);
-}
-.page .eventMore {
-  display: grid;
-  place-items: center;
-  align-self: flex-start;
-  min-height: var(--reminder-line);
-}
-.page .reminderSelector {
-  padding-inline-start: calc(var(--reminder-inset) + var(--reminder-marker) + var(--reminder-gap));
 }
 @media (min-width: 1440px) and (min-height: 900px) {
   .reminderPanel {
@@ -2640,7 +782,8 @@
 .companyReminderIdentity { grid-area: identity; min-width: 0; padding-inline-start: calc(clamp(0px, .6cqi, 8px) + clamp(6px, .6cqi, 8px)); }
 .companyReminderIdentity strong { display: block; color: #080f14; font-size: clamp(12px, 2.9cqi, 40px); line-height: 1.25; font-weight: 650; }
 .companyReminderIdentity > span { display: block; margin-top: clamp(2px, .5cqi, 7px); color: #697d8e; font-size: clamp(12px, 2.45cqi, 34px); line-height: 1.25; }
-.companyReminderIdentity strong, .companyReminderIdentity > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.companyReminderIdentity strong,
+.companyReminderIdentity > span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .companyReminderDate { grid-area: date; display: flex; align-items: center; justify-content: center; min-width: 0; gap: clamp(4px, 1.5cqi, 20px); color: #697d8e; font-size: clamp(12px, 2.45cqi, 34px); line-height: 1.3; }
 .companyReminderDate svg { width: clamp(10px, 2.5cqi, 34px); height: clamp(10px, 2.5cqi, 34px); flex-shrink: 0; }
 .companyReminderDate time { white-space: nowrap; }
@@ -2650,7 +793,8 @@
 .companyReminderRow[data-tone="attention"] .companyReminderDot { background: #edbe83; }
 .companyReminderRow[data-tone="overdue"] .companyReminderDot { background: #d87570; }
 .companyReminderRow[data-tone="unknown"] .companyReminderDot { background: #a4afa8; }
-.companyReminderRetry, .companyReminderNotice button { padding: 0; border: 0; background: transparent; font: inherit; font-size: 12px; color: #006c45; text-decoration: underline; }
+.companyReminderRetry,
+.companyReminderNotice button { padding: 0; border: 0; background: transparent; font: inherit; font-size: 12px; color: #006c45; text-decoration: underline; }
 .companyReminderRetry { align-self: flex-start; margin: 0 0 4px 16px; }
 .companyReminderNotice { margin: 0 0 8px; font-size: 12px; color: #8a6427; }
 .companyReminderEmpty { flex: 1; margin: 12px 0; color: #697d8e; font-size: 13px; line-height: 20px; }
@@ -2670,36 +814,15 @@
 .page .companyReminders { padding: 0; }
 
 /* Compact selectors still reserve a visible, centered dropdown indicator. */
-.chartControls select { --select-chevron-size: 16px; --select-chevron-offset: 6px; }
-.reminderSelector select { --select-chevron-size: 14px; --select-chevron-offset: 0px; }
-
-.currencyTotals strong[data-money-main] { font-size: inherit; font-weight: inherit; }
-
-@media screen and (max-width: 1023px) {
-  .page.page {
-    margin-top: 0;
-    padding-top: calc(var(--mobile-navigation-height, 72px) + 20px + env(safe-area-inset-top));
-    padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
-  }
-}
-@media screen and (max-width: 479px) {
-  .page.page {
-    padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
-  }
-}
 /* Recover the taller shared toolbar's space on the shortest dashboard layout. */
-@media screen and (min-width: 1024px) and (min-height: 660px) and (max-height: 699px) {
-  .page.page { gap: 4px; }
-  .page .metric { min-height: 96px; padding-block: 8px; }
-  .page .charts > .card { padding-block: 6px; }
-}
 
 /* Mobile invoice previews: identity first, money and deadline side by side. */
 @media screen and (max-width: 767px) {
   .page .invoiceTable { display: none; }
   .page .invoiceCards { display: grid; gap: 8px; }
   .page .invoiceCard { display: grid; grid-template-columns: minmax(0,1fr) minmax(90px,auto); grid-template-areas: "customer side" "number side" "amount side" "email side" "reminders side"; align-items: center; gap: 4px 8px; padding: 12px; border: 1px solid #e2ebe5; border-radius: 10px; background: #fff; }
-  .page .invoiceCard header, .page .invoiceCard footer { display: contents; }
+  .page .invoiceCard header,
+.page .invoiceCard footer { display: contents; }
   .page .invoiceCard > strong { grid-area: customer; min-width: 0; font-size: 14px; line-height: 1.4; color: #203c2b; }
   .page .invoiceCard header > a { grid-area: number; justify-self: start; min-width: 0; font-size: 12px; line-height: 1.5; font-weight: 500; color: #6a7c70; overflow-wrap: anywhere; }
   .page .invoiceCardSide { grid-area: side; align-self: stretch; display: flex; flex-direction: column; align-items: flex-end; justify-content: space-between; min-width: 0; gap: 8px; }
@@ -2715,7 +838,8 @@
 }
 
 @media screen and (max-width: 767px) {
-  .page .invoiceCard .status[data-status="pending"], .page .invoiceCard .status[data-status="partial"] { color: #7b4c12; background: #fff4df; }
+  .page .invoiceCard .status[data-status="pending"],
+.page .invoiceCard .status[data-status="partial"] { color: #7b4c12; background: #fff4df; }
   .page .invoiceCard .status[data-status="overdue"] { color: #a52232; background: #fff0f0; }
   .page .invoiceCard .status[data-status="paid"] { color: #17613f; background: #e5f2ea; }
   .page .invoiceCard .status[data-status="cancelled"] { color: #526b5b; background: #edf0ee; }
@@ -2724,22 +848,9 @@
 /* Wide cards scale their contents as a group, rather than separating a small
    fixed donut from a right-aligned legend or leaving list items at the top. */
 @media screen and (min-width: 1600px) {
-  .page .statusChart {
-    justify-content: center;
-    gap: clamp(20px, 3cqi, 32px);
-    padding-inline-start: 0;
-  }
-  .page .donut { width: clamp(148px, 36cqi, 240px); }
-  .page .donut strong { font-size: clamp(30px, 6cqi, 44px); line-height: 1.2; }
-  .page .donut span { font-size: clamp(12px, 2.4cqi, 16px); }
-  .page .statusLegendWrap { flex: 0 1 260px; }
-  .page .statusChart .statusLegend { width: 100%; margin-inline-start: 0; font-size: clamp(13px, 2.4cqi, 16px); }
-  .page .statusLegend dt { line-height: 1.4; }
-  .page .statusLegend dd { gap: 8px; }
-  .page .statusLegend dd > span { width: 38px; }
   .page .invoiceTable td,
-  .page .invoiceTable td strong,
-  .page .invoiceTable a {
+.page .invoiceTable td strong,
+.page .invoiceTable a {
     font-size: var(--workspace-detail-text, 13px);
     line-height: 1.5;
   }
@@ -2752,75 +863,6 @@
 /* The workspace toolbar is drawn 20 px lower (relative offset, layout unchanged).
    The dense dashboard grid on windows up to 899 px tall has only ~18–28 px under
    the toolbar, so here it moves 8 px and never touches the greeting. */
-@media (min-width: 1024px) and (max-height: 899px) {
-  .page.page > [data-workspace-topbar] {
-    top: 8px;
-  }
-}
-
-/* "Stav faktur" as one centred block (user report: donut, legend and heading
-   never lined up). The chart area fills the card under its heading, so it is a
-   size container: the donut follows the area's shorter side (at most 92 % of
-   its height and 40 % of its width), and the total, the legend and the gap all
-   follow the donut, so the pair grows and shrinks together and stays on one
-   axis in the middle of the card. A narrow card hides the percentages, as the
-   dashboard spec says. Desktop shell only; phones keep their stacked card. */
-@media screen and (min-width: 1024px) {
-  .page.page .statusChart {
-    --d: clamp(96px, min(92cqh, 40cqi), 420px);
-    container-type: size;
-    display: grid;
-    grid-template-columns: auto auto;
-    justify-content: center;
-    align-content: center;
-    align-items: center;
-    gap: 0;
-    min-height: 120px;
-    padding: 0;
-  }
-  .page.page .statusChart .donut {
-    width: var(--d);
-  }
-  .page.page .statusChart .donut strong {
-    font-size: calc(var(--d) * .2);
-    line-height: 1.15;
-  }
-  .page.page .statusChart .donut span {
-    font-size: max(12px, calc(var(--d) * .085));
-  }
-  .page.page .statusChart .statusLegendWrap {
-    flex: none;
-    min-width: 0;
-    margin-inline-start: calc(var(--d) * .16);
-  }
-  .page.page .statusChart .statusLegend {
-    width: max-content;
-    max-width: 100%;
-    margin: 0;
-    font-size: clamp(12px, calc(var(--d) * .095), 20px);
-  }
-  .page.page .statusChart .statusLegend > div {
-    padding-block: calc(var(--d) * .025);
-  }
-  .page.page .statusChart .statusLegend dd > span {
-    width: auto;
-    min-width: 3.2em;
-  }
-  /* The chart area takes the card's height under the heading at every
-     desktop size (the 1024 px layout stacked the card as a block). */
-  .page.page .card:has(> .statusChart) {
-    display: flex;
-    flex-direction: column;
-  }
-  .page.page .card > .statusChart {
-    flex: 1 1 auto;
-  }
-  @container (max-width: 330px) {
-    .page.page .statusChart .statusLegend dd > span {
-      display: none;
-    }
-  }
-}
 
 /* "Žádné další upomínky nejsou naplánované." sits in the middle of the card,
    not in its top-left corner (user report). */
@@ -2847,7 +889,7 @@
   }
   @container dash-invoices (max-width: 599px) {
     .page .invoiceTable th:nth-child(2),
-    .page .invoiceTable td:nth-child(2) {
+.page .invoiceTable td:nth-child(2) {
       display: none;
     }
     .page .invoiceTable td:first-child small:not(.compactCustomer) {
@@ -2916,37 +958,6 @@
    the window from 1600 to 2560 px (KPI value 36 → 56 px, its icon 48 → 68 px),
    so wide cards carry content instead of empty space. */
 @media screen and (min-width: 1600px) {
-  .page.page {
-    --dash-grow: var(--workspace-grow, 0px);
-  }
-  .page.page .metric {
-    gap: calc(16px + var(--dash-grow) * 8 / 960);
-  }
-  .page.page .metricIcon {
-    flex-basis: calc(48px + var(--dash-grow) * 20 / 960);
-    width: calc(48px + var(--dash-grow) * 20 / 960);
-    height: calc(48px + var(--dash-grow) * 20 / 960);
-  }
-  .page.page .metricIcon svg {
-    width: calc(26px + var(--dash-grow) * 10 / 960);
-    height: calc(26px + var(--dash-grow) * 10 / 960);
-  }
-  .page.page .metricLabel {
-    font-size: calc(14px + var(--dash-grow) * 3 / 960);
-  }
-  .page.page .metricValue {
-    font-size: calc(36px + var(--dash-grow) * 20 / 960);
-    line-height: 1.15;
-  }
-  .page.page .metricDetail {
-    font-size: calc(13px + var(--dash-grow) * 3 / 960);
-  }
-  .page.page .chartLegend {
-    font-size: calc(12px + var(--dash-grow) * 3 / 960);
-  }
-  .page.page .month {
-    font-size: calc(12px + var(--dash-grow) * 3 / 960);
-  }
   .page.page .invoiceTable th {
     font-size: calc(12px + var(--dash-grow) * 2 / 960);
   }
@@ -2960,31 +971,8 @@
 }
 
 /* Make the existing date-filtered link cover the whole metric. */
-.metricLabel::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
-.metric:has(.metricLabel:focus-visible) { outline: 2px solid #27724c; outline-offset: 2px; }
-@media (hover: hover) {
-  .metric:has(.metricLabel:hover) { border-color: #9ebfae; }
-}
 @media screen and (max-width: 767px) {
-  .page.page .heading { margin: 0 0 16px; gap: 12px; }
-  .page.page .heading h1 { font-size: clamp(24px,6.6vw,28px); overflow-wrap: anywhere; }
-  .page.page > [data-workspace-topbar] { margin: 0 0 16px; }
-  .page.page .metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; margin-bottom: var(--work-gap); }
-  .page.page .metric { padding: 12px; min-height: 106px; gap: 8px; }
-  .page.page .metricIcon { width: 30px; height: 30px; flex-basis: 30px; }
-  .page.page .metricIcon svg { width: 19px; height: 19px; }
-  .page.page .metricLabel { font-size: 12px; line-height: 16px; }
-  .page.page .metricValue { font-size: 26px; }
-  .page.page .metricDetail { font-size: 12px; line-height: 17px; }
-  .page.page .metric[data-tone="overdue"] { border-color: #efd1cb; }
-  .metric[data-tone="overdue"] .metricLabel { text-decoration: underline; text-underline-offset: 3px; }
-  .page.page .lists, .page.page .charts { gap: var(--work-gap); margin-bottom: var(--work-gap); }
-  .page.page .lists { grid-template-columns: minmax(0,1fr); }
-  .page.page .lists > .card { padding: var(--work-inset); }
   .page.page .invoiceCard { padding-block: 12px; }
-}
-@media screen and (width < 390px) {
-  .page.page .metricIcon { display: none; }
 }
 
 @media (max-width: 767px), (pointer: coarse) {
@@ -2993,13 +981,6 @@
 
 /* The finance panel is one more natural-height row; without it the panel shifted
    the stretched rows onto the metric tiles. */
-.page:has(> [data-finance]) { --finance-row: max-content; }
-@media (max-width: 1023px) {
-  .page > [data-finance] { margin-bottom: var(--work-gap); }
-  .periodControl select { min-height: 44px; }
-}
-/* The greeting starts on the same left edge as every other page heading. */
-.page.page > .heading { margin-inline: 0; }
 
 /* Touch sizes: small links keep their look and get a 44 px hit area. */
 @media (max-width: 1023px) {
@@ -3009,7 +990,4 @@
   .page .invoiceCard a { position: relative; }
   .page .invoiceCard a::after { content: ""; position: absolute; inset: -13px 0; }
   .page .invoiceCard summary { min-height: 44px; }
-}
-@media (max-width: 1023px) {
-  .page .lists summary { min-height: 44px; align-content: center; }
 }

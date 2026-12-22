@@ -5,11 +5,11 @@ import { createPortal } from "react-dom";
 import { responsiveMoneyOptions } from "@/lib/money-display";
 import styles from "./money-amount.module.css";
 
-type MoneyProps = { value: number; currency?: string; className?: string; danger?: boolean };
+type MoneyProps = { value: number; currency?: string; className?: string; danger?: boolean; /** Try the amount without zero decimals before shortening it. */ whole?: boolean };
 
 /** Both operational amounts and summaries fit the actual space, not a device breakpoint. */
-function FittingMoney({ value, currency = "CZK", className = "", danger = false, summary = false }: MoneyProps & { summary?: boolean }) {
-  const options = useMemo(() => responsiveMoneyOptions(value, currency), [value, currency]);
+function FittingMoney({ value, currency = "CZK", className = "", danger = false, whole = false, summary = false }: MoneyProps & { summary?: boolean }) {
+  const options = useMemo(() => responsiveMoneyOptions(value, currency, whole), [value, currency, whole]);
   const measurements = useRef<HTMLSpanElement>(null);
   const [choice, setChoice] = useState({ options, index: 0, scale: 1 });
   const index = choice.options === options ? choice.index : 0;

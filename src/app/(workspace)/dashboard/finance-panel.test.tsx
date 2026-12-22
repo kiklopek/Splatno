@@ -2,6 +2,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import type { FinanceSnapshot } from "@/lib/pilot/forecast";
 import { FinanceView } from "./finance-panel";
+import { OutlookCard, TasksCard } from "./overview-cards";
+import { bankBalance, financeTasks, outlook, summaryTasks } from "./overview-model";
+import { emptyDashboardData } from "@/lib/dashboard-summary";
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string | { pathname: string; query: Record<string, string> }; children: React.ReactNode }) => (
     <a href={typeof href === "string" ? href : `${href.pathname}?${new URLSearchParams(href.query)}`}>{children}</a>
@@ -17,16 +20,17 @@ const clean: FinanceSnapshot = {
   org: "org", day: "2026-12-22", checkedAt: "2026-12-22T10:00:00Z", items: [], openings: { CZK: 500000 },
   payments: 0, review: 0, recurring: 0, accounts: [account], editable: true,
 };
-const today = (over: Partial<FinanceSnapshot> = {}) => {
-  const html = renderToStaticMarkup(<FinanceView snapshot={{ ...clean, ...over }} reload={async () => {}} />);
-  return html.slice(html.indexOf("Co dnes vyřešit"), html.indexOf("</section>")).replaceAll("&nbsp;", " ");
-};
+const text = (node: React.ReactElement) => renderToStaticMarkup(node).replaceAll("&nbsp;", " ").replaceAll("\u00a0", " ");
+const today = (over: Partial<FinanceSnapshot> = {}) =>
+  text(<TasksCard tasks={financeTasks({ ...clean, ...over })} retry={() => {}} done="Vše ověřeno." />);
 
 it("says that nothing waits only when every source is verified", () => {
   expect(today()).toContain("Dnes není co řešit");
   for (const over of [{ recurring: null }, { accounts: [] }, { accounts: [{ ...account, current: false, reason: "Chybí výpis" }] }, { accounts: [{ ...account, closingMinor: null }] }])
     expect(today(over)).not.toContain("Dnes není co řešit");
-  expect(today({ recurring: null })).toContain("nepodařilo ověřit");
+  expect(today({ recurring: null })).toContain("nepodařilo se ověřit");
+  for (const node of [<TasksCard key="1" tasks={undefined} retry={() => {}} done="" />, <TasksCard key="2" tasks={undefined} failed retry={() => {}} done="" />])
+    expect(text(node)).not.toContain("Dnes není co řešit");
 });
 it("links every task to the page where it can be solved", () => {
   const html = today({
@@ -41,12 +45,49 @@ it("links every task to the page where it can be solved", () => {
       item({ id: "later", direction: "out", due: "2026-12-23" }),
     ],
   });
-  for (const text of ["Zkontrolovat výpisy (2)", "Vyřešit platby (3)", "Vystavit opakované faktury (1)", "po splatnosti (4)", "příslibem nebo sporem: 2", "/invoices/received?bill=bill", "splatné dnes"])
-    expect(html).toContain(text);
+  for (const part of ["2 výpisy ke kontrole", "/invoices/payments", "3 platby bez faktury", "archive?scope=review", "1 opakovaná faktura", "/invoices/recurring", "4 faktury po splatnosti", "4 000 Kč", "1 přislíbená, 1 sporná", "/reports/pilot", "/invoices/received?bill=bill", "dnes · Dodavatel", "1 000 Kč"])
+    expect(html).toContain(part);
   expect(html).not.toContain("bill=later");
 });
-it("keeps a long list of bills short but complete in count", () => {
-  const html = today({ items: Array.from({ length: 5 }, (_, i) => item({ id: `b${i}`, direction: "out" })) });
-  expect(html.match(/bill=b/g)).toHaveLength(3);
-  expect(html).toContain("k úhradě (2)");
+it("sums several bills per currency without mixing currencies", () => {
+  const html = today({ items: [
+    ...Array.from({ length: 5 }, (_, i) => item({ id: `b${i}`, direction: "out" })),
+    item({ id: "eur", direction: "out", currency: "EUR", amount_minor: 1050, due: "2026-12-22" }),
+  ] });
+  for (const part of ["Zaplatit 6 přijatých faktur", "z toho po splatnosti: 5", "5 000 Kč", "10,50 €"]) expect(html).toContain(part);
+});
+it("lists open work from the summary where finance data is not tracked", () => {
+  const tasks = summaryTasks({ ...emptyDashboardData, overdue_count: 7, overdue_totals: { CZK: 320000.4 }, payments_needing_review: 1, ocr_pending_confirmation: 2 }, "to=2026-12-22");
+  expect(tasks.map((task) => [task.title, task.href])).toEqual([
+    ["7 faktur po splatnosti", "/invoices?status=overdue&to=2026-12-22"],
+    ["1 platba bez faktury", "/invoices/payments/archive?scope=review"],
+    ["2 doklady k potvrzení", "/invoices/import"],
+  ]);
+  expect(tasks[0].amounts).toEqual([{ currency: "CZK", minor: 32000040 }]);
+  expect(summaryTasks(emptyDashboardData, "")).toEqual([]);
+});
+it("shows a bank balance only from known statements and dates it by the oldest one", () => {
+  expect(bankBalance({ ...clean, accounts: [] })).toBeNull();
+  expect(bankBalance({ ...clean, accounts: [account, { ...account, account: "2", closingMinor: null }] })?.minor).toBeNull();
+  expect(bankBalance({ ...clean, accounts: [account, { ...account, account: "2", through: "2026-12-20" }, { ...account, currency: "EUR" }] }))
+    .toMatchObject({ currency: "CZK", minor: 1000000, note: expect.stringMatching(/^nejstarší výpis z 20/), others: ["EUR"] });
+});
+it("never estimates a balance from missing statements or unresolved payments", () => {
+  const items = [item({ id: "in", due: "2026-12-30" }), item({ id: "out", direction: "out", due: "2026-12-28", amount_minor: 700000 })];
+  const known = outlook({ ...clean, items });
+  expect(known).toMatchObject({ missing: null, closing: -100000, incoming: 100000, outgoing: 700000 });
+  expect(text(<OutlookCard snapshot={{ ...clean, items }} failed={false} retry={() => {}} />)).toContain("klesnout pod nulu");
+  for (const over of [{ payments: 1 }, { review: 1 }, { accounts: [] }, { openings: {}, accounts: [{ ...account, current: false }] }]) {
+    const view = outlook({ ...clean, items, ...over });
+    expect(view.missing).not.toBeNull();
+    expect(view.closing).toBeNull();
+    const html = text(<OutlookCard snapshot={{ ...clean, items, ...over }} failed={false} retry={() => {}} />);
+    expect(html).toContain("Zůstatek zatím nejde odhadnout");
+    expect(html).toContain("Přijde <b>1 000 Kč</b>");
+    expect(html).not.toContain("odhad na");
+  }
+});
+it("keeps accounts, scenarios and open items on the finance page", () => {
+  const html = text(<FinanceView snapshot={{ ...clean, items: [item({})] }} reload={async () => {}} />);
+  for (const part of ["Účty a poslední ověřené výpisy", "Scénář výhledu", "Co vstupuje do výhledu", "Otevřené doklady v CZK (1)", "+ Přidat závazek"]) expect(html).toContain(part);
 });

@@ -3,12 +3,11 @@ import { emptyDashboardData } from "@/lib/dashboard-summary";
 import {
   dashboardBeforeDue,
   dashboardComparisonRange,
-  dashboardCountChange,
   dashboardAmountSearchHref,
   dashboardMonthlyStatuses,
   dashboardTrendGroups,
-  dashboardReportRange,
-  dashboardStatusParts,
+  dashboardAxis,
+  dashboardPaidShare,
 } from "./dashboard-presentation";
 
 describe("dashboard presentation contracts", () => {
@@ -28,48 +27,27 @@ describe("dashboard presentation contracts", () => {
     expect(dashboardBeforeDue(emptyDashboardData)).toEqual({ count: 0, totals: {} });
   });
 
-  it("uses disjoint invoice states without counting ambiguous payments as invoices", () => {
-    const parts = dashboardStatusParts(
-      {
-        ...emptyDashboardData,
-        active_count: 25,
-        overdue_count: 7,
-        payments_needing_review: 4,
-      },
-      99,
-    )!;
-    expect(parts.map((part) => part.count)).toEqual([99, 18, 7]);
-    expect(parts.reduce((sum, part) => sum + part.count, 0)).toBe(124);
+  it("reports the paid share and never rounds an open invoice away", () => {
+    expect(dashboardPaidShare({ active_count: 25 }, 99)).toEqual({ paid: 99, total: 124, percent: 80 });
+    expect(dashboardPaidShare({ active_count: 1 }, 999)?.percent).toBe(99);
+    expect(dashboardPaidShare({ active_count: 0 }, 5)?.percent).toBe(100);
   });
-
-  it("does not turn an unavailable or inconsistent count into zero", () => {
-    expect(dashboardStatusParts(emptyDashboardData, undefined)).toBeNull();
-    expect(dashboardStatusParts(emptyDashboardData, -1)).toBeNull();
-    expect(dashboardStatusParts(emptyDashboardData, 1.5)).toBeNull();
-    expect(
-      dashboardStatusParts({ ...emptyDashboardData, overdue_count: 1 }, 2),
-    ).toBeNull();
+  it("does not turn an unavailable or empty count into a percentage", () => {
+    for (const count of [undefined, -1, 1.5, NaN]) expect(dashboardPaidShare({ active_count: 2 }, count)).toBeNull();
+    expect(dashboardPaidShare({ active_count: 0 }, 0)).toBeNull();
   });
-
-  it("keeps the zero-tenant donut denominator at zero", () => {
-    expect(
-      dashboardStatusParts(emptyDashboardData, 0)?.every(
-        (part) => part.count === 0,
-      ),
-    ).toBe(true);
+  it.each([0, 1, 7, 160, 9_999, 187_400, 200_000, 1_020_000, 4.2e9])("covers %s with a few round axis steps", (maximum) => {
+    const { top, ticks } = dashboardAxis(maximum, "CZK");
+    expect(top).toBeGreaterThanOrEqual(maximum);
+    expect(ticks.length).toBeGreaterThanOrEqual(2);
+    expect(ticks.length).toBeLessThanOrEqual(4);
+    expect(ticks[0].label).toBe("0");
+    expect(ticks.at(-1)!.value).toBe(top);
   });
-
-  it.each([
-    ["2026-01-31", 12, "2025-02-01"],
-    ["2026-10-17", 12, "2025-11-01"],
-    ["2026-01-01", 3, "2025-11-01"],
-    ["2024-02-29", 6, "2023-09-01"],
-  ] as const)(
-    "uses calendar month boundaries for %s / %s months",
-    (today, months, from) => {
-      expect(dashboardReportRange(today, months)).toEqual({ from, to: today });
-    },
-  );
+  it("labels the axis in the unit and currency of the chart", () => {
+    expect(dashboardAxis(187_400, "CZK").ticks.map((tick) => tick.label)).toEqual(["0", "100 tis. Kč", "200 tis. Kč"]);
+    expect(dashboardAxis(1_020_000, "EUR").ticks.at(-1)!.label).toBe("1,5 mil. €");
+  });
 });
 
 describe("monthly invoice balance composition", () => {
@@ -166,16 +144,6 @@ describe("KPI count comparison", () => {
       current: { from: "2024-02-01", to: "2024-03-01" },
       previous: { from: "2024-01-02", to: "2024-01-31" },
     }));
-  it.each([
-    [28, 25, 12],
-    [20, 25, -20],
-    [0, 0, 0],
-    [2, 0, null],
-    [undefined, 1, undefined],
-    [-1, 2, undefined],
-  ])("handles %s versus %s without invented percentages", (a, b, result) =>
-    expect(dashboardCountChange(a, b)).toBe(result),
-  );
 });
 
 describe("complete-history chart grouping", () => {

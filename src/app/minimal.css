@@ -3659,11 +3659,11 @@ details[open] > [data-popup]:not([data-fitted]) { visibility: hidden; }
 @media screen and (min-width: 2200px) { :root { --header-zoom: 1.11; } }
 @media screen and (min-width: 2560px) { :root { --header-zoom: 1.14; } }
 @media screen and (min-width: 1600px) {
-  main.content:not([data-workspace-layout="task"]):not(:has(#dashboard-status-heading)) header:has(h1) {
+  main.content:not([data-workspace-layout="task"]):not(:has(#dashboard-trend-heading)) header:has(h1) {
     zoom: var(--header-zoom);
   }
   /* A dialog opened from a zoomed header would compound both factors. */
-  main.content:not([data-workspace-layout="task"]):not(:has(#dashboard-status-heading)) header:has(h1) dialog.modal:modal {
+  main.content:not([data-workspace-layout="task"]):not(:has(#dashboard-trend-heading)) header:has(h1) dialog.modal:modal {
     zoom: calc(var(--ui-zoom) / var(--header-zoom));
   }
 }
@@ -3672,7 +3672,7 @@ details[open] > [data-popup]:not([data-fitted]) { visibility: hidden; }
  * --page-head-gap); their own top margins would make it differ per page. */
 @media screen and (min-width: 1024px) {
   /* Nástěnka keeps its own fitted spacing (dense grid, dashboard-summary.module.css). */
-  main#obsah:not(:has(#dashboard-status-heading)) header:has(h1) { margin-top: 0; }
+  main#obsah:not(:has(#dashboard-trend-heading)) header:has(h1) { margin-top: 0; }
 }
 
 /* Workspace dialogs and imperative confirmations share a surface. Anchored
