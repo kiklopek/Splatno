@@ -29,7 +29,7 @@ Pravidla nástěnky po nezávislé revizi:
 
 - Pořadí úkolů: hrozící záporný zůstatek (`shortfalls`, každá měna zvlášť), splatné závazky, chybějící výpis, pohledávky bez dohody, ostatní. „Dnes není co řešit“ se neukáže, když má podle výhledu chybět peníze.
 - Karta Na účtech ukazuje poslední ověřený zůstatek (`lastMinor`) s datem výpisu, i když už není aktuální. Slouží jen k zobrazení. Výhled a upomínky dál vyžadují `current`, pravidlo čerstvosti v `accountHealth` se nezměnilo.
-- Výhled uvádí, že počítá jen zadané doklady, a částku, kterou vynechal. Křivka je schodová, začíná od nuly a pod nulou mění barvu.
+- Vysvětlení, co výhled nepočítá, je jen na stránce `/reports/finance`, na nástěnku nepatří. Křivka je schodová, začíná od nuly a pod nulou mění barvu.
 - Nová firma vidí odkazy na první fakturu místo prázdného grafu. Hodnoty grafu se otevírají v dialogu.
 - Známý rozdíl: karta Po splatnosti počítá podle uloženého stavu faktury (`dashboard_snapshot`), úkoly podle data splatnosti. Od půlnoci do ranního běhu `check-due` se počty mohou lišit. Oprava potřebuje novou migraci.
 

@@ -138,11 +138,6 @@ export function OutlookCard({ snapshot, failed, retry }: { snapshot: FinanceSnap
               Zůstatek{currency === view.currency ? "" : ` v ${currency}`} může {shortDate(date)} klesnout pod nulu, nejníž na {shortMoney({ minor: low, currency })}.
             </p>
           ))}
-          {!view.missing && (
-            <p className={o.scope}>
-              Počítá jen zadané doklady{view.excluded ? `, bez ${shortMoney(view.excluded)} po splatnosti nebo ve sporu` : ""}.
-            </p>
-          )}
           {!view.missing && <Curve days={view.days} />}
         </>
       )}

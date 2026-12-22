@@ -26,7 +26,7 @@
   line-height: 22px;
   letter-spacing: -0.02em;
 }
-.card p { margin: 0; }
+:where(.card) p { margin: 0; }
 
 /* Cards */
 .metrics {
@@ -123,7 +123,7 @@
 .tasks li a > strong { font-variant-numeric: tabular-nums; line-height: 20px; text-align: right; white-space: nowrap; }
 .tasks li a > strong span { display: block; }
 .tasks svg.arrow { flex: none; width: 16px; height: 16px; color: #1b6b46; }
-.next { display: flex; flex: 1 1 auto; flex-direction: column; padding-top: var(--space-3); border-top: 1px solid #edf1ee; }
+.next { display: flex; flex: 1 1 auto; flex-direction: column; padding-top: var(--space-4); border-top: 1px solid #edf1ee; }
 .next h3 { margin: 0; color: #66736b; font-size: var(--text-sm); font-weight: 600; line-height: 18px; }
 .next ul { margin-top: 0; }
 .done { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); padding-block: var(--space-6); text-align: center; }
@@ -145,17 +145,16 @@
 .missing a::after { position: absolute; inset: -14px -8px; content: ""; }
 .card.outlook a:focus-visible { outline-color: #d7efb0; }
 .missing svg { width: 16px; height: 16px; }
-.estimate { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); padding-top: var(--space-1); }
+.estimate { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 var(--space-2); margin-top: var(--space-2); }
 .estimate strong { font-size: 28px; font-weight: 750; line-height: 34px; letter-spacing: -0.035em; font-variant-numeric: tabular-nums; }
 .outlook :is(small, .flow, p[role="status"]) { color: #cfe3d7; font-size: var(--text-xs); line-height: 18px; }
-.flow { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); padding-block: var(--space-1); }
+.flow { display: flex; flex-wrap: wrap; gap: 0 var(--space-4); margin-top: var(--space-2); }
 .flow b { color: #fff; white-space: nowrap; }
-.card .scope { color: #cfe3d7; font-size: var(--text-xs); line-height: 16px; }
-.below { color: #ffd9a0; font-size: var(--text-sm); font-weight: 600; line-height: 18px; }
+.below { margin-top: var(--space-2); color: #ffd9a0; font-size: var(--text-sm); font-weight: 600; line-height: 18px; }
 .missing { display: flex; flex: 1; flex-direction: column; align-items: flex-start; justify-content: center; gap: var(--space-3); padding-block: var(--space-3); }
 .missing strong { font-size: var(--text-xl); line-height: 26px; letter-spacing: -0.02em; }
 .missing ~ .flow { padding-bottom: var(--space-4); }
-.curve { position: relative; display: flex; flex: 1; flex-direction: column; min-height: 80px; margin: var(--space-2) calc(-1 * var(--space-5)) 0; }
+.curve { position: relative; display: flex; flex: 1; flex-direction: column; min-height: 80px; margin: var(--space-4) calc(-1 * var(--space-5)) 0; }
 .curve svg { position: absolute; inset: 0; width: 100%; height: 100%; }
 .curve > div { position: absolute; right: var(--space-5); bottom: 6px; left: var(--space-5); display: flex; justify-content: space-between; color: #e4f1e8; font-size: var(--text-xs); line-height: 16px; }
 
@@ -174,10 +173,10 @@
 .options > div { position: absolute; z-index: 6; top: calc(100% + 4px); right: 0; display: grid; gap: var(--space-3); width: 232px; padding: var(--space-3); border: 1px solid #e3e9e4; border-radius: var(--radius-control); background: #fff; box-shadow: 0 8px 24px #183d2b22; }
 .options label { display: grid; gap: var(--space-1); color: #33443a; font-size: var(--text-sm); }
 .options :is(select, button) { width: 100%; min-height: 44px; border: 1px solid #dbe4dd; border-radius: var(--radius-control); background-color: #fff; color: #17251d; font: inherit; }
-.share { display: flex; align-items: baseline; gap: var(--space-2); }
+.share { margin-top: var(--space-2); display: flex; align-items: baseline; gap: var(--space-2); }
 .share strong { font-size: 28px; font-weight: 750; line-height: 32px; letter-spacing: -0.035em; }
 .share span { color: #66736b; font-size: var(--text-xs); }
-.legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); padding-top: var(--space-1); color: #56635c; font-size: var(--text-xs); line-height: 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-4); margin-top: var(--space-2); color: #56635c; font-size: var(--text-xs); line-height: 16px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .legend i { width: 8px; height: 8px; border-radius: 50%; }
 .plot { --axis: 76px; position: relative; flex: 1; min-height: 116px; margin-top: var(--space-4); }

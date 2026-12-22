@@ -72,10 +72,6 @@ it("warns about a shortfall in every currency and never next to an all-clear", (
   expect(card).toContain("Zůstatek v EUR může 24");
   expect(shortfalls({ ...snapshot, payments: 1 })).toEqual([]);
 });
-it("says what the estimate leaves out", () => {
-  const html = text(<OutlookCard snapshot={{ ...clean, items: [item({ id: "late" })] }} failed={false} retry={() => {}} />);
-  expect(html).toContain("Počítá jen zadané doklady, bez 1 000 Kč po splatnosti nebo ve sporu.");
-});
 it("keeps overdue invoices visible when all are promised or disputed", () => {
   const [task] = financeTasks({ ...clean, items: [item({ kind: "promise", follow_on: "2026-12-24" })] });
   expect(task).toMatchObject({ title: "1 faktura po splatnosti", note: "1 přislíbená" });

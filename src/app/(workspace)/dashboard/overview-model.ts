@@ -181,8 +181,6 @@ export function outlook(snapshot: FinanceSnapshot) {
     outgoing: plan?.outgoing ?? 0,
     closing: missing ? null : plan!.closing,
     days: missing ? [] : plan!.days.map((day) => ({ date: day.date, balance: day.balance! })),
-    /** Overdue without a valid promise, or disputed: real claims the estimate leaves out. */
-    excluded: sumMoney(plan?.excluded ?? [])[0] ?? null,
     until: plan?.days[29].date ?? null,
     others: codes.filter((code) => code !== currency).sort(),
   };
