@@ -7,7 +7,7 @@ import { Received } from "./received";
 export default async function Page({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string }>;
+  searchParams: Promise<{ q?: string; bill?: string }>;
 }) {
   const identity = await getCachedRequestIdentity();
   if (
@@ -17,17 +17,34 @@ export default async function Page({
   )
     notFound();
   const org = identity.membership.organization_id;
-  const { data } = await identity.service
-    .from("organizations")
-    .select("ico")
-    .eq("id", org)
-    .single();
-  const { q } = await searchParams;
+  const { q, bill } = await searchParams;
+  const id =
+    typeof bill === "string" &&
+    /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(bill)
+      ? bill
+      : undefined;
+  const [{ data }, history] = await Promise.all([
+    identity.service.from("organizations").select("ico").eq("id", org).single(),
+    id
+      ? identity.service.rpc("pilot_bill_history", {
+          target_org: org,
+          bill: id,
+          page_number: 1,
+        })
+      : null,
+  ]);
+  const latest = history?.data?.[0]?.snapshot;
   const query = typeof q === "string" ? q.slice(0, 100) : "";
   return (
     <AppFrame>
       <Received
-        key={org + query}
+        key={JSON.stringify([org, query, id])}
+        initialBill={id && latest ? { ...latest, id } : undefined}
+        initialMessage={
+          bill !== undefined && !latest
+            ? "Fakturu se nepodařilo otevřít. Zkontrolujte odkaz a vybranou firmu."
+            : ""
+        }
         org={org}
         ico={data?.ico ?? ""}
         editable={!identity.support}

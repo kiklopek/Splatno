@@ -12,6 +12,10 @@ import {
 } from "@/lib/pilot/forecast";
 import s from "./finance-panel.module.css";
 
+const billHref = (id: string) => ({
+  pathname: "/invoices/received",
+  query: { bill: id },
+});
 const date = (day: string) =>
   new Date(day + "T12:00:00Z").toLocaleDateString("cs-CZ", {
     day: "numeric",
@@ -118,9 +122,9 @@ function BalanceChart({
                   {item.name} · {item.number}
                 </Link>
               ) : (
-                <span>
+                <Link href={billHref(item.id)}>
                   {item.name} · {item.number}
-                </span>
+                </Link>
               )}
               <b>
                 {item.direction === "in" ? "+" : "−"}{" "}
@@ -278,15 +282,19 @@ export function FinanceView({
       "Úhrada byla zaznamenána.",
     );
   }
-  const label = (row: CashItem) =>
+  const label = (row: CashItem, separateAction = false) =>
     row.direction === "in" ? (
       <Link href={"/invoices/" + row.id}>
         {row.number} · {row.name}
       </Link>
-    ) : (
+    ) : separateAction ? (
       <span>
         {row.number} · {row.name}
       </span>
+    ) : (
+      <Link href={billHref(row.id)}>
+        {row.number} · {row.name}
+      </Link>
     );
   return (
     <section className={s.panel} aria-labelledby="finance-heading">
@@ -466,7 +474,7 @@ export function FinanceView({
                 key={row.direction + row.id}
               >
                 <div>
-                  {label(row)}
+                  {label(row, editable)}
                   <small>
                     {row.direction === "in" ? "Pohledávka" : "Závazek"} ·
                     splatnost {date(row.due)}
@@ -478,14 +486,7 @@ export function FinanceView({
                     <button disabled={busy} onClick={() => settle(row)}>
                       Uhrazeno
                     </button>{" "}
-                    <Link
-                      href={{
-                        pathname: "/invoices/received",
-                        query: { q: row.number },
-                      }}
-                    >
-                      Spravovat
-                    </Link>
+                    <Link href={billHref(row.id)}>Spravovat</Link>
                   </div>
                 )}
               </div>

@@ -542,7 +542,7 @@ export function ReportsClient({
         <header className={`${styles.heading} report-screen-header`}>
           <div>
             <h1>{reportTabs.find((tab) => tab.id === activeTab)?.label}</h1>
-            <p>{subtitles[activeTab]} <Link href="/simulace">Vyzkoušet párování a odhad ceny →</Link> {pilot && <Link href="/reports/pilot">Dnes v pilotu →</Link>}</p>
+            <p>{subtitles[activeTab]} {pilot ? <Link href="/reports/pilot">Denní kontrola →</Link> : <Link href="/simulace">Vyzkoušet párování a odhad ceny →</Link>}</p>
           </div>
           <FinancialReportExport
             query={{

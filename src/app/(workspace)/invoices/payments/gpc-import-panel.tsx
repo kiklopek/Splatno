@@ -1,4 +1,5 @@
 "use client";
+import { useInvalidateWorkspaceData } from "@/lib/workspace-cache";
 import { statementProblem } from "@/lib/bank-formats/preflight";
 
 
@@ -66,6 +67,7 @@ export function GpcImportPanel({
   const [confirmedRows, setConfirmedRows] = useState<Set<string>>(() => new Set());
   const mutationInFlight = useRef(false);
   const [error, setError] = useState("");
+  const invalidateWorkspace = useInvalidateWorkspaceData();
   const [done, setDone] = useState("");
   const [invoiceQuery, setInvoiceQuery] = useState("");
   const [invoicePage, setInvoicePage] = useState(1);
@@ -282,6 +284,8 @@ export function GpcImportPanel({
         },
         45_000,
       );
+      // Automatic booking can already run when a preview is created.
+      void invalidateWorkspace();
       setPreview(data);
       setFilteredEntriesTotal(data.total_entries);
       setInvoiceById(
@@ -360,7 +364,7 @@ export function GpcImportPanel({
       });
       setDone(`Řádek ${entry.line_number} byl uvolněn. Faktura je zpět mezi neuhrazenými a přiřazení můžete změnit.`);
       setRefreshVersion((value) => value + 1);
-      onCommitted();
+      void invalidateWorkspace();
     } catch (cause) {
       setError(
         cause instanceof ApiRequestError
@@ -501,8 +505,9 @@ export function GpcImportPanel({
             }
           : current,
       );
-      onCommitted();
+      void invalidateWorkspace();
       if (completed) {
+        onCommitted();
         await upload(null);
         setDone("Import proběhl úspěšně.");
         if (queueIndex + 1 >= fileQueue.length) {

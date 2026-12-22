@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import useSWR, { useSWRConfig } from "swr";
+import Link from "next/link";
 import { confirmAction } from "@/lib/confirm-action";
 import { validateDocumentMetadata } from "@/lib/document-validation";
 import { apiFetch, ApiRequestError } from "@/lib/api-client";
@@ -47,7 +48,14 @@ const money = (minor: number, currency: string) =>
   " " +
   currency;
 const date = (day: string) => day.split("-").reverse().join(". ");
-type Props = { org: string; ico: string; editable: boolean; query: string };
+type Props = {
+  initialBill?: Bill;
+  initialMessage?: string;
+  org: string;
+  ico: string;
+  editable: boolean;
+  query: string;
+};
 type Draft = {
   vs?: string;
   notice?: string;
@@ -377,12 +385,29 @@ async function uploadDocument(file: File, org: string) {
   ).draft;
 }
 
-export function Received({ org, ico, editable, query }: Props) {
+export function Received({
+  org,
+  ico,
+  editable,
+  query,
+  initialBill,
+  initialMessage,
+}: Props) {
   const [scope, setScope] = useState("open");
   const [q, setQ] = useState(query);
   const [page, setPage] = useState(1);
-  const [selection, select] = useState<Selection | null>(null);
-  const [message, setMessage] = useState("");
+  const [selection, select] = useState<Selection | null>(
+    initialBill ? { bill: initialBill } : null,
+  );
+  const [message, setMessage] = useState(initialMessage ?? "");
+  function closeDetail() {
+    select(null);
+    const url = new URL(window.location.href);
+    if (url.searchParams.has("bill")) {
+      url.searchParams.delete("bill");
+      window.history.replaceState(null, "", url);
+    }
+  }
   const file = useRef<HTMLInputElement>(null);
   const { mutate } = useSWRConfig();
   const { data, error, isValidating } = useSWR<BillPage>(
@@ -484,7 +509,7 @@ export function Received({ org, ico, editable, query }: Props) {
       <header className={s.bar}>
         <div>
           <h1>Přijaté faktury</h1>
-          <p>Závazky vůči dodavatelům a jejich úhrady</p>
+          <Link href="/dashboard#finance-heading">← Finance firmy</Link>
         </div>
         {editable && (
           <div className={s.tools}>
@@ -534,7 +559,8 @@ export function Received({ org, ico, editable, query }: Props) {
             <p>
               Nové potvrzené výpisy KB KM a CSV s určeným účtem. Musí souhlasit
               dodavatel, VS, měna a celá částka bez předchozí úhrady. Bez VS se
-              použije číslo faktury složené pouze z číslic.
+              použije číslo faktury složené pouze z číslic.{" "}
+              <Link href="/invoices/payments">Nahrát výpis →</Link>
             </p>
             {matches.map((row) => (
               <div key={row.entry_id} className={s.bar}>
@@ -547,6 +573,14 @@ export function Received({ org, ico, editable, query }: Props) {
                     {money(row.amount_minor, row.currency)}
                   </small>
                 </div>
+                <Link
+                  href={{
+                    pathname: "/invoices/received",
+                    query: { bill: row.id },
+                  }}
+                >
+                  Detail faktury
+                </Link>
                 <button disabled={busy} onClick={() => pair(row)}>
                   Spárovat
                 </button>
@@ -695,9 +729,9 @@ export function Received({ org, ico, editable, query }: Props) {
           org={org}
           editable={editable}
           selection={selection}
-          close={() => select(null)}
+          close={closeDetail}
           saved={(msg) => {
-            select(null);
+            closeDetail();
             setMessage(msg);
             if (data?.rows.length === 1 && page > 1) setPage(page - 1);
             refresh();

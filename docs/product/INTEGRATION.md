@@ -24,7 +24,9 @@ Větev `integration/splatno-v1` spojuje main 289dc4e s pilotem 1ed5a34 a rozprac
 
 - Lokálně prošel build Next.js 16.4.6 s testovací konfigurací, TypeScript, ESLint změněných TS/TSX, kontrola breakpointů, 2 773 testů ve 304 souborech a strukturální kontrola 83 migrací. Testovací DOM hlásí nepodporované přechody mezi dokumenty.
 - V dočasném PostgreSQL se simulovanými schématy auth a storage prošlo 43 SQL souborů včetně zkoušky 501. faktury a oddělení organizací. Ověření spravované Supabase a API přes PostgREST zbývá.
-- Izolovaný FinanceView s fiktivními daty a lokální simulací zápisu prošel v Chromiu, WebKitu a Firefoxu. Kontrola šířek 320 až 2 560 px, tří scénářů, klávesnice, EUR bez podkladů a přidání závazku. Celá přihlášená aplikace ještě vyžaduje průchod.
+- Izolovaný FinanceView s fiktivními daty a lokální simulací zápisu prošel v Chromiu, WebKitu a Firefoxu. Kontrola šířek 320 až 2 560 px, tří scénářů, klávesnice, EUR bez podkladů a přidání závazku.
+- Lokální pilot s testovacím účtem správce a Supabase. Chromium načetlo 16 přihlášených stránek bez vodorovného přetečení při šířkách 320, 390 a 1 440 px. U přijaté faktury prošlo vytvoření, částečná úhrada, doplacení, opětovné otevření, vrácení úhrady, storno a historie. Mobilní WebKit prošel odkazy mezi detailem, platbami, přijatými fakturami a financemi i otevření vydané faktury. Testovací doklad a události odstraněny.
+- Při další kontrole použít dvě faktury různých dodavatelů se stejným číslem. Odkaz z financí musí otevřít správné ID. Po uvolnění jedné platby nesmí aplikace hlásit dokončení celého výpisu. Zbývá ověřit další role, přihlášení heslem a MFA, reálný výpis a souběh úhrady s upomínkou na testovacím transportu.
 - Při návratu k předchozí verzi nejdřív zastavit plánovač a zápisy, ponechat pilotní ochrany, přepnout aplikaci na kompatibilní sestavení a zkontrolovat fronty i audit. Záznamy závazků a jejich historii zachovat.
 
 ## Další vývoj v pořadí

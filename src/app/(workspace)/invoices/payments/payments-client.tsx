@@ -2,7 +2,7 @@
 
 import { AccountingExport } from "./accounting-export";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { AppFrame } from "@/components/layout/app-shell";
 import { Icon } from "@/components/icons";
 import type { PaymentsPageData } from "@/lib/payments-page-data";
@@ -12,9 +12,13 @@ import styles from "./payments-upload.module.css";
 // Tato podstránka slouží výhradně k nahrání a zpracování bankovního výpisu.
 // Zaúčtované platby a archiv výpisů mají vlastní podstránku
 // /invoices/payments/archive, kde je na ně podstatně víc místa.
-export function PaymentsClient({ initialData, fioEnabled = false }: { initialData: PaymentsPageData; fioEnabled?: boolean }) {
+export function PaymentsClient({ initialData, fioEnabled = false, receivedEnabled = false }: { initialData: PaymentsPageData; receivedEnabled?: boolean; fioEnabled?: boolean }) {
   const [committed, setCommitted] = useState(false);
   const [reviewActive, setReviewActive] = useState(false);
+  const changeReview = useCallback((active: boolean) => {
+    setReviewActive(active);
+    if (active) setCommitted(false);
+  }, []);
   const gpcEnabled = initialData.gpc_enabled;
 
   useEffect(() => {
@@ -29,7 +33,9 @@ export function PaymentsClient({ initialData, fioEnabled = false }: { initialDat
         <div className="payments-hero-copy">
           <p>BANKOVNÍ PÁROVÁNÍ</p>
           <h1><span className={styles.desktopTitle}>Spárujte platby s fakturami</span><span className={styles.mobileTitle}>Nahrát bankovní výpis</span></h1>
-          <span>Po nahrání výpisu zkontrolujete navržené přiřazení plateb k fakturám.</span>
+          <span>Po nahrání výpisu zkontrolujete příchozí platby.
+            {receivedEnabled && initialData.can_manage && <> Shody odchozích plateb po potvrzení výpisu najdete v sekci <Link href="/invoices/received">Přijaté faktury</Link>.</>}
+          </span>
         </div>
         <div className="payments-hero-side">
           <Link href="/invoices/payments/archive" className="payments-switch payments-switch-archive">
@@ -51,7 +57,7 @@ export function PaymentsClient({ initialData, fioEnabled = false }: { initialDat
           canManage={initialData.can_manage}
           onCommitted={() => setCommitted(true)}
           camtEnabled={initialData.assistance_flags?.camt ?? false}
-          onReviewActiveChange={setReviewActive}
+          onReviewActiveChange={changeReview}
         />
       ) : (
         <section className="page-panel payments-unavailable">
@@ -63,10 +69,11 @@ export function PaymentsClient({ initialData, fioEnabled = false }: { initialDat
           </div>
         </section>
       )}
-      {committed && (
+      {committed && !reviewActive && (
         <p className="form-success payments-committed-note">
-          Import je zpracovaný. Zaúčtované platby a nespárované položky najdete na podstránce{" "}
+          Příchozí platby najdete v sekci{" "}
           <Link href="/invoices/payments/archive">Platby a archiv</Link>.
+          {receivedEnabled && <> <Link href="/invoices/received">Zkontrolovat shody odchozích plateb →</Link></>}
         </p>
       )}
       {!reviewActive && initialData.can_manage && <AccountingExport />}

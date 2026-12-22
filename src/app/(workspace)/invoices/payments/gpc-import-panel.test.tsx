@@ -71,12 +71,14 @@ describe("bank import completion",() => {
     expect(mocks.confirm).toHaveBeenCalledWith(expect.objectContaining({ confirmLabel:"Zaúčtovat",confirmVariant:"primary" }));
     await uploadFiles(["next.gpc"]);
     expect(host.querySelector(".gpc-preview")).not.toBeNull();
+    expect(committed).toHaveBeenCalledOnce();
     expect(host.textContent).not.toContain("Import proběhl úspěšně.");
   });
   it("retains review when some rows still need processing",async () => {
     result={ status:"review",remaining:1,errors:[] };
     await uploadFiles();await click("Zaúčtovat výpis");
     expect(host.querySelector(".gpc-preview")).not.toBeNull();
+    expect(committed).not.toHaveBeenCalled();
     expect(host.textContent).not.toContain("Import proběhl úspěšně.");
   });
   it("does not hide row errors behind a success notice",async () => {

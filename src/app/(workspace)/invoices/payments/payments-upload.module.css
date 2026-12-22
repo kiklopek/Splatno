@@ -361,7 +361,7 @@
 @media (min-width: 1024px) and (max-width: 1180px) and (max-height: 900px), (min-width: 1024px) and (max-height: 740px) {
   .page.page:not(.reviewPage) :global(.payments-switch-copy small) { display: none; }
   /* The hero sub-line repeats the panel lead right below it; drop it here only. */
-  .page.page:not(.reviewPage) :global(.payments-hero-copy > span) { display: none; }
+  .page.page:not(.reviewPage) :global(.payments-hero-copy > span:not(:has(a))) { display: none; }
 }
 
 /* "Párování pod kontrolou" scales with its whole area (TRANSITION_RULES pravidla

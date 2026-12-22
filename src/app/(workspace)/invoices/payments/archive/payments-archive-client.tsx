@@ -1,5 +1,6 @@
 "use client";
 
+import { useInvalidateWorkspaceData } from "@/lib/workspace-cache";
 import { archiveFilters, archiveParams } from "@/lib/archive-filters";
 import { minorUnits } from "@/lib/money";
 import { InvoiceSearch } from "./invoice-search";
@@ -54,7 +55,9 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
     row?.focus({ preventScroll: true });
   }, [highlightPaymentId]);
 
+  const invalidateWorkspace = useInvalidateWorkspaceData();
   async function refreshPayments() {
+    void invalidateWorkspace();
     const params = archiveParams({page,scope,q,sort});
     if (highlightPaymentId) params.set("highlight",highlightPaymentId);
     const data = await apiFetch<PaymentsPageData>("/api/payments?" + params);
