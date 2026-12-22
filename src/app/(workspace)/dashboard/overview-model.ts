@@ -39,17 +39,37 @@ const overdueTitle = (n: number) => `${plural(n, "faktura", "faktury", "faktur")
 const unverifiedAccounts = (snapshot: FinanceSnapshot) =>
   snapshot.accounts.filter((account) => !account.current || account.closingMinor === null);
 
+const outdated = (account: FinanceSnapshot["accounts"][number], day: string) =>
+  account.reason === "Ověřte aktuálnost výpisu" && !!account.through && account.through < day;
+
+/** What blocks an estimate in one currency; null when every source is verified. */
+function missingFor(snapshot: FinanceSnapshot, currency: string, opening: number | null | undefined) {
+  const unverified = unverifiedAccounts(snapshot).filter((account) => account.currency === currency);
+  if (!snapshot.accounts.length) return { text: "Doplňte bankovní účet", href: "/settings" };
+  if (opening == null || unverified.length)
+    return { text: unverified.length && unverified.every((account) => outdated(account, snapshot.day)) ? "Nahrajte dnešní výpis" : "Doplňte výpis", href: "/invoices/payments" };
+  if (snapshot.review) return { text: "Zkontrolujte výpisy", href: "/invoices/payments" };
+  if (snapshot.payments) return { text: "Přiřaďte platby bez faktury", href: "/invoices/payments/archive?scope=review" };
+  return null;
+}
+
+/** Every currency whose verified outlook drops below zero: the first such day and the lowest balance. */
+export function shortfalls(snapshot: FinanceSnapshot) {
+  return Object.entries(forecast(snapshot.day, snapshot.items, snapshot.openings, "expected"))
+    .flatMap(([currency, plan]) => {
+      const first = missingFor(snapshot, currency, plan.opening) ? undefined : plan.days.find((day) => day.balance! < 0);
+      return first ? [{ currency, date: first.date, low: Math.min(...plan.days.map((day) => day.balance!)) }] : [];
+    })
+    .sort((a, b) => a.date.localeCompare(b.date) || a.currency.localeCompare(b.currency));
+}
+
 /** Links to existing pages only. Nothing here changes money or sends messages. */
 export function financeTasks(snapshot: FinanceSnapshot): Task[] {
   const { items, day, review, payments, recurring, accounts } = snapshot;
   const tasks: Task[] = [];
   const unverified = unverifiedAccounts(snapshot);
-  if (!accounts.length)
-    tasks.push({ key: "account", tone: "warn", icon: "bank", title: "Doplnit bankovní účet", note: "bez něj nejde ověřit zůstatek", href: "/settings" });
-  if (unverified.length === 1)
-    tasks.push({ key: "statement", tone: "warn", icon: "statement", title: "Doplnit výpis", note: `${unverified[0].reason} · ${unverified[0].account} · ${unverified[0].currency}`, href: "/invoices/payments" });
-  if (unverified.length > 1)
-    tasks.push({ key: "statement", tone: "warn", icon: "statement", title: `Doplnit výpisy (${unverified.length})`, note: unverified.map((a) => `${a.account} ${a.currency}`).join(", "), href: "/invoices/payments" });
+  for (const { currency, date, low } of shortfalls(snapshot))
+    tasks.push({ key: `short-${currency}`, tone: "alert", icon: "bank", title: "Na účtu může chybět", note: `od ${shortDate(date)} · podle zadaných příjmů a plateb`, amounts: [{ minor: -low, currency }], href: "/reports/finance" });
 
   const bills = items.filter((row) => row.direction === "out" && row.due <= day).sort((a, b) => a.due.localeCompare(b.due));
   if (bills.length === 1)
@@ -66,14 +86,25 @@ export function financeTasks(snapshot: FinanceSnapshot): Task[] {
     });
   }
 
+  if (!accounts.length)
+    tasks.push({ key: "account", tone: "warn", icon: "bank", title: "Doplnit bankovní účet", note: "bez něj nejde ověřit zůstatek", href: "/settings" });
+  if (unverified.length === 1)
+    tasks.push({ key: "statement", tone: "warn", icon: "statement", title: "Nahrát nový výpis", note: `${outdated(unverified[0], day) ? `poslední je z ${shortDate(unverified[0].through!)}` : unverified[0].reason} · ${unverified[0].account} · ${unverified[0].currency}`, href: "/invoices/payments" });
+  if (unverified.length > 1)
+    tasks.push({ key: "statement", tone: "warn", icon: "statement", title: `Nahrát nové výpisy (${unverified.length})`, note: unverified.map((a) => `${a.account} ${a.currency}`).join(", "), href: "/invoices/payments" });
+
   const late = items.filter((row) => row.direction === "in" && row.due < day);
   if (late.length) {
-    const promised = late.filter((row) => row.kind === "promise" && !!row.follow_on && row.follow_on >= day).length;
+    const isPromised = (row: CashItem) => row.kind === "promise" && !!row.follow_on && row.follow_on >= day;
+    const promised = late.filter(isPromised).length;
     const disputed = late.filter((row) => row.kind === "dispute").length;
+    const open = late.filter((row) => !isPromised(row) && row.kind !== "dispute");
+    const agreed = [promised && plural(promised, "přislíbená", "přislíbené", "přislíbených"), disputed && plural(disputed, "sporná", "sporné", "sporných")].filter(Boolean).join(", ");
     tasks.push({
-      key: "overdue", tone: "alert", icon: "clock", title: overdueTitle(late.length),
-      note: [promised && plural(promised, "přislíbená", "přislíbené", "přislíbených"), disputed && plural(disputed, "sporná", "sporné", "sporných")].filter(Boolean).join(", ") || "zatím bez dohody",
-      amounts: sumMoney(late), href: "/reports/pilot",
+      key: "overdue", tone: "alert", icon: "clock",
+      title: open.length ? `Upomenout ${plural(open.length, "fakturu", "faktury", "faktur")}` : overdueTitle(late.length),
+      note: open.length ? `po splatnosti bez dohody${agreed ? ` · další: ${agreed}` : ""}` : agreed,
+      amounts: sumMoney(open.length ? open : late), href: "/reports/pilot",
     });
   }
   if (payments > 0)
@@ -122,6 +153,7 @@ export function summaryTasks(summary: DashboardData, invoiceQuery: string): Task
 
 const mainCurrency = (codes: string[]) => (codes.includes("CZK") ? "CZK" : [...codes].sort()[0]);
 
+const known = (account: FinanceSnapshot["accounts"][number]) => account.closingMinor ?? account.lastMinor ?? null;
 /** Last known balance with the date it is valid for; null when any account is unknown. */
 export function bankBalance({ accounts }: FinanceSnapshot) {
   if (!accounts.length) return null;
@@ -130,7 +162,7 @@ export function bankBalance({ accounts }: FinanceSnapshot) {
   const through = own.map((account) => account.through).filter((day): day is string => !!day).sort();
   return {
     currency,
-    minor: own.some((account) => account.closingMinor === null) ? null : own.reduce((sum, account) => sum + account.closingMinor!, 0),
+    minor: own.some((account) => known(account) === null) ? null : own.reduce((sum, account) => sum + known(account)!, 0),
     note: through.length < own.length ? "chybí výpis" : `${through[0] === through.at(-1) ? "výpis" : "nejstarší výpis"} z ${shortDate(through[0])}`,
     others: [...new Set(accounts.map((account) => account.currency))].filter((code) => code !== currency).sort(),
   };
@@ -142,21 +174,15 @@ export function outlook(snapshot: FinanceSnapshot) {
   const codes = [...new Set([...Object.keys(plans), ...snapshot.accounts.map((account) => account.currency)])];
   const currency = codes.length ? mainCurrency(codes) : "CZK";
   const plan = plans[currency];
-  const missing = !snapshot.accounts.length
-    ? { text: "Doplňte bankovní účet", href: "/settings" }
-    : plan?.opening == null || unverifiedAccounts(snapshot).some((account) => account.currency === currency)
-      ? { text: "Doplňte výpis", href: "/invoices/payments" }
-      : snapshot.review
-        ? { text: "Zkontrolujte výpisy", href: "/invoices/payments" }
-        : snapshot.payments
-          ? { text: "Přiřaďte platby bez faktury", href: "/invoices/payments/archive?scope=review" }
-          : null;
+  const missing = missingFor(snapshot, currency, plan?.opening);
   return {
     currency, missing,
     incoming: plan?.incoming ?? 0,
     outgoing: plan?.outgoing ?? 0,
     closing: missing ? null : plan!.closing,
     days: missing ? [] : plan!.days.map((day) => ({ date: day.date, balance: day.balance! })),
+    /** Overdue without a valid promise, or disputed: real claims the estimate leaves out. */
+    excluded: sumMoney(plan?.excluded ?? [])[0] ?? null,
     until: plan?.days[29].date ?? null,
     others: codes.filter((code) => code !== currency).sort(),
   };

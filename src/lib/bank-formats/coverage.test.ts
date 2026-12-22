@@ -106,6 +106,12 @@ describe("per-account freshness", () => {
     }
     expect(accountHealth([czk], [row], now, true)[0].current).toBe(false);
   });
+  it("keeps the last verified balance for display without calling it current", () => {
+    const [next] = accountHealth([czk], [row], new Date("2026-12-16T08:00:00Z"));
+    expect(next).toMatchObject({ current: false, closingMinor: null, lastMinor: 150, through: "2026-12-15" });
+    expect(accountHealth([czk], [row], now, true)[0].lastMinor).toBeNull();
+    expect(accountHealth([czk], [{ ...row, coverage_verified: false }], now)[0].lastMinor).toBeNull();
+  });
   it("requires continuity between successive verified statements", () => {
     const older = {
       ...row,

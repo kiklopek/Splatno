@@ -84,7 +84,7 @@
 }
 @media (min-width: 1024px) and (max-height: 899px) {
   .page.page { --workspace-content-top: 24px; padding-bottom: 16px; }
-  .page.page > [data-workspace-topbar] { top: 0; margin-bottom: 12px; }
+  .page.page > [data-workspace-topbar] { top: 0; margin-bottom: 20px; }
 }
 
 .card {
@@ -383,6 +383,9 @@
   height: 35px;
   color: #2d6b49;
 }
+.welcome > div { flex: 1; min-width: 0; }
+.welcome nav { display: flex; flex-wrap: wrap; gap: 4px 20px; }
+.welcome nav a { min-height: 44px; }
 .welcome p {
   margin: 7px 0 0;
   color: #6c7d71;
@@ -990,4 +993,13 @@
   .page .invoiceCard a { position: relative; }
   .page .invoiceCard a::after { content: ""; position: absolute; inset: -13px 0; }
   .page .invoiceCard summary { min-height: 44px; }
+}
+/* The same inset as the cards next to it. */
+@media (min-width: 768px) {
+  .page.page .companyReminderContents { padding: var(--space-4) var(--space-5); }
+}
+@media (max-width: 767px) {
+  .welcome { flex-wrap: wrap; padding: 16px; margin-bottom: 12px; }
+  .welcome > div { flex-basis: calc(100% - 51px); }
+  .welcome nav { width: 100%; justify-content: space-between; }
 }

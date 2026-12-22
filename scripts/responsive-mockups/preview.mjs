@@ -15,7 +15,8 @@ const { finance } = data;
 const [first] = finance.items;
 const row = (id, direction, due, crowns, extra = {}) => ({ ...first, id, name: direction === "in" ? "Ukázkový odběratel a.s." : first.name, number: `2026/10/${id}`, direction, due, amount_minor: crowns * 100, ...extra });
 finance.payments = finance.review = 0;
-finance.accounts = finance.accounts.map((account) => ({ ...account, current: true, through: "2026-10-18", reason: "Výpis ověřen" }));
+finance.openings = { CZK: 48250000 };
+finance.accounts = finance.accounts.map((account) => ({ ...account, current: true, closingMinor: 48250000, through: finance.day, reason: "Výpis ověřen" }));
 finance.items = [
   ...[60000, 45000, 52000, 38000].map((crowns, i) => row(`11${i}`, "in", `2026-10-0${i + 2}`, crowns)),
   row("115", "in", "2026-10-06", 41000, { kind: "promise", follow_on: "2026-10-23" }),

@@ -23,7 +23,7 @@ import {
 } from "./dashboard-widgets";
 import { dashboardDate } from "./dashboard-presentation";
 import { OutlookCard, TasksCard } from "./overview-cards";
-import { financeTasks, summaryTasks, upcoming } from "./overview-model";
+import { financeTasks, plural, shortfalls, summaryTasks, upcoming } from "./overview-model";
 import { useFinance } from "./use-finance";
 import { DashboardReminderOverview as ReminderOverview } from "./dashboard-reminders";
 import styles from "./dashboard-summary.module.css";
@@ -70,6 +70,14 @@ function useSnapshot(today: string, period: DashboardPeriod, initialData: Dashbo
   return { data, error, params, reload: () => { void mutate(); } };
 }
 
+const hourInPrague = (date: Date) =>
+  Number(
+    new Intl.DateTimeFormat("en-GB", {
+      hour: "2-digit",
+      timeZone: "Europe/Prague",
+    }).format(date),
+  );
+
 export function DashboardClient({
   initialData,
   initialNow,
@@ -82,7 +90,22 @@ export function DashboardClient({
   const profile = useAccessProfile();
   const role = profile?.role ?? null;
   const canManage = canManageInvoices(role);
-  const [now] = useState(() => new Date(initialNow ?? Date.now()));
+  const [now, setNow] = useState(() => new Date(initialNow ?? Date.now()));
+  // A tab left open overnight must move to the new day. The server clock stays
+  // the reference, so a wrong clock on the device does not change the date.
+  useEffect(() => {
+    const offset = initialNow ? Date.parse(initialNow) - Date.now() : 0;
+    const update = () => {
+      const next = new Date(Date.now() + offset);
+      setNow((old) => (hourInPrague(old) === hourInPrague(next) && todayInTimeZone(old) === todayInTimeZone(next) ? old : next));
+    };
+    const timer = window.setInterval(update, 60_000);
+    document.addEventListener("visibilitychange", update);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", update);
+    };
+  }, [initialNow]);
   useEffect(() => {
     const dismiss = (event: Event) => {
       for (const menu of document.querySelectorAll<HTMLDetailsElement>(
@@ -106,12 +129,7 @@ export function DashboardClient({
   const [months, setMonths] = useState<DashboardPeriod>("all");
   const [currency, setCurrency] = useState("CZK");
   const today = todayInTimeZone(now);
-  const hour = Number(
-    new Intl.DateTimeFormat("en-GB", {
-      hour: "2-digit",
-      timeZone: "Europe/Prague",
-    }).format(now),
-  );
+  const hour = hourInPrague(now);
   const greeting =
     hour < 11 ? "Dobré ráno" : hour < 18 ? "Dobrý den" : "Dobrý večer";
   // Cards and tasks always describe everything that is open. Only the chart
@@ -142,6 +160,8 @@ export function DashboardClient({
   ].sort();
 
   const mobile = useSmallMobile();
+  const fresh = overall?.invoice_count === 0;
+  const short = !!finance.snapshot && shortfalls(finance.snapshot).length > 0;
   const chartCard = (
     <PaymentTrendChart
       key="chart"
@@ -175,7 +195,7 @@ export function DashboardClient({
         retry={reloadSummary}
         done="Nic není po splatnosti a žádná platba ani doklad nečeká na kontrolu."
       />
-      <RecentInvoices invoices={summary.recent} invoiceQuery={rangeParams} limit={3} />
+      {!fresh && <RecentInvoices invoices={summary.recent} invoiceQuery={rangeParams} limit={3} />}
     </div>
   ) : (
     <RecentInvoices key="lead" invoices={summary.recent} invoiceQuery={rangeParams} />
@@ -212,8 +232,7 @@ export function DashboardClient({
               "Načítání přehledu…"
             ) : summary.active_count ? (
               <>
-                {new Intl.NumberFormat("cs-CZ").format(summary.active_count)}{" "}
-                faktur čeká na úplnou úhradu
+                {plural(summary.active_count, "faktura čeká", "faktury čekají", "faktur čeká")} na úplnou úhradu
                 {summary.overdue_count
                   ? `, z toho ${summary.overdue_count} po splatnosti`
                   : ""}
@@ -235,17 +254,23 @@ export function DashboardClient({
       ) : null}
       {overall ? (
         <>
-          {overall.invoice_count === 0 ? (
+          {fresh ? (
             <section className={styles.welcome}>
               <Icon name="document" />
               <div>
                 <h2>Zatím nemáte žádné faktury</h2>
                 <p>
                   {canManage
-                    ? "Vystavte nebo přidejte první fakturu."
+                    ? "Začněte první fakturou. Úkoly, příjmy a graf se doplní samy."
                     : "Jakmile firma přidá fakturu, uvidíte ji tady."}
                 </p>
               </div>
+              {canManage && (
+                <nav aria-label="První faktura">
+                  <Link className={styles.textLink} href="/invoices/create">Vystavit fakturu <Icon name="arrow-right" /></Link>
+                  <Link className={styles.textLink} href="/invoices/import">Importovat fakturu <Icon name="arrow-right" /></Link>
+                </nav>
+              )}
             </section>
           ) : null}
           <DashboardKpiGrid
@@ -257,9 +282,9 @@ export function DashboardClient({
             retry={reloadSummary}
             finance={financeOrg ? finance : undefined}
           />
-          <div className={o.board}>
-            {/* On phones the 30-day outlook is the last, less urgent card. */}
-            {mobile && financeOrg ? [lead, chartCard, next] : [lead, next, chartCard]}
+          <div className={o.board} data-fresh={fresh || undefined}>
+            {/* On phones the 30-day outlook is the last card, unless money may run out. */}
+            {fresh ? [lead, next] : mobile && financeOrg && !short ? [lead, chartCard, next] : [lead, next, chartCard]}
           </div>
         </>
       ) : !summaryError ? (

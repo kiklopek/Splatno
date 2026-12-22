@@ -336,7 +336,7 @@ export function FinanceView({
               <span>
                 {a.account} · {a.through ? date(a.through) : "Bez výpisu"}
               </span>
-              <b>{value(a.closingMinor, a.currency)}</b>
+              <b>{value(a.closingMinor ?? a.lastMinor ?? null, a.currency)}</b>
             </div>
           ))}
         </details>

@@ -170,6 +170,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
+HTMLDialogElement.prototype.showModal = function () { this.open = true; };
 async function render(summary = data, fields = snapshotFields, financeOrg?: string) {
   await act(async () => {
     root.render(
@@ -496,10 +497,29 @@ describe("dashboard UI with one server snapshot", () => {
     );
     expect(point?.getAttribute("aria-label")).toContain("125 000");
     expect(point?.getAttribute("aria-label")).toContain("50 000");
-    expect(
-      container.querySelector("details[data-chart-values] summary")
-        ?.textContent,
-    ).toContain("Zobrazit hodnoty grafu");
+    const open = Array.from(container.querySelectorAll("button")).find(node => node.textContent === "Zobrazit hodnoty grafu")!;
+    await act(async () => open.click());
+    expect(document.querySelector("dialog table")?.textContent).toContain("2026-10");
+  });
+
+  it("uses Czech plurals and moves a tab left open overnight to the new day", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setInterval", "clearInterval"], now: new Date("2026-10-17T21:30:00Z") });
+    try {
+      await render({ ...data, active_count: 3, overdue_count: 0 });
+      expect(container.textContent).toContain("3 faktury čekají na úplnou úhradu");
+      const before = container.querySelector("header p")!.textContent;
+      await act(async () => { vi.advanceTimersByTime(24 * 3_600_000); await new Promise(resolve => setTimeout(resolve, 30)); });
+      expect(container.querySelector("header p")!.textContent).not.toBe(before);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("guides a new company to its first invoice without an empty chart", async () => {
+    await render({ ...data, active_count: 0, overdue_count: 0 }, { ...snapshotFields, invoice_count: 0 });
+    expect(container.querySelector('nav a[href="/invoices/create"]')).not.toBeNull();
+    expect(container.querySelector("#dashboard-trend-heading")).toBeNull();
+    expect(container.querySelector('article[data-tone="overdue"]')).toBeNull();
   });
 
   it("limits previews and shows a role-safe company reminder overview", async () => {

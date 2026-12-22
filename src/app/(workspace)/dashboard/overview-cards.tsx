@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useState } from "react";
 import { Icon } from "@/components/icons";
 import type { FinanceSnapshot } from "@/lib/pilot/forecast";
-import { outlook, plural, shortDate, shortMoney, type Task } from "./overview-model";
+import { outlook, plural, shortfalls, shortDate, shortMoney, type Task } from "./overview-model";
 import { SectionError } from "./dashboard-widgets";
 import o from "./overview.module.css";
 
@@ -23,6 +23,9 @@ function Row({ task }: { task: Task }) {
     </li>
   );
 }
+
+/** Tallest row; spare room collects at the bottom of the card instead of between the lists. */
+const ROW = 112;
 
 export function TasksCard({ tasks, next, failed, retry, done }: {
   /** undefined while loading */
@@ -57,12 +60,12 @@ export function TasksCard({ tasks, next, failed, retry, done }: {
           <p>{done}</p>
         </div>
       ) : (
-        <ul data-all={all || undefined} style={{ flexGrow: tasks.length }}>
+        <ul data-all={all || undefined} style={{ flexGrow: tasks.length, maxHeight: tasks.length * ROW }}>
           {tasks.map((task) => <Row key={task.key} task={task} />)}
         </ul>
       )}
       {!!tasks && !!next?.length && (
-        <div className={o.next} style={{ flexGrow: next.length }}>
+        <div className={o.next} style={{ flexGrow: next.length, maxHeight: next.length * ROW + 32 }}>
           <h3 id="next-heading">Nejbližší příjmy a platby</h3>
           <ul aria-labelledby="next-heading">{next.map((task) => <Row key={task.key} task={task} />)}</ul>
         </div>
@@ -71,28 +74,28 @@ export function TasksCard({ tasks, next, failed, retry, done }: {
   );
 }
 
+/** Balances change on the day a payment is due, so the line moves in steps from an honest zero. */
 function Curve({ days }: { days: { date: string; balance: number }[] }) {
   const values = days.map((day) => day.balance);
-  const low = Math.min(...values), high = Math.max(...values);
+  const low = Math.min(0, ...values), high = Math.max(0, ...values);
   const x = (i: number) => (i * 360) / (days.length - 1);
-  const y = (n: number) => (high === low ? 45 : 70 - (60 * (n - low)) / (high - low));
-  // Every daily balance lies on the line; the curve between two days never overshoots them.
-  const line = values.map((n, i) => {
-    if (!i) return `M0 ${y(n)}`;
-    const middle = (x(i - 1) + x(i)) / 2;
-    return `C${middle} ${y(values[i - 1])} ${middle} ${y(n)} ${x(i)} ${y(n)}`;
-  }).join("");
+  const y = (n: number) => (high === low ? 72 : 72 - (62 * (n - low)) / (high - low));
+  const line = values.map((n, i) => (i ? `H${x(i)}V${y(n)}` : `M0 ${y(n)}`)).join("");
+  const zero = y(0);
+  const parts = [{ id: "above", from: 0, to: zero, color: "#d3ee9f" }, { id: "under", from: zero, to: 100, color: "#ffb48a" }];
   return (
     <div className={o.curve}>
       <svg viewBox="0 0 360 100" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="outlook-fill" x1="0" y1="0" x2="0" y2="1">
-            <stop stopColor="#cdeb9a" stopOpacity=".45" />
-            <stop offset="1" stopColor="#cdeb9a" stopOpacity=".04" />
-          </linearGradient>
-        </defs>
-        <path d={`${line}V100H0Z`} fill="url(#outlook-fill)" />
-        <path d={line} fill="none" stroke="#d3ee9f" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+        {parts.filter((part) => part.id === "above" || low < 0).map((part) => (
+          <g key={part.id}>
+            <clipPath id={`outlook-${part.id}`}><rect x="0" y={part.from - (part.id === "above" ? 4 : 0)} width="360" height={part.to - part.from + 4} /></clipPath>
+            <g clipPath={`url(#outlook-${part.id})`}>
+              <path d={`${line}V${zero}H0Z`} fill={part.color} fillOpacity=".22" />
+              <path d={line} fill="none" stroke={part.color} strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+            </g>
+          </g>
+        ))}
+        <path d={`M0 ${zero}H360`} stroke="#fff" strokeOpacity=".45" strokeDasharray="4 4" vectorEffect="non-scaling-stroke" />
       </svg>
       <div aria-hidden="true"><span>dnes</span><span>{shortDate(days.at(-1)!.date)}</span></div>
     </div>
@@ -101,7 +104,7 @@ function Curve({ days }: { days: { date: string; balance: number }[] }) {
 
 export function OutlookCard({ snapshot, failed, retry }: { snapshot: FinanceSnapshot | undefined; failed: boolean; retry: () => void }) {
   const view = snapshot && outlook(snapshot);
-  const below = view?.days.find((day) => day.balance < 0);
+  const below = snapshot ? shortfalls(snapshot) : [];
   return (
     <section className={`${o.card} ${o.outlook}`} aria-labelledby="outlook-heading" aria-busy={!view && !failed}>
       <header className={o.head}>
@@ -130,7 +133,16 @@ export function OutlookCard({ snapshot, failed, retry }: { snapshot: FinanceSnap
             <span>Odejde <b>{shortMoney({ minor: view.outgoing, currency: view.currency })}</b></span>
             {view.others.length > 0 && <span>Další měny: {view.others.join(", ")}</span>}
           </p>
-          {below && <p className={o.below}>Zůstatek může {shortDate(below.date)} klesnout pod nulu.</p>}
+          {below.map(({ currency, date, low }) => (
+            <p key={currency} className={o.below}>
+              Zůstatek{currency === view.currency ? "" : ` v ${currency}`} může {shortDate(date)} klesnout pod nulu, nejníž na {shortMoney({ minor: low, currency })}.
+            </p>
+          ))}
+          {!view.missing && (
+            <p className={o.scope}>
+              Počítá jen zadané doklady{view.excluded ? `, bez ${shortMoney(view.excluded)} po splatnosti nebo ve sporu` : ""}.
+            </p>
+          )}
           {!view.missing && <Curve days={view.days} />}
         </>
       )}

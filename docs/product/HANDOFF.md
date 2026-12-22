@@ -25,6 +25,14 @@ Cílem je jednoduchý finanční přehled pro majitele malé firmy, vlastní fak
 
 Čtyři karty, úkoly, výhled na 30 dní a graf faktur. Koláč stavu faktur je zrušený. Celý panel Finance firmy (účty, scénáře, otevřené doklady, zadání závazku) je na `/reports/finance`, přístup má správce pilotní firmy. Výhled spočítá zůstatek jen z ověřených výpisů a bez nevyřešených plateb, jinak řekne, co chybí. Období mění pouze graf. Náhled bez přihlášení: `node scripts/responsive-mockups/preview.mjs`.
 
+Pravidla nástěnky po nezávislé revizi:
+
+- Pořadí úkolů: hrozící záporný zůstatek (`shortfalls`, každá měna zvlášť), splatné závazky, chybějící výpis, pohledávky bez dohody, ostatní. „Dnes není co řešit“ se neukáže, když má podle výhledu chybět peníze.
+- Karta Na účtech ukazuje poslední ověřený zůstatek (`lastMinor`) s datem výpisu, i když už není aktuální. Slouží jen k zobrazení. Výhled a upomínky dál vyžadují `current`, pravidlo čerstvosti v `accountHealth` se nezměnilo.
+- Výhled uvádí, že počítá jen zadané doklady, a částku, kterou vynechal. Křivka je schodová, začíná od nuly a pod nulou mění barvu.
+- Nová firma vidí odkazy na první fakturu místo prázdného grafu. Hodnoty grafu se otevírají v dialogu.
+- Známý rozdíl: karta Po splatnosti počítá podle uloženého stavu faktury (`dashboard_snapshot`), úkoly podle data splatnosti. Od půlnoci do ranního běhu `check-due` se počty mohou lišit. Oprava potřebuje novou migraci.
+
 ### P1 hotové 22. 12. 2026
 
 **Před nasazením webu** aplikovat tři nové migrace `20261222180000_customer_timeline.sql`, `20261222181000_invoice_deposits.sql` a `20261222182000_invoice_recurrences.sql`. Na hlavní Supabase zatím nejsou. Bez nich nástěnka hlásí neověřené opakované faktury a historie, zálohy i opakování nefungují. Po aplikaci přes MCP přejmenovat soubory podle zapsané verze. Vše je dostupné jen pilotní firmě.

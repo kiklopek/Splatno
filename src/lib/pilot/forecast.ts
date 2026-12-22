@@ -155,6 +155,8 @@ export type FinanceSnapshot = {
     reason: string;
     through: string | null;
     closingMinor: number | null;
+    /** Closing balance of the last verified statement, valid on `through` even when it is no longer current. */
+    lastMinor?: number | null;
     current: boolean;
     account: string;
   }[];

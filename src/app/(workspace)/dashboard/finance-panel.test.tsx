@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import type { FinanceSnapshot } from "@/lib/pilot/forecast";
 import { FinanceView } from "./finance-panel";
 import { OutlookCard, TasksCard } from "./overview-cards";
-import { bankBalance, financeTasks, outlook, summaryTasks, upcoming } from "./overview-model";
+import { bankBalance, financeTasks, outlook, shortfalls, summaryTasks, upcoming } from "./overview-model";
 import { emptyDashboardData } from "@/lib/dashboard-summary";
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string | { pathname: string; query: Record<string, string> }; children: React.ReactNode }) => (
@@ -45,9 +45,40 @@ it("links every task to the page where it can be solved", () => {
       item({ id: "later", direction: "out", due: "2026-12-23" }),
     ],
   });
-  for (const part of ["2 výpisy ke kontrole", "/invoices/payments", "3 platby bez faktury", "archive?scope=review", "1 opakovaná faktura", "/invoices/recurring", "4 faktury po splatnosti", "4 000 Kč", "1 přislíbená, 1 sporná", "/reports/pilot", "/invoices/received?bill=bill", "dnes · Dodavatel", "1 000 Kč"])
+  for (const part of ["2 výpisy ke kontrole", "/invoices/payments", "3 platby bez faktury", "archive?scope=review", "1 opakovaná faktura", "/invoices/recurring", "Upomenout 2 faktury", "2 000 Kč", "po splatnosti bez dohody · další: 1 přislíbená, 1 sporná", "/reports/pilot", "/invoices/received?bill=bill", "dnes · Dodavatel", "1 000 Kč"])
     expect(html).toContain(part);
   expect(html).not.toContain("bill=later");
+});
+it("puts paying suppliers before a new statement and dates the old one", () => {
+  const stale = { ...account, current: false, closingMinor: null, lastMinor: 48250000, through: "2026-12-21", reason: "Ověřte aktuálnost výpisu" };
+  const snapshot = { ...clean, openings: {}, accounts: [stale], items: [item({ id: "bill", direction: "out" })] };
+  const tasks = financeTasks(snapshot);
+  expect(tasks.map((task) => task.key)).toEqual(["bills", "statement"]);
+  expect(tasks[1]).toMatchObject({ title: "Nahrát nový výpis", note: expect.stringMatching(/^poslední je z 21/) });
+  // The last verified balance is shown with its date, yet it never becomes an estimate.
+  expect(bankBalance(snapshot)).toMatchObject({ minor: 48250000, note: expect.stringMatching(/^výpis z 21/) });
+  expect(outlook(snapshot)).toMatchObject({ closing: null, missing: { text: "Nahrajte dnešní výpis" } });
+});
+it("warns about a shortfall in every currency and never next to an all-clear", () => {
+  const eur = { ...account, account: "2", currency: "EUR", closingMinor: 100000 };
+  const snapshot = { ...clean, accounts: [account, eur], openings: { CZK: 500000, EUR: 100000 }, items: [
+    item({ id: "czk", direction: "out", due: "2026-12-28", amount_minor: 700000 }),
+    item({ id: "eur", direction: "out", due: "2026-12-24", currency: "EUR", amount_minor: 250000 }),
+  ] };
+  const html = text(<TasksCard tasks={financeTasks(snapshot)} retry={() => {}} done="" />);
+  expect(html).not.toContain("Dnes není co řešit");
+  for (const part of ["Na účtu může chybět", "2 000 Kč", "1 500 €"]) expect(html).toContain(part);
+  const card = text(<OutlookCard snapshot={snapshot} failed={false} retry={() => {}} />);
+  expect(card).toContain("Zůstatek v EUR může 24");
+  expect(shortfalls({ ...snapshot, payments: 1 })).toEqual([]);
+});
+it("says what the estimate leaves out", () => {
+  const html = text(<OutlookCard snapshot={{ ...clean, items: [item({ id: "late" })] }} failed={false} retry={() => {}} />);
+  expect(html).toContain("Počítá jen zadané doklady, bez 1 000 Kč po splatnosti nebo ve sporu.");
+});
+it("keeps overdue invoices visible when all are promised or disputed", () => {
+  const [task] = financeTasks({ ...clean, items: [item({ kind: "promise", follow_on: "2026-12-24" })] });
+  expect(task).toMatchObject({ title: "1 faktura po splatnosti", note: "1 přislíbená" });
 });
 it("sums several bills per currency without mixing currencies", () => {
   const html = today({ items: [

@@ -155,6 +155,8 @@ export function accountHealth(
         through: first?.period_to ?? null,
         reason,
         closingMinor: reason === "Výpis ověřen" ? first.closing_minor : null,
+        /** For display with its date only. Never an input for reminders or the forecast. */
+        lastMinor: iban && !limited ? (first?.closing_minor ?? null) : null,
         current: reason === "Výpis ověřen",
       },
     ];

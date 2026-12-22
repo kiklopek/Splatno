@@ -2,8 +2,8 @@
 
 import { SummaryMoney } from "@/components/money-amount";
 import Link from "next/link";
-import { ChevronDown } from "@/components/chevron-down";
-import { useRef } from "react";
+import { useRef, useState } from "react";
+import { Modal } from "@/components/modal";
 import { Icon, type IconName } from "@/components/icons";
 import type { DashboardData } from "@/lib/dashboard-summary";
 import type { InvoiceReport } from "@/lib/report-query";
@@ -139,7 +139,7 @@ export function DashboardKpiGrid({
     {
       label: "Čeká na splatnost",
       icon: "hourglass",
-      tone: "waiting",
+      tone: beforeDue.count === 0 ? "neutral" : "waiting",
       count: <Count value={beforeDue.count} />,
       detail: <CurrencyTotals totals={beforeDue.totals} />,
       note: "Nezaplacené, splatné dnes nebo později",
@@ -148,7 +148,7 @@ export function DashboardKpiGrid({
     {
       label: "Po splatnosti",
       icon: "clock",
-      tone: "overdue",
+      tone: summary.overdue_count === 0 ? "neutral" : "overdue",
       count: <Count value={summary.overdue_count} />,
       detail: <CurrencyTotals totals={summary.overdue_totals} />,
       note: "Zbývající částka k úhradě",
@@ -238,7 +238,7 @@ export function PaymentTrendChart({
   period: DashboardPeriod;
   onPeriodChange: (value: DashboardPeriod) => void;
 }) {
-  const tableRef = useRef<HTMLDetailsElement>(null);
+  const [values, setValues] = useState(false);
   const optionsRef = useRef<HTMLDetailsElement>(null);
   const rows = dashboardMonthlyStatuses(data, statusReports);
   const plotRows = dashboardTrendGroups(rows);
@@ -300,11 +300,10 @@ export function PaymentTrendChart({
             <button
               type="button"
               onClick={() => {
-                if (tableRef.current) {
-                  tableRef.current.open = true;
-                  tableRef.current.querySelector("summary")?.focus();
-                }
+                // The dialog returns focus to what opened it, and this button is about to hide.
+                optionsRef.current?.querySelector("summary")?.focus();
                 if (optionsRef.current) optionsRef.current.open = false;
+                setValues(true);
               }}
             >
               Zobrazit hodnoty grafu
@@ -383,13 +382,14 @@ export function PaymentTrendChart({
                   ))}
                 </div>
               </div>
-              <details ref={tableRef} className={o.values} data-chart-values>
-                <summary>Zobrazit hodnoty grafu<ChevronDown /></summary>
+              <Modal open={values} onClose={() => setValues(false)} labelledBy="chart-values-heading" className={o.valuesDialog}>
+                <div className={o.head}>
+                  <h2 id="chart-values-heading">Hodnoty grafu v {currency}</h2>
+                  <button type="button" className={o.close} aria-label="Zavřít" onClick={() => setValues(false)}><Icon name="close" /></button>
+                </div>
+                <p>Aktuální stav nezrušených faktur podle měsíce vystavení.</p>
+                <div className={o.values} tabIndex={0} role="region" aria-labelledby="chart-values-heading">
                 <table>
-                  <caption>
-                    Původní report a aktuální stav nezrušených faktur podle měsíce
-                    vystavení v {currency}
-                  </caption>
                   <thead>
                     <tr>
                       <th scope="col">Měsíc</th>
@@ -413,7 +413,8 @@ export function PaymentTrendChart({
                     ))}
                   </tbody>
                 </table>
-              </details>
+                </div>
+              </Modal>
             </>
           )}
         </>

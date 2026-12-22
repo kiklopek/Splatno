@@ -235,10 +235,10 @@ export async function fixtures(sourceRoot, scenario = "normal") {
   const long = stress ? "Mezinárodní dodavatelská společnost s velmi dlouhým obchodním názvem a.s." : "Ukázkový dodavatel s.r.o.";
   const minor = stress ? 99999999999 : 1249000;
   const cash = (id, direction, due, extra = {}) => ({ id, direction, name: long, number: `2026/10/${id}`, due, currency: "CZK", amount_minor: minor, kind: null, follow_on: null, revision: 1, ...extra });
-  const account = { account: "123456789/0100", currency: "CZK", reason: "Chybí výpis od 17. 10.", through: "2026-10-16", closingMinor: 48250000, current: false };
+  const account = { account: "123456789/0100", currency: "CZK", reason: "Ověřte aktuálnost výpisu", through: "2026-10-16", closingMinor: null, lastMinor: 48250000, current: false };
   const finance = {
-    org: "audit-org", day: "2026-10-19", checkedAt: NOW, openings: { CZK: 48250000 }, payments: empty ? 0 : 3, review: empty ? 0 : 1, recurring: empty ? 0 : 2,
-    accounts: [empty ? { ...account, reason: "Výpis ověřen", current: true } : account], editable: !viewer,
+    org: "audit-org", day: "2026-10-19", checkedAt: NOW, openings: empty ? { CZK: 48250000 } : {}, payments: empty ? 0 : 3, review: empty ? 0 : 1, recurring: empty ? 0 : 2,
+    accounts: [empty ? { ...account, reason: "Výpis ověřen", through: "2026-10-19", closingMinor: 48250000, current: true } : account], editable: !viewer,
     items: empty ? [] : [cash("101", "in", "2026-10-10"), cash("102", "in", "2026-10-25", { kind: "promise", follow_on: "2026-10-28" }), cash("201", "out", "2026-10-19"), cash("202", "out", "2026-11-02")],
   };
   const bill = (i, extra = {}) => ({ id: `bill-${i}`, supplier: long, supplier_ico: "25596641", variable_symbol: `20261000${i}`, document_number: `2026/10/00${i}`, due_date: `2026-10-${10 + i}`, amount_minor: minor, paid_minor: 0, currency: "CZK", state: "open", revision: 1, ...extra });

@@ -518,39 +518,17 @@ try {
           path: resolve(output, "chart-keyboard-tooltip.png"),
         });
         await point.evaluate((el) => el.blur());
-        const details = page.locator("details[data-chart-values]");
         await page.getByLabel("Nastavení grafu").click();
         await page
           .getByRole("button", { name: "Zobrazit hodnoty grafu" })
           .click();
-        await page.waitForFunction(
-          () => document.querySelector("details[data-chart-values]")?.open,
-        );
-        await page.evaluate(
-          () =>
-            new Promise((resolve) =>
-              requestAnimationFrame(() => requestAnimationFrame(resolve)),
-            ),
-        );
-        const expanded = await page.evaluate(() => {
-          const chart = document
-            .getElementById("dashboard-trend-heading")
-            .closest("section");
-          const invoices = document
-            .getElementById("dashboard-invoices-heading")
-            .closest("section");
-          const table = chart
-            .querySelector("details table")
-            .getBoundingClientRect();
+        const dialog = page.locator("dialog[open]");
+        await dialog.waitFor();
+        const expanded = await dialog.evaluate((el) => {
+          const box = el.getBoundingClientRect();
           return {
-            open: chart.querySelector("details[data-chart-values]").open,
-            tableHeight: table.height,
-            tableWithinCard:
-              table.bottom <= chart.getBoundingClientRect().bottom,
-            scrolls: document.documentElement.scrollHeight > innerHeight + 1,
-            overlap:
-              invoices.getBoundingClientRect().top <
-              chart.getBoundingClientRect().bottom,
+            table: !!el.querySelector("table tbody tr"),
+            inside: box.top >= 0 && box.left >= 0 && box.bottom <= innerHeight && box.right <= innerWidth,
           };
         });
         fallbacks.expandedChart = expanded;
@@ -558,16 +536,9 @@ try {
           path: resolve(output, "expanded-chart-values.png"),
           fullPage: true,
         });
-        if (
-          !expanded.open ||
-          !expanded.scrolls ||
-          !expanded.tableWithinCard ||
-          expanded.overlap
-        )
-          errors.push(
-            "Expanded chart table must grow naturally without overlap",
-          );
-        await details.locator("summary").click();
+        if (!expanded.table || !expanded.inside)
+          errors.push("Chart values must open in a dialog inside the window");
+        await page.keyboard.press("Escape");
         await page.evaluate(() => {
           document.documentElement.style.zoom = "2";
           window.scrollTo(0, 0);
