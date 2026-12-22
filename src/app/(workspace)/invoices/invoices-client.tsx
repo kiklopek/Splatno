@@ -1,5 +1,6 @@
 "use client";
 
+import { useBrief, withLeaving } from "@/lib/use-brief";
 import { PageHeader } from "@/components/layout/page-header";
 import { SummaryMoney, ExactMoney } from "@/components/money-amount";
 import { ChevronDown } from "@/components/chevron-down";
@@ -240,6 +241,10 @@ export function InvoicesClient({
     pageSizeChoice === "auto" && autoRows.rows
       ? invoices.slice(0, autoRows.rows)
       : invoices;
+  // Only for display: the row just confirmed as paid, so the change is seen
+  // before an open-invoices filter lets it go. Counts and data never wait.
+  const [settled, showSettled] = useBrief<{ row: Invoice; index: number; leaves: boolean }>();
+  const tableInvoices = withLeaving(shownInvoices, settled?.leaves ? settled : null, (invoice) => invoice.id);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const selectedInvoice =
     shownInvoices.find((invoice) => invoice.id === selectedId) ??
@@ -404,6 +409,20 @@ export function InvoicesClient({
                   ? data.invoice
                   : item,
               ),
+      );
+      const leaves = status === "pending" || status === "overdue";
+      showSettled(
+        {
+          row: {
+            ...paymentCandidate,
+            ...data.invoice,
+            status: "paid",
+            paid_amount: paymentCandidate.amount,
+          },
+          index: Math.max(0, shownInvoices.findIndex((item) => item.id === paymentCandidate.id)),
+          leaves,
+        },
+        leaves ? 1100 : 4000,
       );
       setActiveCount((current) => Math.max(0, current - 1));
       if (status === "pending" || status === "overdue") {
@@ -795,7 +814,7 @@ export function InvoicesClient({
         ) : null}
         {loading ? (
           <InvoiceListSkeleton />
-        ) : !invoices.length && loadError ? null : !invoices.length ? (
+        ) : !tableInvoices.length && loadError ? null : !tableInvoices.length ? (
           <div className={styles.empty}>
             {hasActiveFilter ? (
               <>
@@ -831,7 +850,8 @@ export function InvoicesClient({
             key={listKey}
             sortOrder={sortOrder}
             onSortChange={setSortOrder}
-            invoices={shownInvoices}
+            invoices={tableInvoices}
+            settledId={settled?.row.id ?? null}
             rowHeight={pageSizeChoice === "auto" ? autoRows.rowHeight : null}
             onExportSelected={ids => void exportExcel(ids)}
             exporting={exporting}

@@ -218,3 +218,7 @@ details.card > .bar > div {
     min-height: 44px;
   }
 }
+
+.paired { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: #17613f; font-weight: 650; }
+.bar[data-paired] { margin-inline: -12px; padding-inline: 12px; border-radius: 10px; animation: paired-glow 900ms ease-out both; }
+@keyframes paired-glow { 30% { background-color: #e3f3e9; } }

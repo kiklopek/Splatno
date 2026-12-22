@@ -3379,7 +3379,6 @@ th,
 .payments-switch:hover .payments-switch-arrow { background: rgba(255,255,255,.15); transform: translateX(2px); }
 .payments-switch-archive .payments-switch-icon { color: #dcebbd; }
 .payments-switch-upload .payments-switch-icon { color: #e6f2ea; }
-.payments-committed-note { margin-top: 14px; }
 .payments-archive-header { align-items: flex-start; flex-wrap: wrap; width: 100%; margin-inline: 0; }
 .payments-archive-actions { width: min(100%, 380px); flex-shrink: 0; }
 .payments-archive-page .payments-history,

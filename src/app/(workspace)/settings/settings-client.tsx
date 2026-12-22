@@ -1,5 +1,7 @@
 "use client";
 
+import { SAVED_MS, SaveButton } from "@/components/save-button";
+import { useBrief } from "@/lib/use-brief";
 import { PageHeader } from "@/components/layout/page-header";
 import { useEffect, useState } from "react";
 import type { InputHTMLAttributes } from "react";
@@ -110,6 +112,7 @@ export function SettingsClient({
   const [newRole, setNewRole] = useState<Role>("accounting");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [companySaved, flashCompanySaved] = useBrief<true>();
   const [dirty, setDirty] = useState(false);
   // Barva hlasky se drive odvozovala z toho, jestli text obsahoval slova jako
   // "ulozene" nebo "odebran". Uspesne odebrani clena konci na "byly smazany",
@@ -217,6 +220,7 @@ export function SettingsClient({
       setCompany(data.company);
       setDirty(false);
       if (draftKey) sessionStorage.removeItem(draftKey);
+      flashCompanySaved(true, SAVED_MS);
       notifyOk("Firemní údaje jsou uložené.");
     } catch (cause) {
       notifyError(
@@ -589,14 +593,14 @@ export function SettingsClient({
                     ? "Máte neuložené změny."
                     : "Všechny změny jsou uložené."}
               </p>
-              <button
+              <SaveButton
                 type="submit"
                 form="company-settings-form"
-                className="btn primary"
                 disabled={saving}
-              >
-                {saving ? "Ukládám…" : "Uložit firemní údaje"}
-              </button>
+                busy={saving}
+                saved={companySaved === true}
+                label="Uložit firemní údaje"
+              />
             </footer>
           )}
         </section>

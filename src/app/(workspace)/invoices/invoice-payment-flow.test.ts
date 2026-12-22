@@ -67,6 +67,7 @@ describe("přiřazení bankovní platby ze seznamu faktur", () => {
     expect(container.querySelector("[data-invoice-id]")?.textContent).toContain("FV-2026-1");
     expect(container.querySelector("[data-invoice-id]")?.textContent).toContain("Částečně uhrazeno");
     expect(container.querySelector("[data-active-count]")?.textContent).toBe("1");
+    expect(container.querySelector("[data-settled]")).toBeNull();
     expect(container.textContent).toContain("Faktura zůstává otevřená.");
     expect(mocks.invalidate).toHaveBeenCalledOnce();
     expect(mocks.showToast).not.toHaveBeenCalled();
@@ -75,8 +76,19 @@ describe("přiřazení bankovní platby ze seznamu faktur", () => {
   it("plná úhrada odstraní fakturu z otevřeného přehledu", async () => {
     mocks.assign.mockResolvedValue({ settlement: "full", invoice_status: "paid", paid_amount: 1000, remaining: 0 });
     await assignPayment();
-    expect(container.querySelector("[data-invoice-id]")).toBeNull();
+    // The count changes at once; the row shows "Uhrazeno" first and then leaves.
     expect(container.querySelector("[data-active-count]")?.textContent).toBe("0");
+    expect(container.querySelector("[data-settled]")?.textContent).toContain("Uhrazeno");
+    await act(async () => new Promise((done) => setTimeout(done, 1200)));
+    expect(container.querySelector("[data-invoice-id]")).toBeNull();
     expect(mocks.showToast).not.toHaveBeenCalled();
+  });
+
+  it("neúspěšná úhrada nic nepotvrdí", async () => {
+    mocks.assign.mockRejectedValue(new Error("Platbu už někdo přiřadil."));
+    await assignPayment();
+    expect(container.querySelector("[data-settled]")).toBeNull();
+    expect(container.querySelector("[data-active-count]")?.textContent).toBe("1");
+    expect(mocks.showToast).toHaveBeenCalledWith({ variant: "error", message: "Platbu už někdo přiřadil." });
   });
 });

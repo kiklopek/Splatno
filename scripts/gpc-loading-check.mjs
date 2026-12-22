@@ -59,7 +59,7 @@ try {
     });
     try {
       await page.goto("http://127.0.0.1:4346");
-      await page.locator('input[type="file"]').setInputFiles([
+      await page.locator('input[type="file"][aria-label^="Vybrat bankovní výpis"]').setInputFiles([
         { name: "first.gpc", mimeType: "text/plain", buffer: Buffer.from("fixture") },
         { name: "second.gpc", mimeType: "text/plain", buffer: Buffer.from("fixture") },
       ]);
@@ -67,7 +67,7 @@ try {
       await expect(loader).toBeVisible();
       await expect(loader).toContainText("Výpis 1 z 2");
       await expect(loader.locator('[aria-current="step"]')).toContainText("Načítání a párování plateb");
-      await expect(page.locator('input[type="file"]')).toHaveCount(0);
+      await expect(page.locator('input[type="file"][aria-label^="Vybrat bankovní výpis"]')).toHaveCount(0);
       expect(await loader.getByRole("progressbar").getAttribute("aria-valuenow")).toBeNull();
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
       await page.screenshot({ path: resolve(output, `loading-${width}.png`), fullPage: true });

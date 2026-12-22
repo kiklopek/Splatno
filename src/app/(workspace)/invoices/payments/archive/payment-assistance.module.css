@@ -11,3 +11,14 @@
 .panel details { margin-block: 16px; }
 .panel summary { cursor: pointer; font-weight: 600; }
 @media (max-width: 600px) { .panel { padding: 16px; } .header { flex-direction: column; } }
+
+/* A payment just assigned: a line joins it to its invoice. */
+.linked { animation: linked-glow 900ms ease-out both; }
+.linked :global(.payment-history-action) { position: relative; animation: linked-slide 320ms var(--ease-settle) both; }
+.linked :global(.payment-history-action)::before { content: ""; position: absolute; top: 50%; right: 100%; width: 16px; height: 2px; background: #238c57; opacity: 0; transform-origin: left; animation: linked-line 1.4s ease-out 220ms both; }
+.linked :global(.payment-match) { animation: linked-pop 220ms var(--ease-settle) 380ms both; }
+@keyframes linked-glow { 30% { background-color: #e3f3e9; } }
+@keyframes linked-slide { from { transform: translateX(18px); } }
+@keyframes linked-line { from { opacity: 1; transform: scaleX(0); } 18%, 75% { opacity: 1; transform: none; } to { opacity: 0; } }
+@keyframes linked-pop { from { opacity: 0; transform: scale(.6); } }
+.linkedNotice { display: flex; align-items: center; gap: 8px; }

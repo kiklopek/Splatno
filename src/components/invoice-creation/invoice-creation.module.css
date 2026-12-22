@@ -1475,9 +1475,11 @@
   .form,
   .heading,
   .actions,
-  .previewHeading {
+  .previewHeading,
+  .sheetMark.sheetMark {
     display: none;
   }
+  .sheet.sheet,
   .layout {
     display: block;
   }
@@ -1713,3 +1715,19 @@
   .page a[href="/settings"][aria-label] { min-width: 44px; min-height: 44px; }
   .previewHeading select { min-height: 44px; }
 }
+
+/* Issued: the sheet settles, its corner gets the check, then the result reads. */
+.sheet { position: relative; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.sheet > .paper { flex: 1 1 auto; }
+.sheetMark { position: absolute; right: -10px; bottom: -14px; --mark-delay: 300ms; }
+.result { display: grid; gap: 8px; min-width: 0; padding: 16px; border-radius: 10px; background: #edf6f0; color: #205d3c; font-size: 14px; line-height: 1.5; overflow-wrap: anywhere; outline-offset: 2px; }
+.result[data-undelivered] { background: #fff7e9; color: #76521d; }
+.result strong { font-size: 16px; line-height: 1.35; }
+.result p { margin: 0; }
+.result p:empty { display: none; }
+.result a { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; color: inherit; font-weight: 650; }
+.result a svg { width: 16px; height: 16px; }
+.sheet[data-issued] { animation: sheet-settle 380ms var(--ease-settle) both; }
+.result { animation: result-in 260ms ease-out 560ms both; }
+@keyframes sheet-settle { from { opacity: .4; transform: translateY(14px); } }
+@keyframes result-in { from { opacity: 0; transform: translateY(6px); } }

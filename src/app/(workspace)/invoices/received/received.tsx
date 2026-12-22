@@ -1,4 +1,6 @@
 "use client";
+import { SuccessMark } from "@/components/success-mark";
+import { useBrief, withLeaving } from "@/lib/use-brief";
 import { PageHeader } from "@/components/layout/page-header";
 import { ActionButton } from "@/components/action-button";
 import { useEffect, useRef, useState, type FormEvent } from "react";
@@ -436,6 +438,9 @@ export function Received({
     (url: string) => apiFetch<Outgoing[]>(url),
     { keepPreviousData: false },
   );
+  // Display only: a paired row stays a moment to show the result, then goes.
+  const [paired, showPaired] = useBrief<{ row: Outgoing; index: number }>();
+  const matchRows = matches && withLeaving(matches, paired, (row) => row.entry_id);
   async function pair(row: Outgoing) {
     if (
       busy ||
@@ -470,6 +475,7 @@ export function Received({
           state: "bank",
         }),
       });
+      showPaired({ row, index: Math.max(0, matches?.findIndex((item) => item.entry_id === row.entry_id) ?? 0) }, 1400);
       setMessage("Spárováno · " + row.document_number);
     } catch (e) {
       setMessage(
@@ -568,8 +574,8 @@ export function Received({
       {matchError ? (
         <p role="alert">Shody s výpisy nelze ověřit. Obnovte seznam.</p>
       ) : (
-        matches && (
-          <details className={s.card} open={matches.length > 0}>
+        matches && matchRows && (
+          <details className={s.card} open={matchRows.length > 0}>
             <summary>
               Shody s odchozími platbami (
               {matches.length === 50 ? "50+" : matches.length})
@@ -578,8 +584,8 @@ export function Received({
               Musí souhlasit dodavatel, VS, měna a celá částka.{" "}
               <Link href="/invoices/payments">Nahrát výpis →</Link>
             </p>
-            {matches.map((row) => (
-              <div key={row.entry_id} className={s.bar}>
+            {matchRows.map((row) => (
+              <div key={row.entry_id} className={s.bar} data-paired={row === paired?.row || undefined}>
                 <div>
                   <strong>
                     {row.supplier} · {row.document_number}
@@ -597,9 +603,13 @@ export function Received({
                 >
                   Detail faktury
                 </Link>
-                <button disabled={busy} onClick={() => pair(row)}>
-                  Spárovat
-                </button>
+                {row === paired?.row ? (
+                  <span className={s.paired}><SuccessMark />Spárováno</span>
+                ) : (
+                  <button disabled={busy} onClick={() => pair(row)}>
+                    Spárovat
+                  </button>
+                )}
               </div>
             ))}
           </details>

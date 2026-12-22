@@ -110,7 +110,6 @@
   .page.page :global(.payments-anchor) { display: none; }
   .page.page :global(.gpc-panel) { min-height: auto; margin-bottom: 0; flex-shrink: 0; display: flex; flex-direction: column; }
   .page.page :global(.gpc-intro-grid) { flex: 1; }
-  .page.page :global(.payments-committed-note) { flex-shrink: 0; margin-top: 12px; }
 }
 
 @media (min-width: 1181px) and (min-height: 761px) {
@@ -454,3 +453,13 @@
     gap: 12px;
   }
 }
+
+/* The whole statement is booked. */
+.page .result { display: flex; align-items: center; flex-shrink: 0; gap: 16px; margin-bottom: var(--stack); padding: var(--card-pad); border: 1px solid #cfe5d7; border-radius: 16px; background: #edf6f0; color: #205d3c; animation: result-in 260ms ease-out both; }
+.page .result > span { --mark-delay: 200ms; }
+.page .result > div { display: grid; gap: 8px; min-width: 0; }
+.page .result h2 { margin: 0; color: #17452f; font-size: 16px; line-height: 1.35; }
+.page .result p { margin: 0; font-size: 14px; line-height: 1.5; }
+.page .result .resultLinks { display: flex; flex-wrap: wrap; gap: 0 20px; }
+.resultLinks a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; font-weight: 650; }
+@keyframes result-in { from { opacity: 0; transform: translateY(6px); } }

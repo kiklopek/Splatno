@@ -1,5 +1,6 @@
 "use client";
 
+import { SuccessMark } from "@/components/success-mark";
 import { CloseIcon } from "@/components/close-icon";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 
@@ -26,6 +27,8 @@ export type Toast = {
   message: string;
   /** Doplnujici detail, napr. request_id pro podporu. */
   detail?: string;
+  /** A finished process, confirmed by the server: shows the drawn check. */
+  confirmed?: boolean;
 };
 
 type ToastContextValue = {
@@ -111,6 +114,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
 function ToastItem({ toast, onDismiss }: { toast: Toast; onDismiss: (id: number) => void }) {
   return (
     <div className={`toast toast-${toast.variant}`}>
+      {toast.confirmed && <SuccessMark />}
       <div className="toast-body">
         <strong>{VARIANT_LABEL[toast.variant]}</strong>
         <p>{toast.message}</p>

@@ -1,5 +1,7 @@
 "use client";
 
+import { SuccessMark } from "@/components/success-mark";
+import { useBrief } from "@/lib/use-brief";
 import { PageHeader } from "@/components/layout/page-header";
 import { ActionButton } from "@/components/action-button";
 import { useInvalidateWorkspaceData } from "@/lib/workspace-cache";
@@ -46,6 +48,7 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
   const [working, setWorking] = useState(false);
   const [message, setMessage] = useState("");
   const [notice, setNotice] = useState("");
+  const [linked, showLinked] = useBrief<{ id: string; full: boolean }>();
   const [archive,setArchive] = useState(initialData.archive ?? {...archiveFilters(new URLSearchParams()),total:initialData.payments.length});
   const [incomplete,setIncomplete] = useState(Boolean(initialData.incomplete_candidates));
   const {total,page,scope,q,sort} = archive;
@@ -105,6 +108,7 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
         delete next[payment.id];
         return next;
       });
+      showLinked({ id: payment.id, full: data.settlement === "full" }, 4000);
       setNotice(
         data.settlement === "partial"
           ? `Platba je přiřazená k faktuře ${data.invoice_number}. K úhradě zbývá ${money(Number(data.remaining), payment.currency)}.`
@@ -262,7 +266,7 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
       />
 
       {message && <p className="form-error">{message}</p>}
-      {notice && <p className="form-success" role="status">{notice}</p>}
+      {notice && <p className={linked?.full ? `form-success ${styles.linkedNotice}` : "form-success"} role="status">{linked?.full && <SuccessMark />}<span>{notice}</span></p>}
       {highlightPaymentId && !history.some(payment => payment.id === highlightPaymentId) ? <p role="status">Vybraná platba už není dostupná.</p> : null}
 
       <section className="page-panel data-panel payments-history" id="historie-plateb" aria-label="Importované platby">
@@ -300,7 +304,7 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
         {history.length ? (
           <div className="payment-history-table" role="list" aria-label="Importované platby">
             {history.map((payment) => (
-              <article id={`payment-${payment.id}`} tabIndex={payment.id === highlightPaymentId ? -1 : undefined} className={`payment-history-item ${payment.match_status} ${payment.id === highlightPaymentId ? styles.highlighted : ""}`} role="listitem" key={payment.id}>
+              <article id={`payment-${payment.id}`} data-linked={linked?.id === payment.id || undefined} tabIndex={payment.id === highlightPaymentId ? -1 : undefined} className={`payment-history-item ${payment.match_status} ${linked?.id === payment.id ? styles.linked : ""} ${payment.id === highlightPaymentId ? styles.highlighted : ""}`} role="listitem" key={payment.id}>
                 <div className="payment-history-identity">
                   <strong>{payment.counterparty_name || "Neznámá protistrana"}</strong>
                   <div className="payment-history-meta">

@@ -55,9 +55,12 @@ export function InvoiceListTable({
   exporting,
   rowHeight = null,
   selectedId = null,
+  settledId = null,
 }: {
   /** Invoice shown in the detail pane (very wide windows only). */
   selectedId?: string | null;
+  /** Invoice whose full payment has just been confirmed. */
+  settledId?: string | null;
   /** Automaticky: every row gets this height so the list fills the window. */
   rowHeight?: number | null;
   onExportSelected: (ids: string[]) => void;
@@ -274,6 +277,7 @@ export function InvoiceListTable({
                   key={invoice.id}
                   data-invoice-id={invoice.id}
                   data-partial={partial || undefined}
+                  data-settled={(invoice.id === settledId && invoice.status === "paid") || undefined}
                   style={rowHeight ? { height: rowHeight } : undefined}
                   data-selected={invoice.id === selectedId || undefined}
                   onMouseEnter={() => onPrefetch(invoice.id)}

@@ -1,5 +1,6 @@
 "use client";
 
+import { SuccessMark } from "@/components/success-mark";
 import { PageHeader } from "@/components/layout/page-header";
 import { ActionButton } from "@/components/action-button";
 import { AccountingExport } from "./accounting-export";
@@ -15,17 +16,17 @@ import styles from "./payments-upload.module.css";
 // Zaúčtované platby a archiv výpisů mají vlastní podstránku
 // /invoices/payments/archive, kde je na ně podstatně víc místa.
 export function PaymentsClient({ initialData, fioEnabled = false, receivedEnabled = false }: { initialData: PaymentsPageData; receivedEnabled?: boolean; fioEnabled?: boolean }) {
-  const [committed, setCommitted] = useState(false);
+  const [committed, setCommitted] = useState<{ imported: number; matched: number; unrelated: number } | null>(null);
   const [reviewActive, setReviewActive] = useState(false);
   const changeReview = useCallback((active: boolean) => {
     setReviewActive(active);
-    if (active) setCommitted(false);
+    if (active) setCommitted(null);
   }, []);
   const gpcEnabled = initialData.gpc_enabled;
 
   useEffect(() => {
-    if (reviewActive) window.scrollTo({ top: 0 });
-  }, [reviewActive]);
+    if (reviewActive || committed) window.scrollTo({ top: 0 });
+  }, [committed, reviewActive]);
 
   return (
     <AppFrame layout={reviewActive ? "document" : "task"} className={`content section-page payments-page payments-upload-page ${styles.page}${reviewActive ? ` ${styles.reviewPage}` : ""}`}>
@@ -40,13 +41,29 @@ export function PaymentsClient({ initialData, fioEnabled = false, receivedEnable
         actions={<ActionButton href="/invoices/payments/archive" icon="statement" label="Platby a archiv" short="Archiv" />}
       />}
 
+      {committed && !reviewActive && (
+        <section className={styles.result} aria-labelledby="statement-booked" data-statement-booked>
+          <SuccessMark size="lg" />
+          <div>
+            <h2 id="statement-booked">Výpis je zaúčtovaný</h2>
+            <p>
+              Zapsané platby: {committed.imported}. Přiřazené položky: {committed.matched}.
+              {committed.unrelated > 0 && ` Řádky bez vazby na faktury: ${committed.unrelated}.`}
+            </p>
+            <p className={styles.resultLinks}>
+              <Link href="/invoices/payments/archive">Zobrazit platby</Link>
+              {receivedEnabled && <Link href="/invoices/received">Zkontrolovat odchozí platby</Link>}
+            </p>
+          </div>
+        </section>
+      )}
       <div id="import-vypisu" className="payments-anchor" />
       {gpcEnabled ? (
         <GpcImportPanel
           fioEnabled={fioEnabled}
           invoices={initialData.open_invoices}
           canManage={initialData.can_manage}
-          onCommitted={() => setCommitted(true)}
+          onCommitted={setCommitted}
           camtEnabled={initialData.assistance_flags?.camt ?? false}
           onReviewActiveChange={changeReview}
         />
@@ -59,13 +76,6 @@ export function PaymentsClient({ initialData, fioEnabled = false, receivedEnable
             <p>Náhled ani potvrzení fakturami nepohne, dokud kontrolu výslovně nepotvrdíte.</p>
           </div>
         </section>
-      )}
-      {committed && !reviewActive && (
-        <p className="form-success payments-committed-note">
-          Příchozí platby najdete v sekci{" "}
-          <Link href="/invoices/payments/archive">Platby a archiv</Link>.
-          {receivedEnabled && <> <Link href="/invoices/received">Zkontrolovat shody odchozích plateb →</Link></>}
-        </p>
       )}
       {!reviewActive && initialData.can_manage && <AccountingExport />}
       </div>

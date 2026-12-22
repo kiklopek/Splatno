@@ -281,6 +281,9 @@ Každá stránka řeší všechny:
 ## 9. Pohyb a přístupnost
 
 - Přechod trvá 120–200 ms a mění jen `opacity` nebo `transform`. Při `prefers-reduced-motion` se vypne.
+- Delší pohyb, nejvýš asi 1 s, má jen potvrzení po dokončené akci: vystavení faktury, zaúčtování výpisu, úhrada, spárování platby, uložení importu. Fajfka je `SuccessMark`, hlavní ukládací tlačítko `SaveButton`.
+- Fajfka se ukáže až po odpovědi serveru a jen u celého výsledku. Částečná úhrada, nedokončený import, chyba, mazání ani storno ji nemají. Částky se nenačítají od nuly.
+- Základní styl prvku je konečný stav, animace jen říká, odkud přichází. Další krok na ni nikdy nečeká.
 - Každý prvek jde ovládat klávesnicí a má viditelný obrys fokusu.
 - Kontrast běžného textu je aspoň 4,5 : 1.
 - Při zoomu 200 % se stránka chová jako menší okno, nic se neztratí.

@@ -1,5 +1,7 @@
 "use client";
 
+import { SAVED_MS, SaveButton } from "@/components/save-button";
+import { useBrief } from "@/lib/use-brief";
 import { PageHeader } from "@/components/layout/page-header";
 import { ExactMoney } from "@/components/money-amount";
 import { CloseIcon } from "@/components/close-icon";
@@ -111,6 +113,7 @@ export function RemindersClient({
   const [activeStage, setActiveStage] = useState<ReminderStage>("before_due");
   const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [justSaved, flashSaved] = useBrief<"category" | "settings">();
   const [message, setMessage] = useState("");
   const [operations, setOperations] = useState<ReminderOperations>(
     initialData.operations,
@@ -439,6 +442,7 @@ export function RemindersClient({
       setCreatingPolicy(false);
       policyDirtyRef.current = false;
       setPolicyDirty(false);
+      flashSaved("category", SAVED_MS);
       setMessage("Kategorie upomínek je uložená.");
       void refreshPage();
     } catch (cause) {
@@ -538,6 +542,7 @@ export function RemindersClient({
         settings: { active: data.active, days: data.days, templates: data.templates, last_change: data.last_change ?? lastChange },
       }), { revalidate: false });
       if (!policyDirty) sessionStorage.removeItem(draftKey);
+      flashSaved("settings", SAVED_MS);
       if (!data.active)
         setOperations((current) => ({ ...current, upcoming: [] }));
       else if (!templateView) {
@@ -938,14 +943,13 @@ export function RemindersClient({
                     Smazat kategorii
                   </button>
                 )}
-                <button
-                  type="button"
-                  className="btn primary"
+                <SaveButton
                   disabled={!operations.can_run || saving || !policyDirty}
+                  busy={saving}
+                  saved={justSaved === "category"}
+                  label="Uložit kategorii"
                   onClick={() => void saveCategory()}
-                >
-                  {saving ? "Ukládám…" : "Uložit kategorii"}
-                </button>
+                />
               </div>
             </>
           )}
@@ -1008,6 +1012,7 @@ export function RemindersClient({
               canEdit={operations.can_run}
               busy={saving || loading || runningNow}
               saving={saving}
+              saved={justSaved === "settings"}
               sendingTest={sendingTest}
               onStageChange={setActiveStage}
               onTemplateChange={patchActiveTemplate}

@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveButton } from "@/components/save-button";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ChevronDown } from "@/components/chevron-down";
@@ -63,6 +64,7 @@ export function EmailTemplatesSection({
   canEdit,
   busy,
   saving,
+  saved,
   sendingTest,
   onStageChange,
   onTemplateChange,
@@ -79,6 +81,7 @@ export function EmailTemplatesSection({
   canEdit: boolean;
   busy: boolean;
   saving: boolean;
+  saved: boolean;
   sendingTest: boolean;
   onStageChange: (stage: ReminderStage) => void;
   onTemplateChange: (patch: Partial<Template>) => void;
@@ -259,16 +262,7 @@ export function EmailTemplatesSection({
             <button type="button" className="btn secondary" disabled={sendingTest || !canEdit} onClick={onSendTest}>
               {sendingTest ? "Odesílám test…" : "Poslat test na můj e-mail"}
             </button>
-            <button type="button" className="btn primary" disabled={!canEdit || busy} onClick={onSave}>
-              {saving ? (
-                "Ukládám…"
-              ) : (
-                <>
-                  <Icon name="check" />
-                  Uložit změny
-                </>
-              )}
-            </button>
+            <SaveButton disabled={!canEdit || busy} busy={saving} saved={saved} label="Uložit změny" icon={<Icon name="check" />} onClick={onSave} />
           </div>
         </div>
 

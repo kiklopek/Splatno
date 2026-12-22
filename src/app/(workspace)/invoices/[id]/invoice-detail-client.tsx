@@ -1,5 +1,7 @@
 "use client";
 
+import { SuccessMark } from "@/components/success-mark";
+import { useBrief } from "@/lib/use-brief";
 import { InvoiceDetailHeading, InvoiceDetailWorkspace } from "./invoice-detail-workspace";
 import { CustomerPreview } from "./customer-preview";
 import { issuedDocument } from "@/lib/invoice-creation";
@@ -107,6 +109,7 @@ export function InvoiceDetailClient({ id, initialData }: { id: string; initialDa
   const mobile = useSmallMobile();
   const pilot = useAccessProfile()?.pilot === true;
   const { showToast } = useToast();
+  const [settled, showSettled] = useBrief<true>();
   const invalidateWorkspaceData = useInvalidateWorkspaceData();
   const [invoice, setInvoice] = useState<Invoice | null>(initialData.invoice);
   const [reminders, setReminders] = useState<ReminderRecord[]>(initialData.reminders);
@@ -222,6 +225,7 @@ export function InvoiceDetailClient({ id, initialData }: { id: string; initialDa
     }
   }
   async function recordPayment() {
+    const wasOpen = invoice?.status !== "paid";
     setUpdating(true);
     setError("");
     setNotice("");
@@ -230,12 +234,14 @@ export function InvoiceDetailClient({ id, initialData }: { id: string; initialDa
         const assignment = await assignBankPaymentToInvoice(selectedBankPaymentId, id);
         await refreshDetail();
         void invalidateWorkspaceData();
+        if (assignment.settlement !== "partial") showSettled(true, 4000);
         setNotice(assignment.settlement === "partial"
           ? "Bankovní platba byla přiřazena jako částečná úhrada. Faktura zůstává otevřená."
           : "Bankovní platba byla přiřazena a faktura je uhrazená.");
       } else {
         if (invoice?.status !== "paid" && !confirmWithoutBankPayment) return;
         await patch({ status: "paid", paid_on: paymentDate });
+        if (wasOpen) showSettled(true, 4000);
         setNotice("Úhrada byla zapsána. Další automatické upomínky se zastavily.");
       }
       setRecordingPayment(false);
@@ -458,7 +464,7 @@ export function InvoiceDetailClient({ id, initialData }: { id: string; initialDa
 
   return (
     <AppFrame className={`content section-page ${styles.page}`}>
-      <InvoiceDetailHeading invoice={invoice} onBack={editing ? () => { setEditing(false); window.scrollTo({ top: 0, behavior: "instant" }); } : undefined} actions={
+      <InvoiceDetailHeading invoice={invoice} settled={settled === true} onBack={editing ? () => { setEditing(false); window.scrollTo({ top: 0, behavior: "instant" }); } : undefined} actions={
         <div className={`section-actions invoice-detail-actions ${styles.actions}`}>
           <details className="invoice-actions-menu" ref={actionsMenuRef}>
             <summary aria-label="Další akce s fakturou" title="Další akce">
@@ -586,7 +592,7 @@ export function InvoiceDetailClient({ id, initialData }: { id: string; initialDa
         </div>
       } />
       {error && <p className="form-error">{error}</p>}
-      {notice && <p className="form-success">{notice}</p>}
+      {notice && <p className="form-success" role="status" data-settled={settled || undefined}>{settled && <SuccessMark />}<span>{notice}</span></p>}
       <Modal
         open={previewOpen}
         onClose={() => setPreviewOpen(false)}

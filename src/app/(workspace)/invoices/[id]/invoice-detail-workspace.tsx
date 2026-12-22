@@ -16,7 +16,7 @@ import { InvoiceDocumentCard } from "./invoice-document-card";
 import styles from "./invoice-detail.module.css";
 
 export const detailDate = (value: string | null) => value ? new Intl.DateTimeFormat("cs-CZ", { dateStyle: "medium", timeZone: "Europe/Prague" }).format(new Date(value)) : "—";
-export function InvoiceDetailHeading({ invoice, actions, onBack }: { invoice: Invoice; actions: ReactNode; onBack?: () => void }) {
+export function InvoiceDetailHeading({ invoice, actions, onBack, settled = false }: { invoice: Invoice; actions: ReactNode; onBack?: () => void; settled?: boolean }) {
   const view = invoiceDetailView(invoice);
   const mobile = useSmallMobile();
   const titleLine = useRef<HTMLDivElement>(null);
@@ -48,7 +48,7 @@ export function InvoiceDetailHeading({ invoice, actions, onBack }: { invoice: In
   return <><nav className={styles.breadcrumb} aria-label="Drobečková navigace"><Link href="/invoices">Faktury</Link><span aria-hidden="true">›</span><span>Faktura č. {invoice.invoice_number}</span></nav>
     <header className={styles.heading}>
       {onBack ? <button type="button" className={styles.back} onClick={onBack} aria-label="Zpět na detail faktury"><Icon name="arrow-left" /></button> : <Link href="/invoices" className={styles.back} aria-label="Zpět na faktury"><Icon name="arrow-left" /></Link>}
-      <div className={styles.identity}><div ref={titleLine} className={styles.titleLine} data-paid={invoice.status === "paid" || undefined}><h1>{documentName(issuedDocument(invoice))} č. {invoice.invoice_number}</h1><span className={styles.badge} data-tone={view.tone} data-compact={invoice.status === "paid" && compactPaid || undefined} role={invoice.status === "paid" && compactPaid ? "img" : undefined} aria-label={view.label} title={view.label}>{invoice.status === "paid" && <i aria-hidden="true"><Icon name="check" /></i>}<span className={styles.badgeLabel} data-status-label>{view.label}</span></span></div>
+      <div className={styles.identity}><div ref={titleLine} className={styles.titleLine} data-paid={invoice.status === "paid" || undefined} data-settled={(settled && invoice.status === "paid") || undefined}><h1>{documentName(issuedDocument(invoice))} č. {invoice.invoice_number}</h1><span className={styles.badge} data-tone={view.tone} data-compact={invoice.status === "paid" && compactPaid || undefined} role={invoice.status === "paid" && compactPaid ? "img" : undefined} aria-label={view.label} title={view.label}>{invoice.status === "paid" && <i aria-hidden="true"><Icon name="check" /></i>}<span className={styles.badgeLabel} data-status-label>{view.label}</span></span></div>
         <p>{invoice.counterparty_name}</p>
       </div><div className={styles.mobileHero} style={{ "--amount-length": exactMoney(Number(invoice.amount),invoice.currency).length } as CSSProperties}><strong data-status={view.partial ? "partial" : invoice.status}><ExactMoney value={Number(invoice.amount)} currency={invoice.currency}/></strong><div className={styles.mobileHeroDetails}><p>{invoice.counterparty_name}</p><span>Splatnost <time dateTime={invoice.due_date} data-overdue={invoice.status === "overdue" || undefined}>{detailDate(invoice.due_date)}</time></span></div></div>{actions}
     </header></>;

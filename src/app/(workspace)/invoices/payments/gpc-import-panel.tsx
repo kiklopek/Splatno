@@ -1,4 +1,5 @@
 "use client";
+import success from "@/components/success.module.css";
 import { useInvalidateWorkspaceData } from "@/lib/workspace-cache";
 import { statementProblem } from "@/lib/bank-formats/preflight";
 
@@ -28,6 +29,8 @@ function mergeInvoices(current: Map<string, Invoice>, values: Invoice[]) {
   return next;
 }
 
+const COMPLETED = "Import proběhl úspěšně.";
+
 export function GpcImportPanel({
   invoices,
   canManage,
@@ -38,7 +41,8 @@ export function GpcImportPanel({
 }: {
   invoices: Invoice[];
   canManage: boolean;
-  onCommitted: () => void;
+  /** Called only when every row of the statement has been booked. */
+  onCommitted: (result: { imported: number; matched: number; unrelated: number }) => void;
   fioEnabled?: boolean;
   camtEnabled?: boolean;
   onReviewActiveChange?: (active: boolean) => void;
@@ -507,9 +511,9 @@ export function GpcImportPanel({
       );
       void invalidateWorkspace();
       if (completed) {
-        onCommitted();
+        onCommitted({ imported: result.imported, matched: result.matched, unrelated: result.unrelated ?? 0 });
         await upload(null);
-        setDone("Import proběhl úspěšně.");
+        setDone(COMPLETED);
         if (queueIndex + 1 >= fileQueue.length) {
           setFileQueue([]);
           setQueueIndex(0);
@@ -751,7 +755,8 @@ export function GpcImportPanel({
             <BankMatchingProcessInfo/>
           </div>
         {error && <p id="gpc-upload-error" className="form-error" role="alert">{error}</p>}
-        {done && <MatchingNotice className="form-success" message={done} />}
+        {/* The result card above shows it; this line is what a screen reader hears. */}
+        {done && <MatchingNotice className={done === COMPLETED ? success.srOnly : "form-success"} message={done} />}
         {done && queueIndex + 1 < fileQueue.length && (
           <button type="button" className="btn primary gpc-queue-next" onClick={continueQueue}>
             Pokračovat dalším výpisem ({queueIndex + 2} z {fileQueue.length})

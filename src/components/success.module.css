@@ -1,0 +1,54 @@
+/* Confirmation motion (DESIGN_GUIDE §9). The base rules are the finished state,
+   so reduced motion, which switches every animation off, shows it at once. */
+.mark {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #238c57;
+  color: #fff;
+  animation: success-pop 260ms var(--ease-settle) var(--mark-delay, 0ms) both;
+}
+.mark svg { width: 62%; height: 62%; }
+.mark[data-size="lg"] { width: 44px; height: 44px; }
+.tick {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 1;
+  stroke-dashoffset: 0;
+  animation: success-draw 320ms var(--ease-settle) calc(var(--mark-delay, 0ms) + 120ms) both;
+}
+.button.button { display: inline-grid; place-items: center; }
+.button > * { grid-area: 1 / 1; }
+/* Both texts hold the width, so the button never changes size. */
+.button::before,
+.button::after { grid-area: 1 / 1; height: 0; overflow: hidden; visibility: hidden; white-space: nowrap; }
+.button::before { content: attr(data-idle); padding-inline: 13px; }
+.button::after { content: attr(data-done); padding-inline: 13px; }
+.button[data-state="done"]:disabled,
+.button[data-state="busy"]:disabled { opacity: 1; }
+.face { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 0; }
+.face svg { flex: none; width: 18px; height: 18px; }
+.button[data-state="done"] .face { animation: success-in 180ms ease-out both; }
+.spinner {
+  width: 18px;
+  height: 18px;
+  border: 2px solid rgb(255 255 255 / 40%);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: success-spin 700ms linear infinite;
+}
+.srOnly { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) {
+  .spinner { display: none; }
+  .face .srOnly { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; }
+}
+@keyframes success-pop { from { opacity: 0; transform: scale(.6); } }
+@keyframes success-draw { from { stroke-dashoffset: 1; } }
+@keyframes success-in { from { opacity: 0; } }
+@keyframes success-spin { to { transform: rotate(360deg); } }

@@ -1,5 +1,7 @@
 "use client";
 
+import { SaveButton } from "@/components/save-button";
+import { SuccessMark } from "@/components/success-mark";
 import { PageHeader } from "@/components/layout/page-header";
 import {
   useEffect,
@@ -434,6 +436,15 @@ function CreationEditor({
     }
   }, [draft, context.supplier, issued, applied, depositProblem]);
   useUnsavedChanges(dirty && !issued);
+  const result = useRef<HTMLDivElement>(null);
+  // The issue button is gone by then; the result takes its place and the focus.
+  const finishing = busy === "send" || busy === "issue";
+  const settledState = !issued || finishing ? null : sent ? "sent" : "issued";
+  // Issued but not e-mailed as asked is half done: no check; the alert says why.
+  const undelivered = Boolean(issued && !sent && error);
+  useEffect(() => {
+    if (settledState) result.current?.focus();
+  }, [settledState]);
   useEffect(() => {
     const timer = setTimeout(
       () => saveInvoiceDraft(key, draft as unknown as InvoiceInput),
@@ -818,15 +829,10 @@ function CreationEditor({
           </span>
         </div>
       )}
-      {notice && (
+      {notice && !issued && (
         <div className={styles.notice} role="status">
           <Icon name="check" />
           <span>{notice}</span>
-          {issued && (
-            <Link href={`/invoices/${issued.id}`}>
-              Otevřít fakturu <Icon name="arrow-right" />
-            </Link>
-          )}
         </div>
       )}
       {missing.length > 0 && (
@@ -1616,7 +1622,10 @@ function CreationEditor({
             </label>
           </div>
           {preview.document ? (
-            <InvoiceDocument document={preview.document} />
+            <div className={styles.sheet} data-issued={settledState ?? undefined}>
+              <InvoiceDocument document={preview.document} />
+              {settledState && !undelivered && <SuccessMark key={settledState} size="lg" className={styles.sheetMark} />}
+            </div>
           ) : (
             <div className={styles.previewEmpty}>
               <Icon name="document" />
@@ -1625,33 +1634,31 @@ function CreationEditor({
           )}
           {compact && error && <p className={styles.error}>{error}</p>}
           <div className={styles.actions}>
-            <div className={styles.issueRow}>
-              <button
-                type="button"
-                className="btn primary"
-                disabled={
-                  Boolean(busy) ||
-                  Boolean(issued && (sent || !context.can_send))
-                }
+            {issued && settledState && (
+              <div ref={result} tabIndex={-1} className={styles.result} data-issue-result data-undelivered={undelivered || undefined}>
+                <strong>{name} {issued.invoice_number} {sent ? "odeslána" : "vystavena"}</strong>
+                {!undelivered && <p role="status">{notice}</p>}
+                <Link href={`/invoices/${issued.id}`}>
+                  Otevřít vystavenou fakturu <Icon name="arrow-right" />
+                </Link>
+              </div>
+            )}
+            {!(issued && (sent || !context.can_send)) && <div className={styles.issueRow}>
+              <SaveButton
+                disabled={Boolean(busy)}
+                busy={busy === "send" || busy === "issue"}
+                saved={false}
+                busyLabel={busy === "send" ? "Odesílám fakturu…" : "Vystavuji fakturu…"}
+                icon={<Icon name={context.can_send ? "mail" : "check"} />}
+                label={issued
+                  ? "Odeslat vystavenou fakturu"
+                  : context.can_send
+                    ? "Vystavit a odeslat fakturu"
+                    : "Vystavit fakturu"}
                 onClick={() =>
                   context.can_send ? requestSend() : void issue(false)
                 }
-              >
-                <Icon name={context.can_send ? "mail" : "check"} />
-                {busy === "send"
-                  ? "Odesílám fakturu…"
-                  : busy === "issue"
-                    ? "Vystavuji fakturu…"
-                    : issued
-                      ? sent
-                        ? "Faktura odeslána"
-                        : context.can_send
-                          ? "Odeslat vystavenou fakturu"
-                          : "Faktura vystavena"
-                      : context.can_send
-                        ? "Vystavit a odeslat fakturu"
-                        : "Vystavit fakturu"}
-              </button>
+              />
               <details className={styles.actionMenu}>
                 <summary aria-label="Další možnosti vystavení">
                   <Icon name="chevron-down" />
@@ -1673,7 +1680,7 @@ function CreationEditor({
                   </button>
                 </div>
               </details>
-            </div>
+            </div>}
             <div className={styles.secondaryActions}>
               <button
                 type="button"
@@ -1706,12 +1713,6 @@ function CreationEditor({
             )}
             {issued && (
               <>
-                <Link
-                  className={styles.savedLink}
-                  href={`/invoices/${issued.id}`}
-                >
-                  Otevřít vystavenou fakturu <Icon name="arrow-right" />
-                </Link>
                 {!settled && <button
                   type="button"
                   className={styles.textButton}

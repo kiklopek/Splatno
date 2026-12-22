@@ -1537,10 +1537,11 @@ select.pageSize {
   .page .table tbody tr:hover { background-color: #f3f8f4; }
 }
 
-@media (prefers-reduced-motion:no-preference) {
-  .page :global(.form-success) { animation: confirmPayment 380ms ease-out; }
-  @keyframes confirmPayment { from { background-color: #bceecf; translate: 0 3px; } }
-}
+/* Payment confirmed: the badge turns, the row glows once. */
+.page .table tr[data-settled] { animation: settled-glow 900ms ease-out 80ms both; }
+.page .table tr[data-settled] .badge { animation: settled-badge 240ms var(--ease-settle) 100ms both; }
+@keyframes settled-glow { 40% { background-color: #d3ecdc; } }
+@keyframes settled-badge { from { opacity: 0; transform: scale(.6); } }
 
 @media (max-width: 767px), (pointer: coarse) {
   .error button { min-height: 44px; white-space: normal; }
@@ -1560,3 +1561,4 @@ select.pageSize {
 .mobileActions {
   margin-bottom: 0;
 }
+@media (max-width: 767px) { .page :global(.form-success) { margin-block: var(--stack); } }

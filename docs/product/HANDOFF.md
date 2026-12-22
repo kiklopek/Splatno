@@ -35,6 +35,15 @@ Pravidla nástěnky po nezávislé revizi:
 - Nová firma vidí odkazy na první fakturu místo prázdného grafu. Hodnoty grafu se otevírají v dialogu.
 - Známý rozdíl: karta Po splatnosti počítá podle uloženého stavu faktury (`dashboard_snapshot`), úkoly podle data splatnosti. Od půlnoci do ranního běhu `check-due` se počty mohou lišit. Oprava potřebuje novou migraci.
 
+### Potvrzovací animace, 22. 12. 2026
+
+Šest míst: vystavení faktury, zaúčtování výpisu, úhrada, hlavní ukládací tlačítka, spárování platby a uložení importu. Pravidla jsou v `docs/responsive/DESIGN_GUIDE.md` §9, společné části v `src/components/success-mark.tsx`, `src/components/save-button.tsx` a `src/lib/use-brief.ts`.
+
+- Fajfka jen po odpovědi serveru a jen u celého výsledku. Vystavená, ale neodeslaná faktura, částečná úhrada a import s nenačteným dokumentem ji nemají.
+- Uhrazený řádek ve filtru neuhrazených zůstává asi sekundu jen pro zobrazení (`withLeaving`). Data a počty se mění hned.
+- Ukládání, párování ani zaúčtování se nezměnilo. `onCommitted` jen předává výsledek kartě.
+- `overlay-check.mjs`: scénáře `dashboard-row-actions-last` a `detail-delete-confirm` jsou zastaralé (nástěnka už nemá tabulku faktur, smazat jde jen koncept).
+
 ### P1 hotové 22. 12. 2026
 
 **Před nasazením webu** aplikovat tři nové migrace `20261222180000_customer_timeline.sql`, `20261222181000_invoice_deposits.sql` a `20261222182000_invoice_recurrences.sql`. Na hlavní Supabase zatím nejsou. Bez nich nástěnka hlásí neověřené opakované faktury a historie, zálohy i opakování nefungují. Po aplikaci přes MCP přejmenovat soubory podle zapsané verze. Vše je dostupné jen pilotní firmě.

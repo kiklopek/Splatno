@@ -81,6 +81,25 @@ describe("bank import completion",() => {
     expect(committed).not.toHaveBeenCalled();
     expect(host.textContent).not.toContain("Import proběhl úspěšně.");
   });
+  const page = () => <PaymentsClient initialData={{ payments: [], open_invoices: [], can_manage: true, gpc_enabled: true, runtime_mode: "production-database" }} />;
+  it("shows the result card for a fully booked statement and drops it with the next one", async () => {
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    await act(async () => root.render(page()));
+    await uploadFiles();
+    expect(host.querySelector("[data-statement-booked]")).toBeNull();
+    await click("Zaúčtovat výpis");
+    expect(host.querySelector("[data-statement-booked]")?.textContent).toContain("Zapsané platby: 1. Přiřazené položky: 0.");
+    await uploadFiles(["next.gpc"]);
+    expect(host.querySelector("[data-statement-booked]")).toBeNull();
+  });
+  it("shows no result card or check while rows remain", async () => {
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    result={ status:"review",remaining:1,errors:[] };
+    await act(async () => root.render(page()));
+    await uploadFiles();await click("Zaúčtovat výpis");
+    expect(host.querySelector("[data-statement-booked]")).toBeNull();
+    expect(host.querySelector("[data-success-mark]")).toBeNull();
+  });
   it("does not hide row errors behind a success notice",async () => {
     result={ status:"review",remaining:1,errors:[{ line_number:1,code:"possible_duplicate" }] };
     await uploadFiles();await click("Zaúčtovat výpis");

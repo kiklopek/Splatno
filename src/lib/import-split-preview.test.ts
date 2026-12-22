@@ -20,7 +20,7 @@ describe("import faktury: údaje vlevo, náhled dokladu vpravo", () => {
     expect(source).toContain("<DocumentPreview");
     expect(source).toContain("file={active.file}");
     // beze změny: kotva a id, na které se váží styly a odkaz „Vyplnit ručně“
-    expect(source).toContain('<div id="manual-invoice-form">');
+    expect(source).toContain('<div id="manual-invoice-form"');
     expect(source).toContain('href="#manual-invoice-form"');
     expect(source).toContain("onSubmit={create}");
     expect(source).toContain("onActiveFieldChange=");

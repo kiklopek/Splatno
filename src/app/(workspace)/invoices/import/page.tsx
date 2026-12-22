@@ -1,5 +1,7 @@
 "use client";
 
+import { useToast } from "@/components/toast";
+import { useBrief } from "@/lib/use-brief";
 import { PageHeader } from "@/components/layout/page-header";
 import Link from "next/link";
 import { useSmallMobile } from "@/components/layout/mobile-header-slot";
@@ -96,6 +98,8 @@ export default function ImportInvoicesPage() {
   const [mode, setMode] = useState<"document" | "csv">("document");
   const [queue, setQueue] = useState<QueueItem[]>([]);
   const [activeIndex, setActiveIndex] = useState(0);
+  const { showToast } = useToast();
+  const [justSaved, showJustSaved] = useBrief<number>();
   const [rows, setRows] = useState<InvoiceInput[]>([]);
   const [csvFile, setCsvFile] = useState<File | null>(null);
   const [working, setWorking] = useState(false);
@@ -283,6 +287,7 @@ export default function ImportInvoicesPage() {
     void invalidateWorkspaceData();
     router.refresh();
     const savedIndex = activeIndex;
+    showJustSaved(savedIndex, 1600);
     // Cerstvy stav z ref, ne ze zastarale closure -- jinak se muze stat, ze
     // se dalsi pripravena faktura nenajde a zbytek fronty se tise zahodi.
     const updated = queueRef.current.map((item, i) => i === savedIndex ? { ...item, status: "saved" as const } : item);
@@ -296,6 +301,13 @@ export default function ImportInvoicesPage() {
       setMessage(`Zbývá ${unfinished} nenačtený dokument(ů) ve frontě.`);
       return;
     }
+    // The page changes now, so the result travels with the user. A document that
+    // failed to load is named, and then nothing here looks finished.
+    const savedCount = updated.filter(item => item.status === "saved").length;
+    const failedCount = updated.filter(item => item.status === "error").length;
+    showToast(failedCount
+      ? { variant: "info", message: `Uložené faktury: ${savedCount}. Nenačtené dokumenty: ${failedCount}.` }
+      : { variant: "success", confirmed: true, message: updated.length <= 1 ? `Faktura ${data.invoice.invoice_number} je uložená.` : `Uložené faktury: ${savedCount}.` });
     if (updated.length <= 1) router.push(`/invoices/${data.invoice.id}`);
     else router.push("/invoices");
   }
@@ -324,7 +336,7 @@ export default function ImportInvoicesPage() {
                     type="button"
                     role="tab"
                     aria-selected={index === activeIndex}
-                    className={`import-queue-tab ${item.status}${index === activeIndex ? " active" : ""}`}
+                    className={`import-queue-tab ${item.status}${index === activeIndex ? " active" : ""}${index === justSaved ? ` ${reviewStyles.justSaved}` : ""}`}
                     disabled={item.status === "pending" || item.status === "processing"}
                     onClick={() => { setActiveIndex(index); setActiveField(null); setMobileView("data"); }}
                   >
@@ -340,7 +352,7 @@ export default function ImportInvoicesPage() {
 
   if (splitMode && active && uploaded) return <AppFrame layout="document" className={`content ${reviewStyles.page}`}>
     <OcrReviewWorkspace
-      header={<OcrReviewHeader onBack={() => setReviewHidden(true)} savedCount={savedInvoiceCount} totalCount={queue.length} picker={<OcrDocumentPicker documents={queue.map(item => ({ name: item.file.name, label: item.invoice?.invoice_number ? `${item.invoice.invoice_number} · ${item.invoice.counterparty_name}` : undefined, status: item.status }))} activeIndex={activeIndex} onStop={processingCanStop && working ? cancelProcessing : undefined} onSelect={index => { setActiveIndex(index); setActiveField(null); setMobileView("data"); }}/>}/>}
+      header={<OcrReviewHeader justSaved={justSaved !== null} onBack={() => setReviewHidden(true)} savedCount={savedInvoiceCount} totalCount={queue.length} picker={<OcrDocumentPicker documents={queue.map(item => ({ name: item.file.name, label: item.invoice?.invoice_number ? `${item.invoice.invoice_number} · ${item.invoice.counterparty_name}` : undefined, status: item.status }))} activeIndex={activeIndex} onStop={processingCanStop && working ? cancelProcessing : undefined} onSelect={index => { setActiveIndex(index); setActiveField(null); setMobileView("data"); }}/>}/>}
       view={mobileView}
       onViewChange={setMobileView}
       footerRef={setReviewActionTarget}
@@ -352,7 +364,7 @@ export default function ImportInvoicesPage() {
           <button type="button" disabled={working} onClick={retryOcr}>{working ? documentStageLabel[documentStage] : "Zkusit OCR znovu"}</button>
           <a href="#manual-invoice-form">Vyplnit ručně</a>
         </div>}
-        <div id="manual-invoice-form"><InvoiceForm
+        <div id="manual-invoice-form" className={justSaved !== null && justSaved !== activeIndex ? reviewStyles.nextDocument : undefined}><InvoiceForm
           key={`${uploaded.file_url}-${ocrInfo ? "ocr" : "manual"}`}
           initial={uploaded}
           policyAssignment={ocrInfo?.reminder_policy_assignment}

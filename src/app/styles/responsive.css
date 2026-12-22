@@ -2332,8 +2332,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .customers-page tr[data-expanded=true] .customer-contact-details { animation: openContact 180ms ease-out; }
   @keyframes openContact { from { opacity: 0; translate: 0 -3px; } }
-  .payments-archive-page .form-success { animation: linkPayment 400ms ease-out; }
-  @keyframes linkPayment { from { background: #caeed8; translate: 0 4px; } }
 }
 
 .reminder-quiet { color: #435f51; font-size: 14px; margin: 12px 0 20px; }

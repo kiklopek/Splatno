@@ -28,6 +28,9 @@
   --card-pad: 16px;
   --head-gap: 16px;
   --field-gap: 12px;
+
+  /* Confirmation after a finished action (DESIGN_GUIDE §9). */
+  --ease-settle: cubic-bezier(.2, .8, .2, 1);
 }
 @media (min-width: 768px) {
   :root {

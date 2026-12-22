@@ -288,3 +288,11 @@
 @media (max-height: 600px) {
   .page .actions { position: static; }
 }
+
+/* Batch import: the saved document is confirmed, the next one steps in. */
+.steps li[data-just-saved] { color: #17613f; font-weight: 600; }
+.page .steps li[data-just-saved] > span { background: #238c57; color: #fff; }
+.justSaved { animation: just-saved 900ms ease-out both; }
+.nextDocument { animation: next-document 280ms ease-out both; }
+@keyframes just-saved { 30% { background-color: #d3ecdc; } }
+@keyframes next-document { from { opacity: 0; transform: translateY(6px); } }

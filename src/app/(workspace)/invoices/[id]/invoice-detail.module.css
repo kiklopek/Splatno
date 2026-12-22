@@ -461,3 +461,9 @@
 @media (max-width: 1023px) {
   .page .actions :global(.btn) { min-height: 44px; }
 }
+
+/* Payment confirmed here a moment ago. */
+.titleLine[data-settled] .badge { animation: settled-badge 260ms var(--ease-settle) 120ms both; }
+.page :global(.form-success[data-settled]) { display: flex; align-items: center; gap: 8px; animation: settled-glow 900ms ease-out both; }
+@keyframes settled-badge { from { opacity: 0; transform: scale(.6); } }
+@keyframes settled-glow { 30% { background-color: #d3ecdc; } }

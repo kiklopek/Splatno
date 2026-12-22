@@ -1,5 +1,6 @@
 "use client";
 
+import { SaveButton } from "@/components/save-button";
 import { PageHeader } from "@/components/layout/page-header";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -100,9 +101,8 @@ function Setup({ id, saved }: { id: string; saved: (text: string) => void }) {
           <input type="number" name="due_days" min={0} max={365} step={1} required defaultValue={source.due_days} />
         </label>
         <div className={s.actions}>
-          <button type="submit" className="btn primary" disabled={busy}>
-            {busy ? "Ukládám…" : "Uložit opakování"}
-          </button>
+          {/* The form closes once saved; the notice above the list confirms it. */}
+          <SaveButton type="submit" disabled={busy} busy={busy} saved={false} label="Uložit opakování" />
           <Link className="btn secondary" href="/invoices/recurring">
             Zrušit
           </Link>
