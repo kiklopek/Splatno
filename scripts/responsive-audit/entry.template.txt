@@ -1,6 +1,6 @@
 import React,{Suspense,useEffect} from 'react';
 import{createRoot}from'react-dom/client';
-import '__SOURCE__/src/app/globals.css';import '__SOURCE__/src/app/minimal.css';import '__SOURCE__/src/app/styles/responsive.css';import '__SOURCE__/src/app/styles/invoice-cards.css';
+import '__SOURCE__/src/app/styles/tokens.css';import '__SOURCE__/src/app/globals.css';import '__SOURCE__/src/app/minimal.css';import '__SOURCE__/src/app/styles/responsive.css';import '__SOURCE__/src/app/styles/invoice-cards.css';
 import{AppShell,AppFrame}from'__SOURCE__/src/components/layout/app-shell';import{WorkspaceDataProvider}from'__SOURCE__/src/components/workspace-data-provider';import{ToastProvider}from'__SOURCE__/src/components/toast';import{I18nProvider}from'__SOURCE__/src/i18n/client';
 const data=window.__AUDIT_DATA__,route=location.pathname;
 const loaders={
@@ -40,4 +40,4 @@ const loaders={
 const Page=React.lazy(loaders[route]||loaders['/dashboard']);
 class Boundary extends React.Component{state={error:null};static getDerivedStateFromError(error){return{error:String(error)}}render(){return this.state.error?<pre data-audit-error>{this.state.error}</pre>:this.props.children}}
 const workspace=!['/','/en','/mfa','/login','/register','/forgot-password','/reset-password','/onboarding','/pozvanka/audit','/provoz','/podminky','/ochrana-osobnich-udaju'].includes(route);
-createRoot(document.getElementById('root')).render(<Boundary><I18nProvider locale="cs"><WorkspaceDataProvider><ToastProvider><Suspense fallback={<p data-audit-loading>Načítání testované komponenty</p>}>{workspace?<AppShell initialProfile={data.profile}><Page/></AppShell>:<Page/>}</Suspense></ToastProvider></WorkspaceDataProvider></I18nProvider></Boundary>);
+createRoot(document.getElementById('root')).render(<Boundary><I18nProvider locale="cs"><WorkspaceDataProvider><ToastProvider><Suspense fallback={<p data-audit-loading>Načítání testované komponenty</p>}>{workspace?<AppShell initialProfile={data.profile} initialNav={document.cookie.includes('splatno-nav=rail')?'rail':'full'}><Page/></AppShell>:<Page/>}</Suspense></ToastProvider></WorkspaceDataProvider></I18nProvider></Boundary>);

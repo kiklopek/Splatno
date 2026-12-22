@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/layout/page-header";
 import { OverlapDetails } from "./overlap-details";
 import { ExactMoney } from "@/components/money-amount";
 
@@ -205,12 +206,11 @@ export function PaymentMatchingWorkspace(data: Props) {
   const activeFilterCount = Number(mainFilter !== "all") + Number(data.entryFilter !== "all");
   const resetFilters = () => { setMainFilter("all"); data.onEntryFilter("all"); setQuery(""); selectAll(false); };
   return <section className={styles.workspace} data-payment-matching>
-    <header className={styles.heading}>
-      <div><h1>Párování plateb</h1><p>Zkontrolujte a potvrďte přiřazení plateb k fakturám.</p></div>
+    <PageHeader title="Párování plateb" description="Zkontrolujte a potvrďte přiřazení plateb k fakturám." actions={
       <div className={styles.fileSummary}><span className={styles.fileIcon}><Icon name="document"/></span><div className="gpc-file-summary-copy"><strong id="gpc-statement-title" title={data.filename}>{data.filename}</strong><small>Načteno {data.preview.total_entries} položek{data.queueTotal > 1 ? ` · Výpis ${data.queueIndex + 1} z ${data.queueTotal}` : ""}</small></div>
         <MatchingPopover label="Možnosti výpisu" trigger={<Icon name="more"/>} className={styles.fileMenu}>{close => <div className={styles.menu}><button type="button" disabled={data.working} onClick={() => { close(); data.onChangeFile(); }}>Nahrát jiný soubor</button><button type="button" onClick={data.onDownload}>Stáhnout originál výpisu</button><Link href="/invoices/payments/archive">Platby a archiv</Link></div>}</MatchingPopover>
       </div>
-    </header>
+    } />
     {data.error && <p className={styles.error} role="alert">{data.error}</p>}
     {data.done && <MatchingNotice message={data.done} className={styles.success} />}
     {data.preview.import.duplicate && <MatchingNotice key={data.preview.import.id} className={styles.duplicate} message="Tento výpis už byl dříve nahraný. Zobrazujeme jeho existující výsledky." />}

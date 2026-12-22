@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/layout/page-header";
 import Link from "next/link";
 import type { estimate } from "@/lib/pilot/model";
 import type { today } from "@/lib/pilot/today";
@@ -28,9 +29,11 @@ export function TodayView({
 }) {
   return (
     <div className={s.page}>
-      <small>{data.name} · pilot</small>
-      <h1>Dnes</h1>
-      <p>Automatické upomínky v denní kontrole jsou po dobu pilotu vypnuté.</p>
+      <PageHeader
+        title="Denní kontrola"
+        essential
+        description="Automatické upomínky jsou tu po dobu pilotu vypnuté."
+      />
       <section>
         <h2>
           {data.stale

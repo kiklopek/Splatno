@@ -524,3 +524,8 @@
   .search { flex-basis: 152px; }
   .search input { min-width: 0; }
 }
+
+/* The toolbar measures its own width, so its wording also adapts to a collapsed menu. */
+@media (min-width: 768px) {
+  .topbar { container-type: inline-size; z-index: 5; }
+}

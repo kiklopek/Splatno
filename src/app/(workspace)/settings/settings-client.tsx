@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/layout/page-header";
 import { useEffect, useState } from "react";
 import type { InputHTMLAttributes } from "react";
 import styles from "./settings-page.module.css";
@@ -365,17 +366,11 @@ export function SettingsClient({
   return (
     <AppFrame>
       <div className={styles.page}>
-        <header className="section-header">
-          <div>
-            <p>SPRÁVA APLIKACE</p>
-            <h1>Nastavení</h1>
-            <span>
-              {canAdminister
-                ? "Firemní údaje a přístupy uživatelů."
-                : "Firemní údaje pouze pro čtení."}
-            </span>
-          </div>
-          {canAdminister && (
+        <PageHeader
+          title="Nastavení"
+          description={canAdminister ? "Firemní údaje a přístupy uživatelů." : "Firemní údaje pouze pro čtení."}
+          essential={!canAdminister}
+          actions={canAdminister && (
             <button
               type="submit"
               form="company-settings-form"
@@ -385,7 +380,7 @@ export function SettingsClient({
               {saving ? "Ukládám…" : "Uložit firemní údaje"}
             </button>
           )}
-        </header>
+        />
         {!loading && (
           <nav className={styles.jumpLinks} aria-label="Sekce nastavení">
             <a href="#company-identity-title">Firma</a>

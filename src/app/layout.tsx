@@ -1,3 +1,4 @@
+import "./styles/tokens.css";
 import "./globals.css";
 import "./minimal.css";
 import "./styles/responsive.css";

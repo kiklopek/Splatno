@@ -4,6 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { WorkspaceSearch } from "@/components/search/workspace-search";
+import { ActionButton } from "@/components/action-button";
 import { Icon } from "@/components/icons";
 import { useAccessProfile } from "@/lib/use-access-role";
 import { canManageInvoices } from "@/lib/role-access";
@@ -53,13 +54,13 @@ export function WorkspaceTopbar({
       <div className={styles.actionGroup}>
         {canManage && (!mobile || dashboard) ? (
           <div className={`${styles.actions} ${dashboard ? styles.dashboardActions : ""} ${actionsClassName}`}>
-            <Link
+            <ActionButton
               href="/invoices/import"
+              icon="upload"
+              label="Importovat fakturu"
+              short="Importovat"
               className={`${styles.secondary} ${secondaryClassName}`}
-            >
-              <Icon name="upload" />
-              <span>Importovat fakturu</span>
-            </Link>
+            />
             <Link
               href="/invoices/new"
               className={`${styles.primary} ${primaryClassName}`}

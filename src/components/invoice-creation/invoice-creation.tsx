@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/layout/page-header";
 import {
   useEffect,
   useId,
@@ -798,26 +799,14 @@ function CreationEditor({
   }
   return (
     <div className={styles.creation}>
-      <header className={styles.heading}>
-        <Link href="/invoices" className={styles.back}>
-          <Icon name="arrow-left" />
-          Zpět na faktury
-        </Link>
-        <div>
-          <h1>
-            {settled
-              ? "Vyúčtování zálohy"
-              : draft.kind
-                ? "Nová zálohová faktura"
-                : "Nová faktura"}
-          </h1>
-          <p>
-            {settled
-              ? "Doplňte plnou cenu dodávky. Uhrazená záloha se odečte."
-              : "Vytvořte fakturu a odešlete ji zákazníkovi."}
-          </p>
-        </div>
-      </header>
+      <PageHeader
+        back={{ href: "/invoices", label: "Zpět na faktury" }}
+        title={settled ? "Vyúčtování zálohy" : draft.kind ? "Nová zálohová faktura" : "Nová faktura"}
+        essential={Boolean(settled)}
+        description={settled
+          ? "Doplňte plnou cenu dodávky. Uhrazená záloha se odečte."
+          : "Vytvořte fakturu a odešlete ji zákazníkovi."}
+      />
       {error && (
         <div id="creation-error" className={styles.error} role="alert">
           <Icon name="alert-circle" />

@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeader } from "@/components/layout/page-header";
+import { ActionButton } from "@/components/action-button";
 import { AccountingExport } from "./accounting-export";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
@@ -28,26 +30,15 @@ export function PaymentsClient({ initialData, fioEnabled = false, receivedEnable
   return (
     <AppFrame layout={reviewActive ? "document" : "task"} className={`content section-page payments-page payments-upload-page ${styles.page}${reviewActive ? ` ${styles.reviewPage}` : ""}`}>
       <div className={styles.stage} data-workspace-stage>
-      {!reviewActive && <Link href="/invoices/payments/archive" className={styles.mobileBack}><Icon name="arrow-left"/>Zpět na platby</Link>}
-      {!reviewActive && <header className="section-header payments-hero">
-        <div className="payments-hero-copy">
-          <p>BANKOVNÍ PÁROVÁNÍ</p>
-          <h1><span className={styles.desktopTitle}>Spárujte platby s fakturami</span><span className={styles.mobileTitle}>Nahrát bankovní výpis</span></h1>
-          <span>Po nahrání výpisu zkontrolujete příchozí platby.
-            {receivedEnabled && initialData.can_manage && <> Shody odchozích plateb po potvrzení výpisu najdete v sekci <Link href="/invoices/received">Přijaté faktury</Link>.</>}
-          </span>
-        </div>
-        <div className="payments-hero-side">
-          <Link href="/invoices/payments/archive" className="payments-switch payments-switch-archive">
-            <span className="payments-switch-icon"><Icon name="statement" /></span>
-            <span className="payments-switch-copy">
-              <strong>Platby a archiv</strong>
-              <small>Historie úhrad a uložené výpisy</small>
-            </span>
-            <span className="payments-switch-arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
-          </Link>
-        </div>
-      </header>}
+      {!reviewActive && <PageHeader
+        title="Nahrát bankovní výpis"
+        essential={receivedEnabled && initialData.can_manage}
+        description={<>
+          Příchozí platby spárujeme s fakturami, výsledek potvrdíte vy.
+          {receivedEnabled && initialData.can_manage && <> Odchozí platby pak najdete v sekci <Link href="/invoices/received">Přijaté faktury</Link>.</>}
+        </>}
+        actions={<ActionButton href="/invoices/payments/archive" icon="statement" label="Platby a archiv" short="Archiv" />}
+      />}
 
       <div id="import-vypisu" className="payments-anchor" />
       {gpcEnabled ? (

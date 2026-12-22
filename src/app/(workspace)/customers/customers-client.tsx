@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeader } from "@/components/layout/page-header";
+import { ActionButton } from "@/components/action-button";
 import { ExactMoney } from "@/components/money-amount";
 import { ChevronDown } from "@/components/chevron-down";
 import { CloseIcon } from "@/components/close-icon";
@@ -180,23 +182,20 @@ export function CustomersClient({ initialData }: { initialData: CustomersPageDat
 
   return (
     <AppFrame className="content section-page customers-page" layout="collection">
-      <header className="section-header customers-hero">
-        <div className="customers-hero-copy">
-          <p>REGISTR ZÁKAZNÍKŮ</p>
-          <h1>Zákazníci</h1>
-          <span>Kontakty, fakturace a stav pohledávek na jednom místě.</span>
-        </div>
-        <div className="section-actions">
-          {currencies.length > 1 && <label>Řadit částky podle{" "}
-            <select value={sortCurrency} onChange={event => chooseCurrency(event.target.value)}>
-              {currencies.map(code => <option key={code}>{code}</option>)}
-            </select>
-          </label>}
-          <button type="button" className="btn secondary" onClick={exportExcel} disabled={exporting}>
-            <Icon name="download" /> {exporting ? "Exportuji…" : "Export do Excelu"}
-          </button>
-        </div>
-      </header>
+      <PageHeader
+        title="Zákazníci"
+        description="Kontakty, fakturace a stav pohledávek."
+        actions={
+          <>
+            {currencies.length > 1 && <label className="customers-currency">Řadit částky podle{" "}
+              <select value={sortCurrency} onChange={event => chooseCurrency(event.target.value)}>
+                {currencies.map(code => <option key={code}>{code}</option>)}
+              </select>
+            </label>}
+            <ActionButton icon="download" label={exporting ? "Exportuji…" : "Export do Excelu"} short={exporting ? undefined : "Export"} onClick={exportExcel} disabled={exporting} />
+          </>
+        }
+      />
 
       {exportError && <p className="form-error">{exportError}</p>}
 

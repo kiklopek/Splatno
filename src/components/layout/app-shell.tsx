@@ -43,7 +43,10 @@ import {
 } from "@/lib/use-access-role";
 import { profileInitials } from "@/lib/user-display";
 import { EskoAssistantProvider, EskoNavigationButton, useEskoAssistant } from "@/components/esko/esko-context";
+import { NAV_COOKIE } from "./nav-cookie";
 import "./mobile-navigation.css";
+
+export type NavMode = "full" | "rail";
 
 const ACCOUNT_CHANGE_KEY = "splatno:account-change";
 
@@ -117,9 +120,13 @@ function visibleNavForRole(role: AccessRole | null, pilot = false): NavItem[] {
 export function AppSidebar({
   invoiceCount,
   initialProfile,
+  nav = "full",
+  onNavChange,
 }: {
   invoiceCount?: number;
   initialProfile: AccessProfile | null;
+  nav?: NavMode;
+  onNavChange?: (nav: NavMode) => void;
 }) {
   const pathname = usePathname();
   const router = useRouter();
@@ -385,6 +392,18 @@ export function AppSidebar({
           <RibbonMark size={30} />
           <strong>splatno</strong>
         </Link>
+        {onNavChange && (
+          <button
+            type="button"
+            className={workspaceStyles.navToggle}
+            aria-label={nav === "rail" ? "Rozbalit menu" : "Sbalit menu"}
+            title={nav === "rail" ? "Rozbalit menu" : "Sbalit menu"}
+            aria-expanded={nav !== "rail"}
+            onClick={() => onNavChange(nav === "rail" ? "full" : "rail")}
+          >
+            <Icon name="panel" />
+          </button>
+        )}
         <nav
           className="sidebar-nav desktop-navigation"
           data-role={role}
@@ -663,10 +682,18 @@ const InvoiceCountContext = createContext<((count: number) => void) | null>(
 export function AppShell({
   children,
   initialProfile,
+  initialNav = "full",
 }: {
   children: React.ReactNode;
   initialProfile: AccessProfile | null;
+  /** Read from the cookie on the server, so the page never jumps on load. */
+  initialNav?: NavMode;
 }) {
+  const [nav, setNav] = useState<NavMode>(initialNav);
+  const changeNav = (next: NavMode) => {
+    setNav(next);
+    document.cookie = `${NAV_COOKIE}=${next}; path=/; max-age=31536000; samesite=lax`;
+  };
   const [invoiceCount, setInvoiceCount] = useState<number>();
   const pathname = usePathname();
   const backgroundVariant =
@@ -692,11 +719,14 @@ export function AppShell({
         <InvoiceCountContext.Provider value={setInvoiceCount}>
           <div
             className={`app-shell ${workspaceStyles.shell}`}
+            data-nav={nav}
           >
             <AppBackground variant={backgroundVariant} />
             <AppSidebar
               invoiceCount={invoiceCount}
               initialProfile={initialProfile}
+              nav={nav}
+              onNavChange={changeNav}
             />
             {children}
             <EskoAssistant />

@@ -1,3 +1,4 @@
+import { PageHeader } from "@/components/layout/page-header";
 import Link from "next/link";
 import { formatCzechDate } from "@/lib/display-date";
 import { exactMoney } from "@/lib/money-display";
@@ -65,11 +66,12 @@ export function CustomerHistoryView({ id, history }: { id: string; history: Cust
   };
   return (
     <div className={s.page}>
-      <header>
-        <Link href="/customers">← Zákazníci</Link>
-        <h1>{history.name}</h1>
-        <p>{[history.ico && `IČO ${history.ico}`, history.email].filter(Boolean).join(" · ")}</p>
-      </header>
+      <PageHeader
+        back={{ href: "/customers", label: "Zákazníci" }}
+        title={history.name}
+        essential
+        description={[history.ico && `IČO ${history.ico}`, history.email].filter(Boolean).join(" · ")}
+      />
       {balances.length > 0 && (
         <section className={s.balances} aria-label="Zůstatky">
           {balances.map((row) => (

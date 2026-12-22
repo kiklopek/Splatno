@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/layout/page-header";
 import { ExactMoney } from "@/components/money-amount";
 import { CloseIcon } from "@/components/close-icon";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -645,15 +646,12 @@ export function RemindersClient({
 
   return (
     <AppFrame>
-      <header className="section-header reminders-hero">
-        <div className="reminders-hero-copy">
-          <p>{templateView ? "VZHLED A TEXTY E-MAILŮ" : "AUTOMATIZACE"}</p>
-          <h1>{templateView ? "E-mailová šablona" : "Upomínky"}</h1>
-          <span>
-            {templateView ? "Upravte texty a vzhled e-mailů, které dostanou vaši odběratelé." : "Nastavte srozumitelný postup, podle kterého aplikace kontaktuje odběratele."}
-          </span>
-        </div>
-        {!templateView && <div className="section-actions reminders-hero-side">
+      <PageHeader
+        title={templateView ? "E-mailová šablona" : "Upomínky"}
+        description={templateView ? "Texty a vzhled e-mailů, které dostanou vaši odběratelé." : "Postup, podle kterého aplikace kontaktuje odběratele."}
+        back={templateView ? { href: "/settings", label: "Zpět na nastavení" } : undefined}
+        actions={
+        !templateView && <>
           {operations.can_run && (
             <button
               className="btn secondary reminders-hero-run"
@@ -670,8 +668,8 @@ export function RemindersClient({
               )}
             </button>
           )}
-        </div>}
-      </header>
+        </>}
+      />
       {!loading && !operations.can_run && (
         <p className="read-only-note">
           {templateView ? "Máte přístup pouze pro čtení. Šablony může měnit účetní či administrátor." : "Máte přístup pouze pro čtení. Pravidla může změnit nebo kontrolu spustit účetní či administrátor."}

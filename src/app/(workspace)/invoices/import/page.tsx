@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/layout/page-header";
 import Link from "next/link";
 import { useSmallMobile } from "@/components/layout/mobile-header-slot";
 import { useRouter } from "next/navigation";
@@ -375,7 +376,11 @@ export default function ImportInvoicesPage() {
   return <AppFrame layout={isStart ? "task" : "document"} className={`content section-page ${styles.page} ${isStart ? styles.start : ""} ${isStart && mode === "document" ? styles.documentStart : ""}`}>
     <div className={styles.stage} data-workspace-stage>
     <div className={styles.header}>
-    <header className="section-header"><div><Link href="/invoices" className="back-link"><Icon name="arrow-left"/>Zpět na faktury</Link><p>IMPORT</p><h1>Přidat faktury ze souboru</h1><span>Jednu fakturu načtěte z dokumentu, více faktur najednou z CSV.</span></div></header>
+    <PageHeader
+      title="Importovat faktury"
+      description="Jednu fakturu načtěte z dokumentu, více faktur najednou z CSV."
+      back={{ href: "/invoices", label: "Zpět na faktury" }}
+    />
     <div className="page-tabs invoice-import-tabs" aria-label="Způsob importu"><button type="button" aria-pressed={mode === "document"} className={mode === "document" ? "active" : ""} onClick={() => setMode("document")}><Icon name="document"/><span><strong>PDF a obrázky</strong><small>Jedna faktura i celá dávka</small></span></button><button type="button" aria-pressed={mode === "csv"} className={mode === "csv" ? "active" : ""} onClick={() => setMode("csv")}><Icon name="statement"/><span><strong>Tabulka CSV</strong><small>Více faktur v jednom souboru</small></span></button></div>
     </div>
     <div className="invoice-import-workspace">

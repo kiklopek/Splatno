@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeader } from "@/components/layout/page-header";
+import { ActionButton } from "@/components/action-button";
 import { useInvalidateWorkspaceData } from "@/lib/workspace-cache";
 import { archiveFilters, archiveParams } from "@/lib/archive-filters";
 import { minorUnits } from "@/lib/money";
@@ -254,23 +256,11 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
 
   return (
     <AppFrame className="content section-page payments-page payments-archive-page">
-      <header className="section-header payments-archive-header">
-        <div>
-          <p>BANKOVNÍ PÁROVÁNÍ</p>
-          <h1>Platby a archiv</h1>
-          <span>Zkontrolujte zaúčtované platby, dopárujte nejasné úhrady a stáhněte si uložené bankovní výpisy.</span>
-        </div>
-        <div className="payments-archive-actions">
-          <Link href="/invoices/payments" className="payments-switch payments-switch-upload">
-            <span className="payments-switch-icon"><Icon name="bank" /></span>
-            <span className="payments-switch-copy">
-              <strong>Nahrát výpis</strong>
-              <small>Zpět na import a kontrolu bankovního výpisu</small>
-            </span>
-            <span className="payments-switch-arrow" aria-hidden="true"><Icon name="arrow-right" /></span>
-          </Link>
-        </div>
-      </header>
+      <PageHeader
+        title="Platby a archiv"
+        description="Zaúčtované platby, nejasné úhrady a uložené bankovní výpisy."
+        actions={<ActionButton href="/invoices/payments" icon="upload" label="Nahrát výpis" keepText />}
+      />
 
       {message && <p className="form-error">{message}</p>}
       {notice && <p className="form-success" role="status">{notice}</p>}

@@ -104,7 +104,7 @@ async function run({ route, width }) {
   page.on("pageerror", (e) => errors.push(e.message));
   try {
     await page.clock.setFixedTime(new Date(NOW));
-    await page.addInitScript(([d, nav]) => { window.__AUDIT_DATA__ = d; if (nav) localStorage.setItem("splatno-nav", nav); }, [data, arg("nav")]);
+    await page.addInitScript(([d, nav]) => { window.__AUDIT_DATA__ = d; if (nav) document.cookie = `splatno-nav=${nav};path=/`; }, [data, arg("nav")]);
     await installNetwork(page, data, scenario, []);
     await page.goto(harness.url + route, { waitUntil: "networkidle" });
     await page.locator("h1, [data-audit-error]").first().waitFor({ state: "attached", timeout: 20000 });

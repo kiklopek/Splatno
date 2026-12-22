@@ -1,4 +1,5 @@
 "use client";
+import { PageHeader } from "@/components/layout/page-header";
 import { useState } from "react";
 import { AppFrame } from "@/components/layout/app-shell";
 import { NotificationList, NotificationState } from "@/components/notifications/notification-list";
@@ -11,7 +12,7 @@ export function NotificationsClient() {
   const { data, error, isLoading, mutate } = useNotifications({ unread, cursor: pages.at(-1) ?? null, limit: 30 });
   const { busy, actionError, activate, markAll } = useNotificationActions();
   return <AppFrame className="content section-page" layout="collection"><div className={styles.history}>
-    <header className={styles.heading}><div><h1>Oznámení</h1><p>Důležité události vaší firmy.</p></div><button className={styles.textButton} type="button" disabled={busy || !data?.unread_count || Boolean(error)} onClick={() => data && void markAll(data.through)}>Vše jako přečtené</button></header>
+    <PageHeader title="Oznámení" description="Důležité události vaší firmy." actions={<button className={styles.textButton} type="button" disabled={busy || !data?.unread_count || Boolean(error)} onClick={() => data && void markAll(data.through)}>Vše jako přečtené</button>} />
     <section className={styles.panel} aria-label="Historie oznámení" data-workspace-surface="records">
       <div className={styles.filters} aria-label="Filtr oznámení">{[false, true].map(value => <button key={String(value)} type="button" aria-pressed={unread === value} onClick={() => { setUnread(value); setPages([null]); }}>{value ? "Nepřečtená" : "Všechna"}</button>)}</div>
       {data?.preview && <p className={styles.previewNote}>Lokální náhled · ukázková oznámení</p>}

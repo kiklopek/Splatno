@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/layout/page-header";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
@@ -167,10 +168,11 @@ export function RecurringInvoices({ source }: { source?: string }) {
   }
   return (
     <div className={s.page}>
-      <header>
-        <h1>Opakované faktury</h1>
-        <p>V den vystavení na fakturu upozorníme na nástěnce. Vystavíte ji jedním potvrzením, sama se nevystaví ani neodešle.</p>
-      </header>
+      <PageHeader
+        title="Opakované faktury"
+        essential
+        description="V den vystavení na fakturu upozorníme na nástěnce. Sama se nevystaví ani neodešle."
+      />
       {source && (
         <Setup
           key={source}

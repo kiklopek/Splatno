@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/layout/page-header";
 import { SummaryMoney, ExactMoney } from "@/components/money-amount";
 import { ChevronDown } from "@/components/chevron-down";
 import { CloseIcon } from "@/components/close-icon";
@@ -432,14 +433,9 @@ export function InvoicesClient({
       invoiceCount={loading ? undefined : activeCount}
       className={`content section-page ${styles.page}`}
     >
-      <header className={styles.pageHeader}>
-        <div>
-          <p>FAKTURY</p>
-          <h1>Všechny faktury</h1>
-          <span className={styles.subtitle}>
-            Přehled všech vydaných faktur, jejich stav a platby.
-          </span>
-        </div>
+      <PageHeader
+        title="Všechny faktury"
+        actions={
         <section
           className={styles.summary}
           data-invoice-summary
@@ -469,7 +465,8 @@ export function InvoicesClient({
             )}
           </div>
         </section>
-      </header>
+        }
+      />
       {notice && (
         <p className="form-success" role="status">
           {notice}

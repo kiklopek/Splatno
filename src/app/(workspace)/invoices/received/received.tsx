@@ -1,4 +1,6 @@
 "use client";
+import { PageHeader } from "@/components/layout/page-header";
+import { ActionButton } from "@/components/action-button";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import useSWR, { useSWRConfig } from "swr";
 import Link from "next/link";
@@ -517,13 +519,11 @@ export function Received({
   }
   return (
     <section className={s.root}>
-      <header className={s.bar}>
-        <div>
-          <h1>Přijaté faktury</h1>
-          <Link href="/dashboard#finance-heading">← Finance firmy</Link>
-        </div>
-        {editable && (
-          <div className={s.tools}>
+      <PageHeader
+        title="Přijaté faktury"
+        description="Závazky firmy a jejich úhrada."
+        actions={editable && (
+          <>
             <input
               hidden
               ref={file}
@@ -535,11 +535,18 @@ export function Received({
                 if (f) void read(f);
               }}
             />
-            <button disabled={busy} onClick={() => file.current?.click()}>
-              Načíst PDF, sken nebo ISDOC
-            </button>
-            <button
-              className={s.primary}
+            <ActionButton
+              icon="upload"
+              label="Načíst PDF, sken nebo ISDOC"
+              short="Načíst soubor"
+              disabled={busy}
+              onClick={() => file.current?.click()}
+            />
+            <ActionButton
+              icon="plus"
+              label="Přidat fakturu"
+              variant="primary"
+              keepText
               disabled={busy}
               onClick={() =>
                 select({
@@ -552,12 +559,10 @@ export function Received({
                   },
                 })
               }
-            >
-              + Přidat fakturu
-            </button>
-          </div>
+            />
+          </>
         )}
-      </header>
+      />
       {editable && (
         <Allocation org={org} refresh={refresh} notify={setMessage} />
       )}

@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/layout/page-header";
 import { SummaryMoney, ExactMoney } from "@/components/money-amount";
 import { CloseIcon } from "@/components/close-icon";
 import { ChevronDown } from "@/components/chevron-down";
@@ -539,11 +540,11 @@ export function ReportsClient({
   return (
     <AppFrame layout="overview" className={`content section-page ${styles.frame}`}>
       <div className={`${styles.page} report-screen-document`}>
-        <header className={`${styles.heading} report-screen-header`}>
-          <div>
-            <h1>{reportTabs.find((tab) => tab.id === activeTab)?.label}</h1>
-            <p>{subtitles[activeTab]} {pilot ? <Link href="/reports/pilot">Denní kontrola →</Link> : <Link href="/simulace">Vyzkoušet párování a odhad ceny →</Link>}</p>
-          </div>
+        <PageHeader
+          title={reportTabs.find((tab) => tab.id === activeTab)?.label}
+          essential
+          description={<>{subtitles[activeTab]} {pilot ? <Link href="/reports/pilot">Denní kontrola</Link> : <Link href="/simulace">Vyzkoušet párování a odhad ceny</Link>}</>}
+          actions={
           <FinancialReportExport
             query={{
               from,
@@ -559,7 +560,8 @@ export function ReportsClient({
             exporting={exporting}
             onExcel={exportExcel}
           />
-        </header>
+          }
+        />
         <nav
           className={styles.tabs}
           role="tablist"

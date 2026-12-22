@@ -1,5 +1,7 @@
 "use client";
 
+import { PageHeader } from "@/components/layout/page-header";
+import { ActionButton } from "@/components/action-button";
 import { formatCzechDate } from "@/lib/display-date";
 import { ExactMoney } from "@/components/money-amount";
 
@@ -88,19 +90,11 @@ export default function InvoiceArchivePage() {
 
   return (
     <AppFrame layout="collection" invoiceCount={loading ? undefined : activeCount}>
-      <header className="section-header">
-        <div>
-          <p>ARCHIV</p>
-          <h1>Archiv faktur</h1>
-          <span>Úplný přehled zaplacených a stornovaných faktur.</span>
-        </div>
-        <div className="section-actions">
-          <button className="btn secondary" onClick={exportExcel} disabled={!total || exporting}>
-            <Icon name="download" />
-            {exporting ? "Připravuji…" : "Export do Excelu"}
-          </button>
-        </div>
-      </header>
+      <PageHeader
+        title="Archiv faktur"
+        description="Zaplacené a stornované faktury."
+        actions={<ActionButton icon="download" label={exporting ? "Připravuji…" : "Export do Excelu"} short={exporting ? undefined : "Export"} onClick={exportExcel} disabled={!total || exporting} />}
+      />
 
       <MobileDisclosure label="Filtry archivu" className="mobile-filter-disclosure">
       <section className="page-panel filter-panel">

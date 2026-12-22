@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "@/components/layout/page-header";
 import { ExactMoney } from "@/components/money-amount";
 
 import Image from "next/image";
@@ -251,7 +252,7 @@ export function SubscriptionClient() {
 
   return <AppFrame className={`content section-page ${styles.frame}`}>
     <div className={styles.page} data-subscription aria-busy={Boolean(busy)}>
-      <header className={styles.head}><h1>Předplatné</h1><p>Spravujte své předplatné, limity a platební údaje.</p></header>
+      <PageHeader title="Předplatné" description="Limity, platby a platební údaje." />
       {loadError ? <section className={styles.section} role="alert"><h2>Nepodařilo se načíst informace o předplatném.</h2><button type="button" className="btn secondary" onClick={() => void load()}>Zkusit znovu</button></section> : !billing || !sub ? <div className={styles.skeleton} aria-label="Načítání předplatného" role="status"><div/><div/><div/></div> : <>
         {message && <p className={styles.notice} data-tone={message.tone} role={message.tone === "error" ? "alert" : "status"}>{message.text}</p>}
         {!billing.available && billing.can_manage && !sub.billing_exempt && <p className={styles.notice}>Platební brána není dostupná. Údaje obnovíte tlačítkem níže. <button type="button" onClick={() => void load()}>Zkusit znovu</button></p>}

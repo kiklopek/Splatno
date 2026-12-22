@@ -1,0 +1,60 @@
+/* The one scale for spacing, radii and type (docs/responsive/DESIGN_GUIDE.md).
+   Colours stay in minimal.css :root. */
+:root {
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --space-7: 32px;
+
+  --radius-card: 16px;
+  --radius-control: 10px;
+  --radius-tag: 6px;
+
+  --text-xs: 12px;
+  --text-sm: 13px;
+  --text-md: 14px;
+  --text-lg: 16px;
+  --text-xl: 20px;
+  --text-2xl: 24px;
+  --text-title: 28px;
+
+  --control: 44px;
+
+  --page-gutter: 12px;
+  --stack: 12px;
+  --card-pad: 16px;
+  --head-gap: 16px;
+  --field-gap: 12px;
+}
+@media (min-width: 768px) {
+  :root {
+    --page-gutter: 20px;
+    --stack: 16px;
+    --head-gap: 20px;
+    --field-gap: 16px;
+  }
+}
+@media (min-width: 1024px) {
+  :root {
+    --text-title: 32px;
+    --page-gutter: 24px;
+    --card-pad: 20px;
+    --head-gap: 24px;
+  }
+}
+@media (min-width: 1280px) {
+  :root { --page-gutter: 32px; }
+}
+@media (min-width: 1600px) {
+  :root {
+    --control: 48px;
+    --page-gutter: 40px;
+    --stack: 24px;
+    --card-pad: 24px;
+    --head-gap: 32px;
+    --field-gap: 20px;
+  }
+}

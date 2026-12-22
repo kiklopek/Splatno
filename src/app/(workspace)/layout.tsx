@@ -2,7 +2,9 @@ import { pilotOrg } from "@/lib/pilot/policy";
 import { AppShell } from "@/components/layout/app-shell";
 import { ToastProvider } from "@/components/toast";
 import { WorkspaceDataProvider } from "@/components/workspace-data-provider";
+import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { NAV_COOKIE } from "@/components/layout/nav-cookie";
 import { getCachedAuthenticatedSession, getCachedRequestIdentity } from "@/lib/auth";
 import { routeFor } from "@/lib/access-state";
 import { billingNotice } from "@/lib/billing";
@@ -19,7 +21,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
   let notice: ReturnType<typeof billingNotice> = null;
   let support: { expiresAt: string; reason: string } | null = null;
 
-  const identity = await getCachedRequestIdentity();
+  const [identity, cookieStore] = await Promise.all([getCachedRequestIdentity(), cookies()]);
   // Ověřený účet bez firmy je zakladatel před onboardingem (P12): aplikace
   // bez firmy nemá co ukázat, pokračuje se nastavením firmy.
   const sessionWithoutCompany = identity ? null : await getCachedAuthenticatedSession();
@@ -61,7 +63,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
   return (
     <WorkspaceDataProvider key={cacheKey}>
       <ToastProvider>
-        <AppShell initialProfile={initialProfile}>
+        <AppShell initialProfile={initialProfile} initialNav={cookieStore.get(NAV_COOKIE)?.value === "rail" ? "rail" : "full"}>
           <SupportBanner support={support} companyName={initialProfile?.companyName ?? "Firma"} />
           <SubscriptionBanner notice={notice} canManage={initialProfile?.role === "admin"} />
           {children}
