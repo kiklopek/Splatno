@@ -92,3 +92,34 @@ it("never substitutes zero for a missing account or truncated snapshot", async (
   chain.range.mockResolvedValue({ count: 1, data: [], error: null });
   expect((await GET(new Request(url))).status).toBe(503);
 });
+it("limits bill queries to the active organization and valid pages", async () => {
+  const read = (query: string) => GET(new Request(url + "&" + query));
+  expect((await read("view=bills&page=0")).status).toBe(400);
+  expect((await read("view=history&id=x")).status).toBe(400);
+  expect(rpc).not.toHaveBeenCalled();
+  await read("view=bills&scope=overdue&q=ABC&page=2");
+  expect(rpc).toHaveBeenCalledWith("list_pilot_bills", {
+    target_org: org,
+    scope: "overdue",
+    search_text: "ABC",
+    page_number: 2,
+  });
+  await read("view=history&id=" + bill.id);
+  expect(rpc).toHaveBeenCalledWith("pilot_bill_history", {
+    target_org: org,
+    bill: bill.id,
+    page_number: 1,
+  });
+  expect(summary).not.toHaveBeenCalled();
+});
+it("validates partial payments and rejects overpayments", async () => {
+  const payment = { ...bill, revision: 1, state: "payment" };
+  expect((await write({ ...payment, amount: "-1" })).status).toBe(400);
+  expect(rpc).not.toHaveBeenCalled();
+  rpc.mockResolvedValueOnce({ error: { code: "22023" } });
+  expect((await write(payment)).status).toBe(400);
+  expect(rpc).toHaveBeenCalledWith(
+    "record_pilot_bill",
+    expect.objectContaining({ minor: 12140, next_state: "payment" }),
+  );
+});

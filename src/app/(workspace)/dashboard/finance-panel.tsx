@@ -1,6 +1,6 @@
 "use client";
 import { useState, type FormEvent } from "react";
-import useSWR from "swr";
+import useSWR, { useSWRConfig } from "swr";
 import Link from "next/link";
 import { apiFetch } from "@/lib/api-client";
 import { confirmAction } from "@/lib/confirm-action";
@@ -190,6 +190,7 @@ export function FinanceView({
   const unresolved = Boolean(payments || review);
   const hasBalance = plan?.opening != null && !unresolved;
   const money = (n: number | null) => value(n, currency);
+  const { mutate: invalidate } = useSWRConfig();
   async function store(
     payload: Record<string, unknown>,
     label: string,
@@ -214,6 +215,15 @@ export function FinanceView({
           number: String(payload.number),
         });
       else if (undo?.id === payload.id) setUndo(null);
+      void invalidate(
+        (key) =>
+          typeof key === "string" &&
+          key.startsWith(
+            "/api/pilot/finance?org=" + encodeURIComponent(org) + "&",
+          ),
+        undefined,
+        { revalidate: true },
+      );
       form?.reset();
       setMessage(label);
       try {
@@ -249,19 +259,23 @@ export function FinanceView({
       form,
     );
   }
-  async function close(row: CashItem, state: "settled" | "cancelled") {
+  async function settle(row: CashItem) {
     if (
       !(await confirmAction({
-        title:
-          state === "settled" ? "Označit jako uhrazené?" : "Vyřadit závazek?",
+        title: "Označit jako uhrazené?",
         description: `${row.name} · ${row.number} · ${money(row.amount_minor)}. Doklad zmizí z budoucích výdajů. Tato změna neprovede bankovní převod.`,
         confirmLabel: "Potvrdit",
       }))
     )
       return;
     await store(
-      { id: row.id, revision: row.revision, number: row.number, state },
-      "Závazek byl vyřazen z výhledu.",
+      {
+        id: row.id,
+        revision: row.revision,
+        number: row.number,
+        state: "settled",
+      },
+      "Úhrada byla zaznamenána.",
     );
   }
   const label = (row: CashItem) =>
@@ -301,6 +315,7 @@ export function FinanceView({
             </select>
           </label>
         )}
+        <Link href="/invoices/received">Přijaté faktury →</Link>
         <Link href="/reports/pilot">Denní kontrola →</Link>
       </div>
       <div className={s.stats}>
@@ -446,7 +461,10 @@ export function FinanceView({
               Otevřené doklady v {currency} ({rows.length})
             </summary>
             {rows.map((row) => (
-              <div className={s.line} key={row.direction + row.id}>
+              <div
+                className={`${s.line} ${s.ledger}`}
+                key={row.direction + row.id}
+              >
                 <div>
                   {label(row)}
                   <small>
@@ -457,18 +475,17 @@ export function FinanceView({
                 <b>{money(row.amount_minor)}</b>
                 {row.direction === "out" && editable && (
                   <div>
-                    <button
-                      disabled={busy}
-                      onClick={() => close(row, "settled")}
-                    >
+                    <button disabled={busy} onClick={() => settle(row)}>
                       Uhrazeno
                     </button>{" "}
-                    <button
-                      disabled={busy}
-                      onClick={() => close(row, "cancelled")}
+                    <Link
+                      href={{
+                        pathname: "/invoices/received",
+                        query: { q: row.number },
+                      }}
                     >
-                      Vyřadit
-                    </button>
+                      Spravovat
+                    </Link>
                   </div>
                 )}
               </div>

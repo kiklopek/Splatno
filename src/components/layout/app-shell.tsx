@@ -70,6 +70,7 @@ const items: NavItem[] = [
       { href: "/invoices/import", label: "Importovat fakturu" },
       { href: "/invoices/create", label: "Vystavit fakturu" },
       { href: "/invoices/new", label: "Přidat ručně" },
+      { href: "/invoices/received", label: "Přijaté faktury" },
       { href: "/invoices/archive", label: "Archiv faktur" },
     ],
   },
@@ -99,14 +100,14 @@ const items: NavItem[] = [
 // gates a direct page load -- instead of a second, separately maintained
 // allowlist. A role that cannot open a route no longer has any way to end up
 // with a nav item (parent or child) that dead-ends it.
-function visibleNavForRole(role: AccessRole | null): NavItem[] {
+function visibleNavForRole(role: AccessRole | null, pilot = false): NavItem[] {
   if (!role) return [];
   return items
     .filter((item) => canAccessPage(role, item.href))
     .map((item) => ({
       ...item,
       children: item.children?.filter((child) =>
-        canAccessPage(role, child.href),
+        (child.href !== "/invoices/received" || pilot) && canAccessPage(role, child.href),
       ),
     }));
 }
@@ -131,7 +132,7 @@ export function AppSidebar({
   const mobileNavToggleRef = useRef<HTMLButtonElement>(null);
   const menuScroll = useRef(0);
   const mobileNavPanelRef = useRef<HTMLDivElement>(null);
-  const visibleItems = visibleNavForRole(role);
+  const visibleItems = visibleNavForRole(role, profile?.pilot);
   const isChildActive = (href: string) =>
     pathname === href || pathname.startsWith(`${href}/`);
   // A nested route belongs to its top-level item UNLESS some other top-level
@@ -667,7 +668,7 @@ export function AppShell({
   const [invoiceCount, setInvoiceCount] = useState<number>();
   const pathname = usePathname();
   const backgroundVariant =
-    pathname === "/invoices"
+    pathname === "/invoices" || pathname === "/invoices/received"
       ? "invoices"
       : pathname.startsWith("/invoices/payments/archive")
         ? "payment-archive"

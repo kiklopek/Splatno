@@ -1,6 +1,12 @@
 # Předání vývoje Splatna
 
-Pracovní kopie pro oba nástroje je /Users/tadeastrnka/Documents/Codex/2026-12-13/are/work/invoice-app na feature/splatno-pilot. Nepoužívat starou kopii na Desktopu. Před převzetím ověřit git status -sb, git log -3 --oneline a git diff. Nepřepisovat cizí rozpracované soubory. Číst AGENTS.md a místní návody Next.js.
+Pokračovat na větvi `integration/splatno-v1`. Před převzetím ověřit `git status -sb`, `git log -3 --oneline` a `git diff`. Číst AGENTS.md, místní návody Next.js a [integrační postup](INTEGRATION.md). Starší záznamy níže popisují vývoj před integrací.
+
+## Přijaté faktury
+
+- Stránka `/invoices/received`, API `/api/pilot/finance`, migrace `20261222133000_received_bills.sql`. Vyžaduje pilotní firmu a roli admin nebo accounting. Podpora má pouze čtení.
+- ISDOC se zpracuje lokálně, uloží se potvrzená pole. Úhrada mění evidenci a výhled. Bankovní zůstatek zůstává podle výpisu. Automatické párování odchozích plateb zatím chybí.
+- Ověřeno na syntetických datech a v lokálním PostgreSQL. Další krok je průchod v oddělené Supabase včetně práv, konfliktu dvou relací a návratu po přihlášení. Poté připojit odchozí pohyby s kontrolou dvojího započtení ruční úhrady. Produkční data ani rozesílání neměnit.
 
 ## Priorita uživatele
 

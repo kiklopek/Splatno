@@ -2066,6 +2066,14 @@ export type Database = {
         Args: { target_org: string; actor_user: string; target_month: string; expected_revision: number; new_budget: number | null }
         Returns: number
       }
+      list_pilot_bills: {
+        Args: { target_org: string; scope: string; search_text: string; page_number: number }
+        Returns: import("../lib/pilot/received").BillPage
+      }
+      pilot_bill_history: {
+        Args: { target_org: string; bill: string; page_number: number }
+        Returns: import("../lib/pilot/received").BillEvent[]
+      }
       pilot_cash_items: {
         Args: {target_org: string}
         Returns: Array<{

@@ -4,6 +4,7 @@ import { createContext, createElement, useContext, useEffect, useState, type Rea
 import { isAccessRole, type AccessRole } from "@/lib/role-access";
 
 export type AccessProfile = {
+  pilot?: boolean;
   role: AccessRole;
   name: string;
   email: string;

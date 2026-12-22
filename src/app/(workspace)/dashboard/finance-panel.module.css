@@ -1,4 +1,5 @@
 .panel {
+  container-type: inline-size;
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
@@ -39,7 +40,7 @@
   border-radius: 9px;
   padding: 8px 11px;
   font: inherit;
-  min-height: 40px;
+  min-height: 44px;
 }
 .panel button:not(:global(.primary)) {
   background: white;
@@ -70,7 +71,7 @@
 .form {
   display: grid;
   gap: 10px;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 205px), 1fr));
+  grid-template-columns: minmax(0, 1fr);
 }
 .form {
   align-items: end;
@@ -153,4 +154,29 @@
 .plot:focus-within {
   outline: 2px solid #216444;
   outline-offset: 4px;
+}
+.form :is(input, select, button) {
+  width: 100%;
+  box-sizing: border-box;
+}
+@container (min-width:460px) {
+  .form {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@container (min-width:680px) {
+  .stats,
+  .form {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .ledger {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(150px, 0.7fr) 205px;
+  }
+  .ledger > b {
+    text-align: right;
+  }
+  .ledger > div:last-child {
+    text-align: right;
+  }
 }

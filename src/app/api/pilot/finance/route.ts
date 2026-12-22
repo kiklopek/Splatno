@@ -1,3 +1,4 @@
+import { paymentMinor } from "@/lib/pilot/received";
 import { getRequestIdentity } from "@/lib/auth";
 import { isSameOriginMutation } from "@/lib/request-security";
 import { canManageInvoices } from "@/lib/role-access";
@@ -11,6 +12,7 @@ import {
   type CashItem,
 } from "@/lib/pilot/forecast";
 
+const uuid = /^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i;
 const problem = (error: string, status: number) =>
   Response.json(
     { error },
@@ -30,6 +32,39 @@ export async function GET(request: Request) {
   )
     return problem("Přehled není dostupný.", 403);
   try {
+    const params = new URL(request.url).searchParams;
+    const view = params.get("view");
+    if (view !== null) {
+      const page_number = Number(params.get("page") ?? 1);
+      const scope = params.get("scope") ?? "open";
+      const search_text = (params.get("q") ?? "").trim();
+      const bill = params.get("id") ?? "";
+      if (
+        !Number.isInteger(page_number) ||
+        page_number < 1 ||
+        page_number > 100000 ||
+        !["history", "bills"].includes(view) ||
+        (view === "history" && !uuid.test(bill)) ||
+        !["open", "overdue", "settled", "cancelled", "all"].includes(scope) ||
+        search_text.length > 100
+      )
+        return problem("Zkontrolujte filtr a stránku.", 400);
+      const { data, error } =
+        view === "history"
+          ? await user.service.rpc("pilot_bill_history", {
+              target_org: org,
+              bill,
+              page_number,
+            })
+          : await user.service.rpc("list_pilot_bills", {
+              target_org: org,
+              scope,
+              search_text,
+              page_number,
+            });
+      if (error || !data) throw Error();
+      return success(data);
+    }
     const started = new Date();
     const day = todayInTimeZone(started);
     const items: CashItem[] = [];
@@ -116,18 +151,23 @@ export async function POST(request: Request) {
     !body ||
     body.org !== org ||
     typeof body.id !== "string" ||
-    !/^[\da-f]{8}-[\da-f]{4}-[\da-f]{4}-[\da-f]{4}-[\da-f]{12}$/i.test(
-      body.id,
-    ) ||
+    !uuid.test(body.id) ||
     !Number.isSafeInteger(body.revision) ||
     body.revision < 0 ||
-    !["open", "settled", "cancelled"].includes(body.state) ||
+    !["open", "settled", "cancelled", "edit", "payment", "reverse"].includes(
+      body.state,
+    ) ||
     (!body.revision && body.state !== "open")
   )
     return problem("Zkontrolujte firmu a doklad.", 400);
   let fields;
   try {
-    fields = body.revision === 0 ? parseBill(body) : {};
+    fields =
+      body.revision === 0 || body.state === "edit"
+        ? parseBill(body)
+        : body.state === "payment"
+          ? { minor: paymentMinor(body.amount) }
+          : {};
   } catch {
     return problem(
       "Zkontrolujte číslo dokladu, dodavatele, částku, měnu a datum.",
@@ -143,6 +183,11 @@ export async function POST(request: Request) {
     ...fields,
   });
   if (error) {
+    if (error.code === "22023")
+      return problem(
+        "Ověřte stav dokladu a zbývající částku. U částečně uhrazené faktury nejprve vraťte úhrady.",
+        400,
+      );
     if (error.code === "23505")
       return problem(
         "Tento doklad už je v evidenci. Zkontrolujte dodavatele a číslo.",

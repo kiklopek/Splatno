@@ -1,3 +1,4 @@
+import { pilotOrg } from "@/lib/pilot/policy";
 import { AppShell } from "@/components/layout/app-shell";
 import { ToastProvider } from "@/components/toast";
 import { WorkspaceDataProvider } from "@/components/workspace-data-provider";
@@ -45,6 +46,7 @@ export default async function WorkspaceLayout({ children }: { children: React.Re
     notice = billingNotice(subscription.row);
     support = identity.support;
     initialProfile = {
+      pilot: pilotOrg(identity.membership.organization_id),
       role: identity.membership.role,
       name: displayName(identity.user.user_metadata.full_name, email),
       email,
