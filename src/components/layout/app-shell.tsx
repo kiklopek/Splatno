@@ -62,7 +62,8 @@ type NavItem = {
 // entries (Faktury, Bankovní platby, Archiv) even though Archiv is really
 // just another view of Faktury. Grouping them here means a new person sees
 // two sections instead of guessing which of three unrelated-looking links
-// holds the thing they want.
+// holds the thing they want. Children are places, not actions: importing and
+// adding an invoice live in the toolbar (invoice-actions.tsx).
 const items: NavItem[] = [
   { href: "/dashboard", label: "Nástěnka", icon: "home" },
   {
@@ -70,11 +71,8 @@ const items: NavItem[] = [
     label: "Faktury",
     icon: "file-invoice",
     children: [
-      { href: "/invoices/import", label: "Importovat fakturu" },
-      { href: "/invoices/create", label: "Vystavit fakturu" },
-      { href: "/invoices/new", label: "Přidat ručně" },
-      { href: "/invoices/recurring", label: "Opakované faktury" },
       { href: "/invoices/received", label: "Přijaté faktury" },
+      { href: "/invoices/recurring", label: "Opakované faktury" },
       { href: "/invoices/archive", label: "Archiv faktur" },
     ],
   },

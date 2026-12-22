@@ -104,6 +104,7 @@
 .secondary:hover {
   background: #f5f9f6;
 }
+.actions :is(a, summary):focus-visible,
 .topbar :is(a, button):focus-visible {
   outline: 2px solid #2b7753;
   outline-offset: 3px;
@@ -123,11 +124,84 @@
     width: 100%;
     gap: 8px;
   }
-  .actions a {
-    flex: 1;
+  .actions > :is(a, details) {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .actions > a,
+  .newInvoice > summary {
     padding-inline: 10px;
     font-size: 12px;
   }
+}
+@media (width < 390px) {
+  .actions { --action-text: 12px; }
+  .actions > a { padding-inline: 4px; white-space: nowrap; }
+}
+
+/* "Nová faktura" asks what kind first: issue one here, or record one issued elsewhere. */
+.newInvoice {
+  position: relative;
+}
+.newInvoice > summary {
+  cursor: pointer;
+  list-style: none;
+}
+.newInvoice > summary::-webkit-details-marker {
+  display: none;
+}
+.newInvoice > summary > svg:last-child {
+  width: 14px;
+  height: 14px;
+}
+.newInvoice[open] > summary > svg:last-child {
+  transform: rotate(180deg);
+}
+.newInvoice > div {
+  position: absolute;
+  z-index: 50;
+  top: calc(100% + 8px);
+  right: 0;
+  display: grid;
+  gap: 4px;
+  box-sizing: border-box;
+  width: 264px;
+  padding: 8px;
+  border: 1px solid #e1e8e3;
+  border-radius: 10px;
+  background: #fff;
+  box-shadow: 0 12px 32px #173e2c1f;
+}
+.newInvoice > div a {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px;
+  border-radius: 6px;
+  color: #17251f;
+  font-size: 14px;
+  line-height: 20px;
+  text-decoration: none;
+}
+.newInvoice > div a:hover {
+  background: #f1f6f2;
+}
+.newInvoice > div svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  color: #216444;
+}
+.newInvoice > div :is(b, small) {
+  display: block;
+}
+.newInvoice > div b {
+  font-weight: 600;
+}
+.newInvoice > div small {
+  color: #66736b;
+  font-size: 13px;
 }
 @media print {
   .topbar {
@@ -430,8 +504,8 @@
 
 @media (max-width: 767px) {
   .topbar:not(:has(.actions)) { display: none; }
-  .actions:not(.dashboardActions) { display: none; }
-  .topbar:not(:has(.dashboardActions)) { display: none; }
+  .actions:not(.mobileActions) { display: none; }
+  .topbar:not(:has(.mobileActions)) { display: none; }
 }
 
 /* Desktop toolbar (TRANSITION_RULES pravidla 6 a 14): drawn 20 px lower at every

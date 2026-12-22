@@ -218,7 +218,7 @@ try {
  if(process.argv.includes('--mobile-actions')){
   for(const width of [320,390,767,768,1440])for(const path of ['/dashboard','/invoices','/invoices/payments','/invoices/import','/reports'])await check(`toolbar actions ${path} ${width}`,async()=>{
    const c=await setup(width,{path});try{
-    const actions=c.page.locator('[data-workspace-topbar] a[href="/invoices/import"], [data-workspace-topbar] a[href="/invoices/new"]');
+    const actions=c.page.locator('[data-workspace-topbar] a[href="/invoices/import"], [data-workspace-topbar] [data-invoice-actions] summary');
     if(width>=768||path==='/dashboard'){
      await expect(actions).toHaveCount(2);for(const action of await actions.all())await expect(action).toBeVisible();
     }else{

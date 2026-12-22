@@ -87,7 +87,7 @@ async function check(name,run){await run();results.push({name,passed:true});cons
 try{
  await check('desktop action cluster keeps bell next to new invoice',async()=>{
   const c=await setup();try{
-   const create=c.page.getByRole('link',{name:'Nová faktura',exact:true});const bell=c.page.getByTitle('Oznámení',{exact:true});
+   const create=c.page.locator('summary').filter({hasText:'Nová faktura'});const bell=c.page.getByTitle('Oznámení',{exact:true});
    const a=await create.boundingBox(),b=await bell.boundingBox();expect(b.x-a.x-a.width).toBeLessThanOrEqual(14);expect(Math.abs(a.y+a.height/2-b.y-b.height/2)).toBeLessThanOrEqual(1);
   }finally{await c.page.close()}
  });

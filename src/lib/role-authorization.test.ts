@@ -37,8 +37,9 @@ describe("role authorization", () => {
     const topbar = source("src/components/layout/workspace-topbar.tsx");
     expect(topbar).toContain("canManageInvoices(useAccessProfile()?.role ?? null)");
     expect(topbar).toContain("canManage && (!mobile || dashboard)");
-    expect(topbar).toContain('href="/invoices/import"');
-    expect(topbar).toContain('href="/invoices/new"');
+    expect(topbar).toContain("<InvoiceActions");
+    expect(topbar).not.toContain('href="/invoices/');
+    expect(invoices).toContain("smallMobile && canManage && <InvoiceActions");
     expect(invoices).toContain("canManage={canManage}");
   });
 

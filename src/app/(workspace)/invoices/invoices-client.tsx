@@ -12,6 +12,8 @@ import useSWR from "swr";
 import { useRevalidateOnRevisit } from "@/lib/revalidate-on-revisit";
 import { AppFrame } from "@/components/layout/app-shell";
 import { Icon } from "@/components/icons";
+import { InvoiceActions } from "@/components/layout/invoice-actions";
+import { useSmallMobile } from "@/components/layout/mobile-header-slot";
 import { MobileInvoiceFilters } from "./mobile-invoice-filters";
 import { Modal } from "@/components/modal";
 import { OptionalPaymentAssignment } from "@/components/optional-payment-assignment";
@@ -87,6 +89,7 @@ export function InvoicesClient({
   const [exporting, setExporting] = useState(false);
   const [notice, setNotice] = useState("");
   const [canManage, setCanManage] = useState(initialData.can_manage);
+  const smallMobile = useSmallMobile();
   const [paymentCandidate, setPaymentCandidate] = useState<Invoice | null>(
     null,
   );
@@ -467,6 +470,7 @@ export function InvoicesClient({
         </section>
         }
       />
+      {smallMobile && canManage && <InvoiceActions mobile className={styles.mobileActions} />}
       {notice && (
         <p className="form-success" role="status">
           {notice}

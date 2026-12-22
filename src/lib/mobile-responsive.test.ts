@@ -97,8 +97,6 @@ describe("mobile application layout", () => {
     for (const destination of [
       "/dashboard",
       "/invoices",
-      "/invoices/new",
-      "/invoices/import",
       "/invoices/archive",
       "/invoices/payments",
       "/invoices/payments/archive",
@@ -109,6 +107,13 @@ describe("mobile application layout", () => {
     ]) {
       expect(destinations).toContain(destination);
     }
+    // Adding an invoice is an action, not a place: on phones the dashboard and
+    // the invoice list carry it instead of the menu.
+    const actions = source("src/components/layout/invoice-actions.tsx");
+    for (const target of ["/invoices/import", "/invoices/create", "/invoices/new"])
+      expect(actions).toContain(target);
+    expect(source("src/app/(workspace)/invoices/invoices-client.tsx")).toContain("<InvoiceActions mobile");
+    expect(source("src/components/layout/workspace-topbar.tsx")).toContain("<InvoiceActions mobile={dashboard}");
     expect(shell).toContain("mobile-navigation-toggle");
     expect(shell).toContain('aria-controls="mobile-navigation-panel"');
     expect(shell).toContain('role="dialog"');

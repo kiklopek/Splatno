@@ -36,6 +36,7 @@ const SCENARIOS = [
   { id: "notifications", route: "/invoices", when: desktop, open: summary("Oznámení") },
   { id: "row-actions-first", route: "/invoices", when: desktop, open: async (p) => p.locator("tbody button[aria-label^='Akce faktury']").first().click() },
   { id: "row-actions-last", route: "/invoices", when: desktop, open: async (p) => { const b = p.locator("tbody button[aria-label^='Akce faktury']").last(); await b.scrollIntoViewIfNeeded(); await b.click(); } },
+  { id: "new-invoice", route: "/invoices", when: () => true, open: async (p) => p.locator("[data-invoice-actions] summary").first().click() },
   { id: "invoices-page-menu", route: "/invoices", when: desktop, open: summary("Další akce faktur") },
   { id: "payment-confirm", route: "/invoices", when: desktop, open: async (p) => { await p.locator("tbody button[aria-label^='Akce faktury']").first().click(); await p.getByRole("button", { name: "Potvrdit úhradu" }).first().click(); } },
   { id: "dashboard-chart-settings", route: "/dashboard", when: desktop, open: summary("Nastavení grafu") },

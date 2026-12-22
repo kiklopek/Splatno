@@ -1,4 +1,4 @@
-import { test, expect } from "@playwright/test";
+import { test, expect, type Page } from "@playwright/test";
 import { requireWorkspaceSession, skipWithoutDesktopNavigation } from "./session";
 
 // Tyhle regrese se týkají DESKTOPOVÉ navigace (postranní panel, který
@@ -11,6 +11,11 @@ test.beforeEach(async ({ page }, testInfo) => {
   if (await requireWorkspaceSession(page, "regrese navigace")) return;
   await expect(page.locator('.sidebar nav a[href="/invoices"]')).toBeVisible();
 });
+
+async function openManualInvoice(page: Page) {
+  await page.locator('summary', { hasText: 'Nová faktura' }).first().click();
+  await page.locator('a[href="/invoices/new"]').first().click();
+}
 
 // ZNÁMÁ CHYBA, zatím nevysvětlená (22. 9.). Tenhle test a "invoice filters
 // stay in the URL" padají v plné sadě, samostatně projdou (ověřeno 6/6
@@ -46,11 +51,11 @@ test.beforeEach(async ({ page }, testInfo) => {
 // Test se schválně NEOSLABUJE -- ověřuje správné chování.
 test("Back preserves a draft and explicit discard keeps the shell mounted", async ({ page }) => {
   await page.locator('.sidebar').evaluate(el => el.setAttribute('data-test-shell', 'original'));
-  await page.locator('a[href="/invoices/new"]').first().click();
+  await openManualInvoice(page);
   const number = page.getByPlaceholder("např. FV-2026-001");
   await number.fill("AUDIT-RESTORED-DRAFT");
   await page.goBack();
-  await page.locator('a[href="/invoices/new"]').first().click();
+  await openManualInvoice(page);
   await expect(number).toHaveValue("AUDIT-RESTORED-DRAFT");
   await page.locator('.sidebar nav a[href="/invoices"]').click();
   await page.getByRole('button', { name: 'Zrušit', exact: true }).click();
@@ -59,7 +64,7 @@ test("Back preserves a draft and explicit discard keeps the shell mounted", asyn
   await page.getByRole('button', { name: 'Opustit stránku', exact: true }).click();
   await expect(page).toHaveURL(/\/invoices$/);
   await expect(page.locator('.sidebar')).toHaveAttribute('data-test-shell', 'original');
-  await page.locator('a[href="/invoices/new"]').first().click();
+  await openManualInvoice(page);
   await expect(number).toHaveValue("");
 });
 

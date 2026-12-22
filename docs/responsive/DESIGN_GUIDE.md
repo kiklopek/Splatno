@@ -181,6 +181,8 @@ Sloupec 84 px s ikonou a popiskem. Logo je jen značka, účet jen avatar. Podst
 - Oba stavy používají **jednu** sadu pravidel přes `data-nav="rail"`.
 - Obsah uvolněné místo využije. Tabulky reagují na svůj kontejner.
 
+V menu jsou místa, ne akce. Import a „Nová faktura“ (vystavit, nebo zapsat existující) jsou v horní liště, na mobilu na Nástěnce a v seznamu faktur. Komponenta `InvoiceActions`.
+
 Rozbalený je vždy jen aktivní oddíl. Menu se samo neposouvá, když se vejde do okna.
 
 ---

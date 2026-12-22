@@ -136,9 +136,6 @@ describe("shared workspace navigation", () => {
         links.every((a) => canAccessPage(role, a.getAttribute("href")!)),
       ).toBe(true);
       const invoiceChildren = [
-        "/invoices/import",
-        "/invoices/create",
-        "/invoices/new",
         "/invoices/archive",
       ];
       expect(

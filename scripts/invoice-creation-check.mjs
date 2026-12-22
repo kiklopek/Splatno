@@ -113,7 +113,7 @@ try{
   expect(await c.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);
   const outside=await c.page.locator('form').filter({has:c.page.getByRole('textbox',{name:'Název položky 1',exact:true})}).evaluate(form=>{const r=form.getBoundingClientRect();return [...form.querySelectorAll('input,select,textarea')].filter(n=>n.getClientRects().length&&getComputedStyle(n).opacity!=='0'&&getComputedStyle(n).clipPath==='none').filter(n=>{const b=n.getBoundingClientRect();return b.x<r.x-1||b.right>r.right+1||b.height<44}).map(n=>({html:n.outerHTML.slice(0,400),width:n.getBoundingClientRect().width,height:n.getBoundingClientRect().height,x:n.getBoundingClientRect().x,formX:r.x,formWidth:r.width}))});
   expect(outside).toEqual([]);
-  await expect(c.page.getByRole('link',{name:'Vystavit fakturu',exact:true})).toHaveCount(width>=1024?1:0);
+  await expect(c.page.getByRole('link',{name:'Vystavit fakturu',exact:true})).toHaveCount(0);
   if(width>=1280){const a=await c.page.locator('form').first().boundingBox(),b=await c.page.locator('[data-invoice-document]').boundingBox();expect(b.x).toBeGreaterThan(a.x+a.width);}
   await c.page.screenshot({path:resolve(out,`${engine}-${width}.png`),fullPage:true});
   if(width>=1280){
@@ -172,7 +172,7 @@ try{
   await expect(nav).toBeVisible();
   if(long)await nav.evaluate(n=>{
    n.querySelector('a[href="/customers"] > span:nth-child(2)').textContent='Zákazníci a velmi dlouhý název sekce bez mezer '+ 'DlouhýNázev'.repeat(8);
-   n.querySelector('.mobile-navigation-subitems a').textContent='Importovat fakturu s velmi dlouhým doplňujícím názvem';
+   n.querySelector('.mobile-navigation-subitems a').textContent='Archiv faktur s velmi dlouhým doplňujícím názvem';
   });
   const metrics=await nav.evaluate(n=>{
    const main=n.querySelector(':scope > a'),sub=n.querySelector('.mobile-navigation-subitems a');
@@ -187,7 +187,7 @@ try{
   if(text===100&&height===568){expect(metrics.icons[0]).toBeGreaterThanOrEqual(previousIcon);previousIcon=metrics.icons[0];}
   if(text===100){const progress=Math.max(0,Math.min(1,(width-320)/448));expect(Math.abs(metrics.main-(18+2*progress))).toBeLessThan(0.02);expect(Math.abs(metrics.icons[0]-(20+2*progress))).toBeLessThan(0.02);}
   expect(metrics.shortRows).toEqual([]);expect(metrics.clipped).toEqual([]);
-  await expect(nav.locator('a[href="/invoices/create"]')).toHaveClass(/active/);await expect(nav.locator('a[href="/invoices"]')).not.toHaveClass(/active/);
+  await expect(nav.locator('a[href="/invoices"]')).toHaveClass(/active/);
   const badge=nav.locator('a[href="/invoices"] em');await expect(badge).toHaveText('35');
   expect(await badge.evaluate(n=>n.scrollHeight<=n.clientHeight+1)).toBe(true);
   expect(await panel.evaluate(n=>n.scrollWidth<=n.clientWidth+1)).toBe(true);
