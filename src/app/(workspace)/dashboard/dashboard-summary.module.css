@@ -3000,3 +3000,16 @@
 }
 /* The greeting starts on the same left edge as every other page heading. */
 .page.page > .heading { margin-inline: 0; }
+
+/* Touch sizes: small links keep their look and get a 44 px hit area. */
+@media (max-width: 1023px) {
+  .page .textLink { position: relative; }
+  .page .textLink::after { content: ""; position: absolute; inset: -12px 0; }
+  .page .invoiceCard a { display: inline-flex; align-items: center; }
+  .page .invoiceCard a { position: relative; }
+  .page .invoiceCard a::after { content: ""; position: absolute; inset: -13px 0; }
+  .page .invoiceCard summary { min-height: 44px; }
+}
+@media (max-width: 1023px) {
+  .page .lists summary { min-height: 44px; align-content: center; }
+}

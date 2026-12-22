@@ -449,3 +449,15 @@
   .customerPreview dl { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .customerPreview dd { margin-bottom: 8px; text-align: left; }
 }
+
+/* Touch sizes: small links keep their look and get a 44 px hit area. */
+@media (max-width: 1023px) {
+  .page .back { width: 44px; height: 44px; }
+  .page .textButton { min-height: 44px; }
+}
+@media (max-width: 1023px) {
+  .page .contact > a, .page .historyDisclosure > summary { min-height: 44px; align-items: center; }
+}
+@media (max-width: 1023px) {
+  .page .actions :global(.btn) { min-height: 44px; }
+}

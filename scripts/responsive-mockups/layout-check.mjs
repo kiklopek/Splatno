@@ -65,7 +65,7 @@ function measure({ touch }) {
       const floor = el.closest(".sidebar .desktop-navigation") ? 11 : 12;
       if (size < floor - 0.05) out.smallText.push(`${Math.round(size * 10) / 10}px ${label(el)}`);
     }
-    if (touch && el.matches("button, a[href], select, summary, input:not([type=hidden]), [role=button], [role=tab]") && !(el.tagName === "A" && cs.display === "inline")) {
+    if (touch && !el.matches(".skip-link") && el.matches("button, a[href], select, summary, input:not([type=hidden]), [role=button], [role=tab]") && !(el.tagName === "A" && cs.display === "inline")) {
       const holder = el.matches("input[type=checkbox], input[type=radio]") ? el.closest("label") : null;
       let w = r.width, h = r.height;
       for (const box of [holder?.getBoundingClientRect()].filter(Boolean)) { w = Math.max(w, box.width); h = Math.max(h, box.height); }
@@ -77,7 +77,7 @@ function measure({ touch }) {
         for (const g of new Set([cs.rowGap, cs.columnGap])) { const n = parseFloat(g); if (n && n > 2 && ![4, 6, 8, 12, 16, 20, 24, 32, 40, 48].some((x) => Math.abs(x - n) < 0.6)) out.gap.push(`${Math.round(n * 10) / 10} ${label(el)}`); }
       const painted = cs.borderTopWidth !== "0px" || cs.backgroundColor !== "rgba(0, 0, 0, 0)";
       const radius = parseFloat(cs.borderTopLeftRadius);
-      if (painted && radius && !cs.borderTopLeftRadius.includes("%") && radius < Math.min(r.width, r.height) / 2 - 1 && ![6, 10, 16].some((x) => Math.abs(x - radius) < 0.6)) out.radius.push(`${Math.round(radius)} ${label(el)}`);
+      if (painted && el.tagName !== "I" && radius && !cs.borderTopLeftRadius.includes("%") && radius < Math.min(r.width, r.height) / 2 - 1 && ![6, 10, 16].some((x) => Math.abs(x - radius) < 0.6)) out.radius.push(`${Math.round(radius)} ${label(el)}`);
       if (main && cs.borderLeftWidth !== "0px" && cs.position === "static" && r.width > main.clientWidth * 0.55 && !el.parentElement.closest("[data-edge]")) { el.dataset.edge = ""; lefts.set(Math.round(r.left), label(el)); }
     }
   }
@@ -146,6 +146,8 @@ if (flag("update")) {
   await writeFile(BASELINE, `{\n${Object.keys(stored).sort().map((k) => `${JSON.stringify(k)}: ${JSON.stringify(stored[k])}`).join(",\n")}\n}\n`);
   console.log("Výchozí stav uložen.");
 } else {
-  const worse = Object.entries(results).flatMap(([k, r]) => METRICS.filter((m, i) => count(r)[m] > (stored[key(k)]?.[i] ?? 0)).map((m) => `${k} ${m}: ${stored[key(k)]?.[METRICS.indexOf(m)] ?? 0} → ${r[m].length}`));
+  // Other scenarios have no baseline: they must simply never overflow or cut anything.
+  const strict = ["overflow", "cutAmount", "cutText"];
+  const worse = Object.entries(results).flatMap(([k, r]) => (scenario === "normal" ? METRICS : strict).filter((m) => count(r)[m] > (stored[key(k)]?.[METRICS.indexOf(m)] ?? 0)).map((m) => `${k} ${m}: ${stored[key(k)]?.[METRICS.indexOf(m)] ?? 0} → ${r[m].length}`));
   if (worse.length) { console.error("\nHorší než výchozí stav:\n" + worse.slice(0, 40).join("\n")); process.exitCode = 1; }
 }

@@ -1545,3 +1545,13 @@ select.pageSize {
 @media (max-width: 767px), (pointer: coarse) {
   .error button { min-height: 44px; white-space: normal; }
 }
+
+/* Touch: the number alone is 17 px tall; its hit area is a full 44 px. */
+@media (max-width: 1023px) {
+  .page .table .numberCell a { position: relative; }
+  .page .table .numberCell a::after { content: ""; position: absolute; inset: -14px 0; }
+  .page input[type="date"] { min-height: 44px; }
+}
+@media (max-width: 767px) {
+  .page .mobileMoneyIcon { display: none; }
+}

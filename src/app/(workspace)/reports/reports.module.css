@@ -1403,3 +1403,6 @@
 @media (max-width: 767px), (pointer: coarse) {
   .error button { min-height: 44px; white-space: normal; }
 }
+@media (max-width: 1023px) {
+  .page .metricsToggle, .page input[type="date"] { min-height: 44px; }
+}

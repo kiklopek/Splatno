@@ -249,3 +249,8 @@
   align-items: center;
   min-height: 44px;
 }
+@media (max-width: 1023px) {
+  .today a {
+    padding-block: 12px;
+  }
+}

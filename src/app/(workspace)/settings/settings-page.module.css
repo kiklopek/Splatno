@@ -532,3 +532,6 @@
   .formSection[aria-labelledby="company-identity-title"] .fieldsGrid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 12px; }
   .formSection[aria-labelledby="company-identity-title"] .fieldsGrid > :is(:first-child,:last-child) { grid-column: 1/-1; }
 }
+@media (max-width: 1023px) {
+  .jumpLinks a { min-width: 44px; }
+}

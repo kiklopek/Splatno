@@ -210,3 +210,10 @@ details.card > .bar > div {
   .root .scope { display: block; width: 100%; }
   .card > .bar:first-child > form { flex-wrap: nowrap; width: 100%; }
 }
+@media (max-width: 1023px) {
+  .card a:not(p a) {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}

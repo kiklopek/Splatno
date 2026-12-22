@@ -1703,3 +1703,12 @@
   .dialog .secondaryActions { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   .dialog .secondaryActions :global(.btn) { width: 100%; }
 }
+
+/* Touch sizes: a 44 px hit area for the small controls. */
+@media (max-width: 1023px) {
+  .saveDraft.saveDraft { min-height: 44px; }
+}
+@media (max-width: 1023px) {
+  .page a[href="/settings"][aria-label] { min-width: 44px; min-height: 44px; }
+  .previewHeading select { min-height: 44px; }
+}
