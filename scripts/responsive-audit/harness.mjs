@@ -105,7 +105,13 @@ export async function installNetwork(
           retry_after: 0,
         },
       });
-    if (p === "/api/onboarding/draft") json = { draft: null };
+    if (p === "/api/pilot/finance") {
+      const view = url.searchParams.get("view");
+      json = view ? (data.received[view] ?? []) : data.finance;
+    } else if (p === "/api/invoices/recurring")
+      json = url.searchParams.get("source") ? { source: data.recurrenceSource } : data.recurring;
+    else if (p === "/api/invoices/deposits") json = { deposits: [] };
+    else if (p === "/api/onboarding/draft") json = { draft: null };
     else if (p === "/api/payments/imports")
       json = { imports: [], can_manage: true };
     else if (p === "/api/payments/invoice-candidates")

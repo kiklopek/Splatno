@@ -92,6 +92,7 @@ export async function fixtures(sourceRoot, scenario = "normal") {
           overdue_amount: i < 3 ? r.amount : 0,
           overdue_count: i < 3 ? 1 : 0,
           invoice_count: i + 1,
+          balances: [{ currency: "CZK", total_invoiced: r.amount, outstanding: i === 0 ? r.amount : Math.max(0, r.amount - r.paid_amount), overdue_amount: i < 3 ? r.amount : 0 }],
           last_invoice_date: r.issue_date,
           reminder_policy_name: i % 2 ? "Standardní upomínky" : null,
         })),
@@ -230,7 +231,50 @@ export async function fixtures(sourceRoot, scenario = "normal") {
     through: NOW,
     next_cursor: null,
   };
+  // Pilot pages: finance, received and recurring invoices, history, daily check.
+  const long = stress ? "Mezinárodní dodavatelská společnost s velmi dlouhým obchodním názvem a.s." : "Ukázkový dodavatel s.r.o.";
+  const minor = stress ? 99999999999 : 1249000;
+  const cash = (id, direction, due, extra = {}) => ({ id, direction, name: long, number: `2026/10/${id}`, due, currency: "CZK", amount_minor: minor, kind: null, follow_on: null, revision: 1, ...extra });
+  const account = { account: "123456789/0100", currency: "CZK", reason: "Chybí výpis od 17. 10.", through: "2026-10-16", closingMinor: 48250000, current: false };
+  const finance = {
+    org: "audit-org", day: "2026-10-19", checkedAt: NOW, openings: { CZK: 48250000 }, payments: empty ? 0 : 3, review: empty ? 0 : 1, recurring: empty ? 0 : 2,
+    accounts: [empty ? { ...account, reason: "Výpis ověřen", current: true } : account], editable: !viewer,
+    items: empty ? [] : [cash("101", "in", "2026-10-10"), cash("102", "in", "2026-10-25", { kind: "promise", follow_on: "2026-10-28" }), cash("201", "out", "2026-10-19"), cash("202", "out", "2026-11-02")],
+  };
+  const bill = (i, extra = {}) => ({ id: `bill-${i}`, supplier: long, supplier_ico: "25596641", variable_symbol: `20261000${i}`, document_number: `2026/10/00${i}`, due_date: `2026-10-${10 + i}`, amount_minor: minor, paid_minor: 0, currency: "CZK", state: "open", revision: 1, ...extra });
+  const bills = empty ? [] : [bill(1), bill(2, { paid_minor: 400000 }), bill(3, { currency: "EUR" }), bill(4), bill(5)];
+  const received = {
+    bills: { rows: bills, total: bills.length },
+    outgoing: empty ? [] : [{ ...bill(4), entry_id: "entry-1", booked_on: "2026-10-18" }],
+    debits: { rows: [], total: 0 }, history: [],
+  };
+  const repeated = { id: "r1", source: { id: "i1", number: rows[0].invoice_number }, customer: rows[0].counterparty_name, currency: "CZK", total: rows[0].amount, interval_months: 1, next_on: "2026-10-18", due_days: 14, active: true, due: true, last_invoice_id: "i2" };
+  const recurring = { editable: !viewer, recurrences: empty ? [] : [repeated, { ...repeated, id: "r2", due: false, next_on: "2027-01-31", interval_months: 3 }, { ...repeated, id: "r3", due: false, active: false }] };
+  const recurrenceSource = { id: "i1", number: rows[0].invoice_number, customer: rows[0].counterparty_name, total: rows[0].amount, currency: "CZK", due_days: 14, next_on: "2026-11-19", interval_months: 1, exists: false };
+  const event = { day: "2026-10-12", invoice_id: "i1", number: rows[0].invoice_number, currency: "CZK", amount: null, detail: null, state: null, follow_on: null };
+  const history = {
+    name: rows[0].counterparty_name, ico: "25596641", email: "fakturace@example.invalid", currency: "", page: 1, total: empty ? 0 : 73, currencies: empty ? [] : ["CZK", "EUR"],
+    balances: empty ? [] : [{ currency: "CZK", total_invoiced: 184500, outstanding: rows[0].amount, overdue_amount: 24200 }, { currency: "EUR", total_invoiced: 900, outstanding: 0, overdue_amount: 0 }],
+    rows: empty ? [] : [
+      { ...event, key: "1", kind: "followup", state: "promise", detail: "Zaplatí po dokončení druhé etapy.", follow_on: "2026-10-30" },
+      { ...event, key: "2", kind: "reminder", detail: "overdue", state: "bounced" },
+      { ...event, key: "3", kind: "payment", amount: 24200, state: "manual" },
+      { ...event, key: "4", kind: "email", detail: "fakturace@example.invalid", state: "accepted" },
+      { ...event, key: "5", kind: "invoice", amount: rows[0].amount }],
+  };
+  const checked = {
+    page: 1, day: "2026-10-19", month: "2026-10", readOnly: viewer, usage: null, offer: null, setting: null,
+    data: {
+      accounts: [account], organization: "audit-org", name: supplier.name, mode: "off", admin: !viewer, ready: false, stale: !empty, payments: empty ? 0 : 3, review: empty ? 0 : 1, total: empty ? 0 : 3,
+      items: empty ? [] : rows.slice(0, 3).map((r, i) => ({
+        id: r.id, number: r.invoice_number, customer: r.counterparty_name, due: r.due_date, currency: "CZK", balance: r.amount, updated: NOW,
+        reason: i ? "Bez dohody" : "Příslib úhrady", events: i ? [] : [{ revision: 1, kind: "promise", follow_on: "2026-10-30", note: "Zaplatí do konce měsíce.", recorded_at: NOW }],
+        reminder: { preview: i === 1 ? "Dobrý den, připomínáme úhradu faktury." : null, blockers: i === 1 ? [] : ["Chybí aktuální výpis."], checkPayments: true },
+      })),
+    },
+  };
   return {
+    finance, received, recurring, recurrenceSource, history, today: checked,
     // Synthetic invitation for /pozvanka (fictional company, reserved domain).
     invitation: { status: "valid", email: "pozvany@example.invalid", role: "accounting", companyName: "Ukázková firma s.r.o.", companyLogo: null, expiresAt: "2026-10-26T12:00:00Z" },
     summary,
@@ -262,6 +306,7 @@ export async function fixtures(sourceRoot, scenario = "normal") {
       email: "demo@example.invalid",
       companyName: supplier.name,
       vatPayer: supplier.vat_payer,
+      pilot: true,
     },
   };
 }
