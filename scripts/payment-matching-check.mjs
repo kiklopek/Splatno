@@ -36,7 +36,7 @@ async function pageFor(width=1536,height=1024,scenario='normal',touch=false){
   return route.fulfill({json:path==='/api/search'?{results:[]}:{payments:[],invoices:[],total:0,imports:[],overdue:0,upcoming:0,recent:[]}});
  });
  await page.goto(`http://127.0.0.1:4347/invoices/payments?scenario=${scenario}`);
- if(!process.argv.includes('--upload-only')){await page.locator('input[type=file]').setInputFiles({name:'výpis_GPC_2025-10-07.gpc',mimeType:'text/plain',buffer:Buffer.from('synthetic fixture')});
+ if(!process.argv.includes('--upload-only')){await page.locator('.gpc-dropzone input[type=file]').setInputFiles({name:'výpis_GPC_2025-10-07.gpc',mimeType:'text/plain',buffer:Buffer.from('synthetic fixture')});
  await expect(page.locator('[data-payment-matching]')).toBeVisible();if(scenario!=='bank')await expect(page.locator('[data-payment-row="payment-1"]').getByRole('button',{name:'Potvrdit',exact:true})).toBeEnabled();
  }
  await page.evaluate(()=>document.fonts.ready);
@@ -47,7 +47,7 @@ try{
  if(process.argv.includes('--upload-only')){
   if(!process.argv.includes('--esko-only'))for(const [width,height] of [[320,568],[360,740],[375,812],[390,844],[430,932],[480,844],[600,900],[767,1024],[768,1024],[820,1024],[1024,768],[1280,800],[1440,900],[1920,1080]])await check('upload layout '+width,async()=>{
    const c=await pageFor(width,height);try{
-    await expect(c.page.locator('input[type=file]')).toHaveCount(1);
+    await expect(c.page.locator('.gpc-dropzone input[type=file]')).toHaveCount(1);
     expect(await c.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
     expect(c.requests.filter(r=>r.method==='POST')).toHaveLength(0);
     if(!process.argv.includes('--before-upload')){
@@ -64,9 +64,9 @@ try{
       await expect(info.getByText('Potvrdíte zaúčtování',{exact:true})).toBeVisible();
       await c.page.keyboard.press('Enter');await expect(info).not.toHaveAttribute('open');
      }else await expect(c.page.locator('.gpc-safety-card')).toBeVisible();
-     await c.page.locator('input[type=file]').focus();
+     await c.page.locator('.gpc-dropzone input[type=file]').focus();
      expect(await c.page.locator('.gpc-dropzone').evaluate(el=>getComputedStyle(el).outlineStyle)).toBe('solid');
-     await c.page.locator('input[type=file]').blur();
+     await c.page.locator('.gpc-dropzone input[type=file]').blur();
     }
     if(!process.argv.includes('--before-upload') && width<768){
      expect(await c.page.evaluate(()=>document.documentElement.scrollHeight)).toBeLessThanOrEqual(height+1);
@@ -101,13 +101,13 @@ try{
      return route.fallback();
     });
     const file={name:'NespravnyVelmiDlouhyNazevVypisu'.repeat(6)+'.gpc',mimeType:'text/plain',buffer:Buffer.from('malformed statement fixture')};
-    await c.page.locator('input[type=file]').setInputFiles(file);
+    await c.page.locator('.gpc-dropzone input[type=file]').setInputFiles(file);
     await expect(c.page.getByRole('alert')).toContainText('Soubor nevypadá');
-    await expect(c.page.locator('input[type=file]')).toHaveAttribute('aria-invalid','true');
+    await expect(c.page.locator('.gpc-dropzone input[type=file]')).toHaveAttribute('aria-invalid','true');
     await expect(c.page.locator('.payments-hero')).toBeVisible();
     expect(await c.page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
     await c.page.screenshot({path:resolve(output,`upload-error-${width}.png`),fullPage:true});
-    await c.page.locator('input[type=file]').setInputFiles(file);
+    await c.page.locator('.gpc-dropzone input[type=file]').setInputFiles(file);
     await expect(c.page.locator('[data-payment-matching]')).toBeVisible();
     expect(uploads).toBe(2);
     expect(c.requests.filter(r=>r.path.endsWith('/commit'))).toHaveLength(0);
