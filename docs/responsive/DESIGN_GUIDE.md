@@ -76,7 +76,7 @@ Pravidla:
 - Mezeru mezi sourozenci tvoří `gap` rodiče. Komponenta nemá vlastní vnější okraj.
 - Mezera uvnitř skupiny je menší než mezera mezi skupinami. Popisek patří blíž ke svému poli než k předchozímu.
 - Sousední karty mají stejný vnitřní okraj a stejnou horní hranu.
-- Levá hrana hlavičky, karet a tabulky je jedna svislá linie.
+- Levá hrana hlavičky, karet a tabulky je jedna svislá linie. Užší obsah, například formulář nastavení, se zarovnává vlevo, ne na střed.
 
 ### Zaoblení a okraje
 
@@ -94,7 +94,7 @@ Vnořený prvek má menší zaoblení než jeho rodič.
 | `--text-lg` | 16 | nadpis malé karty, pole na mobilu |
 | `--text-xl` | 20 | nadpis karty |
 | `--text-2xl` | 24 | souhrnná částka |
-| `--text-title` | 28 mobil, 32 tablet a malý desktop, 42 desktop, 48 velký | nadpis stránky |
+| `--text-title` | 28 mobil a tablet, 32 od 1024 px, na velkém displeji plynule do 36 | nadpis stránky |
 
 - **Minimum je 12 px.** Jediná výjimka je popisek v úzké navigaci, 11 px.
 - Pole na mobilu a tabletu má 16 px. Menší písmo způsobí, že iPhone při psaní přiblíží stránku.
@@ -291,3 +291,17 @@ Každá stránka řeší všechny:
 - Ukládání, párování a zaúčtování plateb se kvůli vzhledu nemění.
 - Pozadí aplikace, logo a Esko zůstávají. Plochá barva místo pozadí je chyba.
 - Seznam faktur nechává výchozích 25 řádků na stránku.
+
+---
+
+## Jak se návod hlídá
+
+| Příkaz | Co ověří |
+|---|---|
+| `node scripts/responsive-mockups/layout-check.mjs` | všechny stránky v osmi oknech: přetečení, uříznuté částky a texty, malé písmo, dotyk, mezery, zaoblení, levou hranu. Horší výsledek než uložený skončí chybou. |
+| `… --scenario=stress`, `empty`, `viewer` | dlouhé texty a velké částky, prázdný stav, role pouze pro čtení |
+| `… --nav=rail` | ručně sbalené menu |
+| `corepack pnpm lint:responsive` | nové hranice `@media` a hodnoty mezer, zaoblení a písma mimo řadu |
+| `node scripts/responsive-mockups/shot.mjs out.png /trasa 390,1470` | snímek jedné stránky |
+
+Po záměrném zlepšení ulož nový stav přepínačem `--update`. Přepínač zapíše cokoli, proto nejdřív porovnej čísla se starým stavem. Cestu k prohlížeči lze zadat v proměnné `PLAYWRIGHT_CHROMIUM`.

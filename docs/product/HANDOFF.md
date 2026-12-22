@@ -32,6 +32,12 @@ Cílem je jednoduchý finanční přehled pro majitele malé firmy, vlastní fak
 
 Známá omezení: importované zálohové faktury z PDF se stále berou jako běžné faktury. Export do POHODY zálohy a vyúčtování vynechá s uvedením důvodu. Daňovou správnost dokladů má před ostrým použitím potvrdit účetní. Průchod přihlášeným uživatelem proti Supabase po aplikaci migrací zbývá.
 
+### Jednotný design 22. 12. 2026
+
+Závazný je [DESIGN_GUIDE.md](../responsive/DESIGN_GUIDE.md): pět velikostí řešených společně, tokeny v `src/app/styles/tokens.css`, `PageHeader`, `ActionButton` (text, krátký text, ikona podle šířky řady) a menu, které se na desktopu dá ručně sbalit na ikony. Volba menu je v cookie `splatno-nav`. Starší pravidla responzivity návod nahrazuje.
+
+Měření `layout-check.mjs` na všech stránkách v osmi oknech nehlásí přetečení ani uříznutou částku. Totéž platí pro dlouhé texty, prázdný stav, roli viewer a sbalené menu. Kontroly běží v Chromiu nad syntetickými daty. Zbývá WebKit, skutečný telefon a průchod přihlášeným účtem. Beze změny zůstal veřejný web, tisk, PDF, API a databáze.
+
 ### Spuštění a kontrola
 
 Node.js 22+ a pnpm 10.12.4 přes Corepack. Přečti `AGENTS.md`, `CLAUDE.md` a příslušnou příručku v `node_modules/next/dist/docs/`. V čisté kopii spusť `corepack pnpm install --frozen-lockfile`. Přístupy do GitHubu, Supabase a testovací relace nejsou součástí předání.

@@ -2,7 +2,6 @@
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  max-width: 980px;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }

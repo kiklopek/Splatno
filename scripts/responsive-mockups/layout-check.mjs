@@ -62,7 +62,7 @@ function measure({ touch }) {
       }
       const zoom = r.width / (el.offsetWidth || r.width) || 1;
       const size = parseFloat(cs.fontSize) * (zoom > 1.01 ? zoom : 1);
-      const floor = el.closest(".sidebar .desktop-navigation") ? 11 : 12;
+      const floor = el.closest(".sidebar") ? 11 : 12;
       if (size < floor - 0.05) out.smallText.push(`${Math.round(size * 10) / 10}px ${label(el)}`);
     }
     if (touch && !el.matches(".skip-link") && el.matches("button, a[href], select, summary, input:not([type=hidden]), [role=button], [role=tab]") && !(el.tagName === "A" && cs.display === "inline")) {

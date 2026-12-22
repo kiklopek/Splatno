@@ -30,7 +30,7 @@ li[data-unread] .row { background: #fcfefd; }
 .skeleton i { grid-row: span 2; border-radius: 50%; height: 40px; background: #eef2ef; }
 .skeleton span { background: #eef2ef; border-radius: 4px; height: 12px; }
 .skeleton span:last-child { width: 85%; }
-.history { max-width: 1000px; width: 100%; margin-inline: auto; min-width: 0; color: #172820; }
+.history { max-width: none; width: 100%; margin-inline: 0; min-width: 0; color: #172820; }
 .heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin: 12px 0 24px; }
 .heading h1 { margin: 0 0 8px; font-size: 32px; }
 .heading p { margin: 0; color: #6c7c71; }
