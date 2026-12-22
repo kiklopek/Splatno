@@ -42,11 +42,11 @@
   max-width: 100%;
   min-height: 76px;
   margin-left: auto;
-  gap: 14px;
+  gap: 12px;
   padding: 18px 24px;
   background: rgb(255 255 255 / 85%);
   border: 1px solid #e7ece8;
-  border-radius: 14px;
+  border-radius: 16px;
 }
 .summaryIcon {
   width: 26px;
@@ -79,7 +79,7 @@
   min-width: 0;
   background: #fff;
   border: 1px solid #e7ece8;
-  border-radius: 14px;
+  border-radius: 16px;
 }
 .filters {
   padding: 18px 18px 21px;
@@ -91,12 +91,12 @@
     minmax(135px, 156px) minmax(150px, 168px) minmax(0, 220px)
     minmax(0, 220px) minmax(max-content, 1fr);
   align-items: end;
-  gap: 14px 16px;
+  gap: 12px 16px;
 }
 .filters label {
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
   font-size: 12px;
   color: #34434e;
@@ -108,7 +108,7 @@
   min-height: 42px;
   padding: 9px 12px;
   border: 1px solid #dde5df;
-  border-radius: 9px;
+  border-radius: 10px;
   background: #fff;
   color: #17251e;
   font: inherit;
@@ -133,7 +133,7 @@ select.pageSize {
   max-width: 220px;
   display: flex;
   flex-direction: column;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
 }
 .range > span {
@@ -144,9 +144,9 @@ select.pageSize {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   border: 1px solid #dde5df;
-  border-radius: 9px;
+  border-radius: 10px;
   padding: 0 6px;
 }
 /* Keep the date text and calendar centered independently of native baseline styling. */
@@ -278,7 +278,7 @@ select.pageSize {
 .advanced {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 14px;
+  gap: 12px;
   border-top: 1px solid #edf0ed;
   margin-top: 18px;
   padding-top: 18px;
@@ -301,7 +301,7 @@ select.pageSize {
 .activeFilters span {
   background: #eaf3ed;
   color: #17613f;
-  border-radius: 5px;
+  border-radius: 6px;
   padding: 5px 8px;
   overflow-wrap: anywhere;
 }
@@ -357,7 +357,7 @@ select.pageSize {
   height: 44px;
   padding: 10px 10px;
   text-align: left;
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
   color: #6f7c87;
   background: #f8faf8;
@@ -450,7 +450,7 @@ select.pageSize {
   font-size: 12px;
   line-height: 1.4;
   padding: 4px 8px;
-  border-radius: 7px;
+  border-radius: 6px;
   color: #c36a19;
   background: #fff3e8;
 }
@@ -479,7 +479,7 @@ select.pageSize {
   display: grid;
   grid-template-columns: max-content minmax(26px, 1fr) 35px;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   font-variant-numeric: tabular-nums;
 }
 .paidInfo > span:first-child {
@@ -529,7 +529,7 @@ select.pageSize {
   padding: 8px;
   background: #fff;
   border: 1px solid #dde5df;
-  border-radius: 12px;
+  border-radius: 10px;
   box-shadow: 0 8px 32px #163c2426;
 }
 .rowMenu :is(a, button) {
@@ -562,7 +562,7 @@ select.pageSize {
 .paginationControls {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   flex-shrink: 0;
 }
 .pageSize {
@@ -572,7 +572,7 @@ select.pageSize {
   font: inherit;
   padding: 9px 12px;
   border: 1px solid #e0e6e2;
-  border-radius: 8px;
+  border-radius: 10px;
   margin-right: 8px;
   color: #35463e;
   background: #fff;
@@ -584,7 +584,7 @@ select.pageSize {
   min-height: 38px;
   padding: 6px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: 6px;
   background: transparent;
   color: #3f5350;
   cursor: pointer;
@@ -679,7 +679,7 @@ select.pageSize {
 .skeleton > div {
   display: grid;
   grid-template-columns: 1fr 1.5fr 1fr 1fr 1fr;
-  gap: 26px;
+  gap: 24px;
   align-items: center;
   height: 63px;
   border-bottom: 1px solid #edf0ed;
@@ -687,7 +687,7 @@ select.pageSize {
 .skeleton i {
   display: block;
   height: 15px;
-  border-radius: 5px;
+  border-radius: 6px;
   background: #edf2ef;
 }
 .mobileLabel {
@@ -762,7 +762,7 @@ select.pageSize {
   .summary { min-height: 72px; }
   .disclosure > :global(.mobile-disclosure-toggle) {
     border: 0;
-    border-radius: 14px 14px 0 0;
+    border-radius: 16px 16px 0 0;
     background: white;
     min-height: 48px;
     font-size: 14px;
@@ -771,7 +771,7 @@ select.pageSize {
   .filterGrid,
   .advanced {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px 12px;
+    gap: 12px 12px;
   }
   .range {
     grid-column: 1/-1;
@@ -828,7 +828,7 @@ select.pageSize {
   .table tbody tr {
     display: grid;
     grid-template-columns: 18px minmax(0, 1fr) 32px;
-    gap: 8px 10px;
+    gap: 8px 8px;
     padding: 18px 0;
     border-bottom: 1px solid #e7ece8;
   }
@@ -866,7 +866,7 @@ select.pageSize {
     font-size: 12px;
   }
   .numberCell small {
-    font-size: 11px;
+    font-size: 12px;
     margin-top: 0;
   }
   .amountCell {
@@ -880,7 +880,7 @@ select.pageSize {
     font-size: 12px;
   }
   .dueCell small {
-    font-size: 11px;
+    font-size: 12px;
   }
   .statusCell {
     grid-column: 2/4;
@@ -898,7 +898,7 @@ select.pageSize {
     display: block;
     margin-bottom: 3px;
     color: #788593;
-    font-size: 11px;
+    font-size: 12px;
   }
   .paidInfo {
     grid-template-columns: max-content minmax(25px, 1fr) 36px;
@@ -1036,7 +1036,7 @@ select.pageSize {
   .page .table { border-radius:16px; }
   .page .table tbody { padding:0; }
   .page .table thead, .page .table colgroup { display:none; }
-  .page .table tr { display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-areas:"selection customer actions" "selection number actions" ". amount amount" ". due status" ". paid paid";gap:2px 8px;min-height:108px;margin:0 0 8px;padding:10px;border:1px solid #e5ece7;border-radius:12px;background:#fff;cursor:pointer; }
+  .page .table tr { display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-areas:"selection customer actions" "selection number actions" ". amount amount" ". due status" ". paid paid";gap:2px 8px;min-height:108px;margin:0 0 8px;padding:10px;border:1px solid #e5ece7;border-radius:10px;background:#fff;cursor:pointer; }
   .page .table td { display:block;min-width:0;width:auto;max-width:100%;height:auto;padding:0;border:0;text-align:left;background:transparent; }
   .page .table td::before { display:none; }
   .page .table .selectionCell { grid-area:selection;position:relative;align-self:start;width:44px;height:44px; }
@@ -1051,11 +1051,11 @@ select.pageSize {
   .page .table .numberCell { grid-area:number;color:#6e7d84;font-size:12px;line-height:1.4; }
   .page .table .numberCell a { display:block;white-space:normal;overflow-wrap:anywhere;color:inherit;font-size:12px;font-weight:400; }
   .page .table .amountCell { grid-area:amount;padding-top:3px; }
-  .page .table .amountCell strong { display:block;font-size:17px;line-height:1.45; }
+  .page .table .amountCell strong { display:block;font-size:16px;line-height:1.45; }
   .page .table .dueCell { grid-area:due;align-self:center;font-size:12px;color:#6c7b82; }
   .page .table .dueCell small { display:none; }
   .page .table .statusCell { grid-area:status;justify-self:end;align-self:center; }
-  .page .table .badge { max-width:100%;padding:4px 6px;font-size:11px;white-space:normal;line-height:1.35; }
+  .page .table .badge { max-width:100%;padding:4px 6px;font-size:12px;white-space:normal;line-height:1.35; }
   .page .table .actionsCell { grid-area:actions;justify-self:end;align-self:start; }
   .page .moreButton { width:44px;height:44px; }
   .page .table .paidCell { display:none;grid-area:paid;padding-top:5px;font-size:12px; }
@@ -1073,21 +1073,21 @@ select.pageSize {
   .page .pageHeader { align-items:center;gap:8px;margin:0 0 4px;padding:0; }
   .pageHeader > div > p, .pageHeader .subtitle { display:none; }
   .page .pageHeader h1 { margin:0;font-size:24px;line-height:1.25; }
-  .page .summary { min-height:0;padding:8px 10px;border-radius:9px; }
+  .page .summary { min-height:0;padding:8px 10px;border-radius:10px; }
   .summaryIcon { display:none; }
   .page .summary strong { font-size:14px; }
-  .page .pagination { display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:12px 0 4px;font-size:12px; }
+  .page .pagination { display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 0 4px;font-size:12px; }
   .paginationControls { display:flex;justify-content:center;flex-wrap:wrap;gap:4px; }
   .page .pagination :is(button,select) { min-width:44px;min-height:44px;font-size:14px; }
   .page .pagination .pageSize { width:auto; }
   .page .filters { padding:0;background:transparent; }
-  .page .filterGrid, .page .advanced { display:grid;grid-template-columns:minmax(0,1fr);gap:14px; }
+  .page .filterGrid, .page .advanced { display:grid;grid-template-columns:minmax(0,1fr);gap:12px; }
   .page .filterGrid input, .page .filterGrid select, .page .advanced input, .page .advanced select { font-size:16px;min-height:44px; }
   .page .filterActions { justify-content:space-between; }
 }
 @media screen and (max-width:767px) {
   .page .pageHeader { flex-direction:row;justify-content:space-between; }
-  .page .pageHeader h1 { font-size:22px; }
+  .page .pageHeader h1 { font-size:24px; }
   .page .summary { width:auto;flex:0 1 auto;max-width:48%; }
 }
 
@@ -1100,9 +1100,9 @@ select.pageSize {
     min-height: 38px;
     margin-left: auto;
     justify-content: flex-start;
-    gap: 7px;
+    gap: 8px;
     padding: 7px 10px;
-    border-radius: 9px;
+    border-radius: 10px;
   }
   .mobileMoneyIcon {
     display: grid;
@@ -1113,13 +1113,13 @@ select.pageSize {
     color: #17613f;
   }
   .mobileMoneyIcon svg { width: 20px; height: 20px; }
-  .page .summaryAmounts { container-type: normal; flex: 0 1 auto; width: auto; gap: 3px; }
+  .page .summaryAmounts { container-type: normal; flex: 0 1 auto; width: auto; gap: 4px; }
   .page .summary strong { font-size: clamp(13px, 3.7vw, 15px); line-height: 1.4; }
 
   .filters .range { max-width: none; width: 100%; }
   .filters .dateRange {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
+    gap: 8px;
     border: 0;
     padding: 0;
     min-width: 0;
@@ -1128,7 +1128,7 @@ select.pageSize {
   .filters .dateInput {
     height: 48px;
     border: 1px solid #dde5df;
-    border-radius: 9px;
+    border-radius: 10px;
     background: #fff;
   }
   .filters .dateInput::before {
@@ -1315,7 +1315,7 @@ select.pageSize {
     font-size: inherit;
   }
   .table th {
-    font-size: calc(11px + var(--list-grow) / 960);
+    font-size: calc(12px + var(--list-grow) / 960);
   }
   .table small {
     font-size: calc(12px + var(--list-grow) * 2 / 960);
@@ -1365,7 +1365,7 @@ select.pageSize {
     overflow: hidden;
     background: #fff;
     border: 1px solid #e7ece8;
-    border-radius: 14px;
+    border-radius: 16px;
     font-size: 15px;
   }
   .table tbody tr[data-selected] {
@@ -1409,10 +1409,10 @@ select.pageSize {
 }
 .detailAmount {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   margin: 22px 0;
   padding: 18px;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #f6f9f6;
 }
 .detailAmount strong {
@@ -1445,7 +1445,7 @@ select.pageSize {
 }
 .detailFacts dd {
   display: grid;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
   margin: 0;
   color: #17251e;
@@ -1461,7 +1461,7 @@ select.pageSize {
 }
 .detailActions {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   padding: 16px 24px 20px;
   border-top: 1px solid #edf0ed;
   background: #fff;

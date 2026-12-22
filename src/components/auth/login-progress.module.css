@@ -55,7 +55,7 @@
 .description {
   margin: 14px 0 0;
   color: #748192;
-  font-size: 19px;
+  font-size: 20px;
   line-height: 1.5;
 }
 .steps {
@@ -70,7 +70,7 @@
   position: relative;
   display: flex;
   align-items: center;
-  gap: 22px;
+  gap: 20px;
   min-height: 56px;
   color: #748192;
   font-size: 18px;
@@ -147,14 +147,14 @@
 .error {
   display: flex;
   align-items: flex-start;
-  gap: 22px;
+  gap: 20px;
   width: 100%;
   max-width: 600px;
   min-height: 120px;
   margin-top: 26px;
   padding: 22px 28px;
   border: 1px solid #fce9eb;
-  border-radius: 12px;
+  border-radius: 10px;
   background: #fff2f3;
   text-align: left;
 }
@@ -182,7 +182,7 @@
 .error p {
   margin: 4px 0 0;
   color: #748192;
-  font-size: 17px;
+  font-size: 16px;
   line-height: 1.5;
 }
 .actions {
@@ -199,7 +199,7 @@
   min-height: 58px;
   padding: 12px 18px;
   border: 1px solid #c7cfd3;
-  border-radius: 8px;
+  border-radius: 10px;
   font: inherit;
   font-size: 18px;
   font-weight: 600;
@@ -248,7 +248,7 @@
   }
   .logo {
     font-size: 29px;
-    gap: 9px;
+    gap: 8px;
   }
   .logo svg {
     height: 32px;
@@ -275,7 +275,7 @@
   }
   .steps li {
     font-size: 14px;
-    gap: 14px;
+    gap: 12px;
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -301,7 +301,7 @@
     min-height: 0;
   }
   .error strong {
-    font-size: 17px;
+    font-size: 16px;
   }
   .error p {
     font-size: 15px;

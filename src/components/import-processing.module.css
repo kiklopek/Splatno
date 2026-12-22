@@ -1,17 +1,17 @@
 .card { position: relative; width: 100%; min-width: 0; box-sizing: border-box; padding: 24px clamp(16px, 3vw, 32px); border: 1px solid #e7ece8; border-radius: 16px; background: #ffffffed; color: #0c171d; }
 .heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; margin-bottom: 14px; }
-.heading h2 { margin: 0; color: #17251f; font: inherit; font-size: clamp(17px, 1.4vw, 20px); font-weight: 650; line-height: 1.3; letter-spacing: -.02em; }
-.stop { min-height: 36px; padding: 6px 10px; border: 1px solid #dce5df; border-radius: 8px; background: transparent; color: #617080; font: inherit; font-size: 12px; cursor: pointer; }
+.heading h2 { margin: 0; color: #17251f; font: inherit; font-size: clamp(16px, 1.4vw, 20px); font-weight: 650; line-height: 1.3; letter-spacing: -.02em; }
+.stop { min-height: 36px; padding: 6px 10px; border: 1px solid #dce5df; border-radius: 10px; background: transparent; color: #617080; font: inherit; font-size: 12px; cursor: pointer; }
 .stop:hover { background: #edf6f0; color: #17613f; }
 .content { width: min(100%, 736px); margin-inline: auto; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-.progressRow { display: flex; align-items: center; gap: 14px; margin-top: 0; }
-.progress { flex: 1; min-width: 0; height: 10px; overflow: hidden; border-radius: 20px; background: #edf0ef; }
+.progressRow { display: flex; align-items: center; gap: 12px; margin-top: 0; }
+.progress { flex: 1; min-width: 0; height: 10px; overflow: hidden; border-radius: 16px; background: #edf0ef; }
 .progress > span { display: block; width: 38%; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #2b9663, #208454); animation: processingSweep 1.8s ease-in-out infinite; }
 @keyframes processingSweep { from { transform: translateX(-105%); } to { transform: translateX(365%); } }
 .count { flex: none; color: #57695f; font-size: 12px; font-variant-numeric: tabular-nums; }
 .stages { list-style: none; padding: 0; margin: 18px 0 12px; }
-.stages li { position: relative; display: flex; align-items: flex-start; gap: 14px; padding-bottom: 16px; color: #44515a; min-height: 49px; }
+.stages li { position: relative; display: flex; align-items: flex-start; gap: 12px; padding-bottom: 16px; color: #44515a; min-height: 49px; }
 .stages li:last-child { padding-bottom: 0; }
 .stages li:not(:last-child)::before { content: ""; position: absolute; top: 25px; left: 13px; bottom: -1px; width: 2px; background: #e5ebe7; }
 .stages li.done::before { background: #a9d5bc; }
@@ -27,7 +27,7 @@
 .done strong { color: #17251f; }
 .stages p { margin: 2px 0 0; color: #57695f; font-size: 13px; line-height: 1.5; }
 .stages small { margin-left: auto; padding-top: 5px; color: #57695f; font-size: 12px; white-space: nowrap; }
-.notice { display: flex; align-items: center; gap: 14px; margin: 0; padding: 14px 20px; border-radius: 9px; background: #eff7f2; color: #315d48; font-size: 12px; line-height: 1.5; }
+.notice { display: flex; align-items: center; gap: 12px; margin: 0; padding: 14px 20px; border-radius: 10px; background: #eff7f2; color: #315d48; font-size: 12px; line-height: 1.5; }
 .notice > span { flex: none; display: grid; place-items: center; width: 18px; height: 18px; border: 1.8px solid #23734d; border-radius: 50%; color: #23734d; font-size: 12px; font-weight: 700; }
 .stopNote { text-align: center; margin: 9px 0 0; color: #57695f; font-size: 12px; line-height: 1.5; }
 .card :focus-visible { outline: 2px solid #278955; outline-offset: 3px; }
@@ -38,11 +38,11 @@
   .progress { flex-basis: 100%; }
   .count { margin-left: auto; }
   .stages { padding: 0; }
-  .stages li { gap: 13px; }
+  .stages li { gap: 12px; }
   .stages strong { font-size: 13px; }
   .stages p { font-size: 12px; }
   .stages small { display: none; }
-  .notice { padding: 12px; gap: 10px; font-size: 12px; }
+  .notice { padding: 12px; gap: 8px; font-size: 12px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .progress > span, .active .stageIcon::after { animation: none; }

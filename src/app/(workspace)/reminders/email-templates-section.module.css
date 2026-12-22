@@ -25,7 +25,7 @@
   min-height: 40px;
   padding: 8px 10px;
   border: 1px solid transparent;
-  border-radius: 7px;
+  border-radius: 6px;
   background: transparent;
   color: var(--muted);
   font: inherit;
@@ -81,7 +81,7 @@
 
 .editor {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -130,7 +130,7 @@
   min-width: 0;
   box-sizing: border-box;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: 10px;
   padding: 10px 12px;
   background: #fff;
   color: var(--ink);
@@ -221,7 +221,7 @@
 .note {
   margin: 0;
   padding: 10px 12px;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #f4f6f3;
   color: var(--muted);
   font-size: 12px;
@@ -294,7 +294,7 @@
 
 .preview {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   min-width: 0;
   padding: 14px;
   border: 1px solid var(--line);
@@ -304,7 +304,7 @@
 
 .previewMeta {
   display: grid;
-  gap: 3px;
+  gap: 4px;
   min-width: 0;
 }
 
@@ -316,7 +316,7 @@
 
 .previewEyebrow {
   color: var(--muted);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -333,7 +333,7 @@
   margin: 0;
   padding: 10px 12px;
   border: 1px solid #ecd5a6;
-  border-radius: 8px;
+  border-radius: 10px;
   background: #fff8e7;
   color: #6d4c12;
   font-size: 12px;
@@ -350,7 +350,7 @@
   width: 100%;
   min-width: 0;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 10px;
   background: #f2f4f1;
 }
 
@@ -370,7 +370,7 @@
   .viewSwitch button {
     min-height: 40px;
     border: 1px solid transparent;
-    border-radius: 7px;
+    border-radius: 6px;
     background: transparent;
     color: var(--muted);
     font: inherit;

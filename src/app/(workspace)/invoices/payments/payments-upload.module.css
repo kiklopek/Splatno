@@ -27,50 +27,50 @@
 .page.page :global(.payments-hero) {
   display: flex; min-height: 0; align-items: center; max-width: none; margin: 0 0 22px; padding: 4px 0 22px;
   border: 0; border-bottom: 1px solid #dce4de; border-radius: 0;
-  background: none; box-shadow: none; gap: 28px;
+  background: none; box-shadow: none; gap: 24px;
 }
 .page.page :global(.payments-hero)::before,
 .page.page :global(.payments-hero)::after { display: none; }
 .page.page :global(.payments-hero-copy) { max-width: 720px; }
-.page.page :global(.payments-hero-copy > p) { font-size: 11px; letter-spacing: 1.8px; color: #387359; margin: 0 0 12px; }
+.page.page :global(.payments-hero-copy > p) { font-size: 12px; letter-spacing: 1.8px; color: #387359; margin: 0 0 12px; }
 .page.page :global(.payments-hero-copy h1) { font-size: clamp(28px, calc(2.7 * 1vw), 42px); line-height: 1.15; letter-spacing: -1.3px; color: var(--upload-ink); margin: 0 0 14px; }
 .page.page :global(.payments-hero-copy > span) { font-size: 14px; line-height: 1.7; color: var(--upload-muted); }
 .page.page :global(.payments-hero-side) { flex: 0 1 310px; width: auto; }
-.page.page :global(.payments-switch-archive) { min-height: 80px; padding: 17px; background: #fff; border: 1px solid #dce4de; border-radius: 14px; color: var(--upload-ink); box-shadow: none; }
+.page.page :global(.payments-switch-archive) { min-height: 80px; padding: 17px; background: #fff; border: 1px solid #dce4de; border-radius: 16px; color: var(--upload-ink); box-shadow: none; }
 .page.page :global(.payments-switch-archive:hover) { border-color: #79a38b; background: #f2f7f3; }
-.page.page :global(.payments-switch-icon) { width: 42px; height: 42px; background: #edf4ef; color: #286348; border-radius: 12px; box-shadow: none; }
+.page.page :global(.payments-switch-icon) { width: 42px; height: 42px; background: #edf4ef; color: #286348; border-radius: 10px; box-shadow: none; }
 .page.page :global(.payments-switch-copy strong) { font-size: 14px; }
-.page.page :global(.payments-switch-copy small) { font-size: 11px; line-height: 1.5; color: var(--upload-muted); }
+.page.page :global(.payments-switch-copy small) { font-size: 12px; line-height: 1.5; color: var(--upload-muted); }
 .page.page :global(.payments-switch-arrow) { background: none; color: #286348; }
-.page.page :global(.gpc-panel) { border: 1px solid #dce4de; border-radius: 20px; background: #fff; box-shadow: 0 8px 32px #163b2b05; overflow: clip; }
+.page.page :global(.gpc-panel) { border: 1px solid #dce4de; border-radius: 16px; background: #fff; box-shadow: 0 8px 32px #163b2b05; overflow: clip; }
 .page.page :global(.gpc-intro-grid) { grid-template-columns: minmax(0, 1.65fr) minmax(285px, 1fr); gap: 0; }
 .page.page :global(.gpc-upload-column) { padding: 26px; }
-.page.page :global(.gpc-title-row) { gap: 14px; }
-.page.page :global(.payments-section-number) { width: 42px; height: 42px; border-radius: 12px; background: #edf4ef; color: #286348; font-size: 13px; box-shadow: none; }
-.page.page :global(.gpc-eyebrow) { font-size: 10px; letter-spacing: 1.5px; color: #65756d; }
+.page.page :global(.gpc-title-row) { gap: 12px; }
+.page.page :global(.payments-section-number) { width: 42px; height: 42px; border-radius: 10px; background: #edf4ef; color: #286348; font-size: 13px; box-shadow: none; }
+.page.page :global(.gpc-eyebrow) { font-size: 12px; letter-spacing: 1.5px; color: #65756d; }
 .page.page :global(.gpc-upload-column h2) { font-size: 24px; color: var(--upload-ink); letter-spacing: -.6px; margin-top: 5px; }
 .page.page :global(.gpc-lead) { font-size: 13px; line-height: 1.7; color: var(--upload-muted); margin: 18px 0 24px; max-width: 550px; }
 .page.page :global(.gpc-dropzone) { min-height: 240px; padding: 22px 20px; border: 1.5px dashed #a4bfaf; border-radius: 16px; background: #f6f9f6; transform: none; }
 .page.page :global(.gpc-dropzone:hover) { background: #edf5ef; border-color: #286348; transform: none; }
 .page.page :global(.gpc-dropzone:focus-within) { outline: 3px solid #74a889; outline-offset: 4px; }
 .page.page :global(.gpc-dropzone:has(input:disabled)) { cursor: not-allowed; opacity: .65; }
-.page.page :global(.gpc-dropzone-icon) { width: 60px; height: 60px; border-radius: 18px; background: #e5efe7; box-shadow: none; margin-bottom: 18px; }
+.page.page :global(.gpc-dropzone-icon) { width: 60px; height: 60px; border-radius: 16px; background: #e5efe7; box-shadow: none; margin-bottom: 18px; }
 .page.page :global(.gpc-dropzone-icon svg) { width: 27px; }
 .page.page :global(.gpc-dropzone > strong) { font-size: 18px; color: var(--upload-ink); }
 .page.page :global(.gpc-dropzone > small) { font-size: 12px; margin-top: 8px; }
-.page.page :global(.gpc-select-file) { display: flex; align-items: center; gap: 20px; margin-top: 22px; padding: 12px 20px; border-radius: 9px; background: #235c42; color: white; font-size: 13px; font-weight: 650; }
+.page.page :global(.gpc-select-file) { display: flex; align-items: center; gap: 20px; margin-top: 22px; padding: 12px 20px; border-radius: 10px; background: #235c42; color: white; font-size: 13px; font-weight: 650; }
 .page.page :global(.gpc-select-file svg) { width: 17px; height: 17px; }
-.page.page :global(.gpc-file-formats) { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 7px; margin-top: 18px; }
-.page.page :global(.gpc-file-formats > span) { border: 1px solid #dae4dd; padding: 3px 7px; border-radius: 5px; font-size: 10px; font-weight: 700; color: #526a5b; background: white; }
-.page.page :global(.gpc-file-formats small) { margin: 0 0 0 5px; font-size: 11px; }
-.page.page :global(.gpc-upload-note) { display: flex; align-items: flex-start; gap: 9px; margin-top: 17px; color: var(--upload-muted); font-size: 11px; line-height: 1.6; }
+.page.page :global(.gpc-file-formats) { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 18px; }
+.page.page :global(.gpc-file-formats > span) { border: 1px solid #dae4dd; padding: 3px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; color: #526a5b; background: white; }
+.page.page :global(.gpc-file-formats small) { margin: 0 0 0 5px; font-size: 12px; }
+.page.page :global(.gpc-upload-note) { display: flex; align-items: flex-start; gap: 8px; margin-top: 17px; color: var(--upload-muted); font-size: 12px; line-height: 1.6; }
 .page.page :global(.gpc-upload-note svg) { flex: 0 0 16px; width: 16px; height: 16px; margin-top: 1px; color: #387359; }
-.page.page :global(.gpc-safety-card) { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-content: start; column-gap: 14px; border-radius: 0; padding: 34px 30px; background: #f1f5f1; border-left: 1px solid #e0e8e1; color: var(--upload-ink); }
-.page.page :global(.gpc-safety-icon) { width: 44px; height: 44px; border-radius: 13px; background: #e0ebe2; color: #286348; box-shadow: none; }
-.page.page :global(.gpc-safety-card h3) { font-size: 22px; line-height: 1.3; align-self: center; margin: 0; letter-spacing: -.5px; }
-.page.page :global(.gpc-safety-card ol) { grid-column: 1 / -1; margin-top: 28px; gap: 25px; }
+.page.page :global(.gpc-safety-card) { display: grid; grid-template-columns: 44px minmax(0, 1fr); align-content: start; column-gap: 12px; border-radius: 0; padding: 34px 30px; background: #f1f5f1; border-left: 1px solid #e0e8e1; color: var(--upload-ink); }
+.page.page :global(.gpc-safety-icon) { width: 44px; height: 44px; border-radius: 10px; background: #e0ebe2; color: #286348; box-shadow: none; }
+.page.page :global(.gpc-safety-card h3) { font-size: 24px; line-height: 1.3; align-self: center; margin: 0; letter-spacing: -.5px; }
+.page.page :global(.gpc-safety-card ol) { grid-column: 1 / -1; margin-top: 28px; gap: 24px; }
 .page.page :global(.gpc-safety-card li) { padding-left: 38px; }
-.page.page :global(.gpc-safety-card li)::before { width: 25px; height: 25px; border-color: #c6d7cb; color: #286348; font-size: 11px; background: #fff; }
+.page.page :global(.gpc-safety-card li)::before { width: 25px; height: 25px; border-color: #c6d7cb; color: #286348; font-size: 12px; background: #fff; }
 .page.page :global(.gpc-safety-card li strong) { font-size: 13px; }
 .page.page :global(.gpc-safety-card li span) { font-size: 12px; line-height: 1.7; color: var(--upload-muted); margin-top: 6px; }
 @media (max-width: 1100px) {
@@ -93,13 +93,13 @@
   .page.page :global(.payments-switch-archive) { width: 100%; }
   .page.page :global(.payments-hero-copy h1) { letter-spacing: -.8px; }
   .page.page :global(.gpc-upload-column), .page.page :global(.gpc-safety-card) { padding: 18px; }
-  .page.page :global(.gpc-upload-column h2) { font-size: 19px; }
-  .page.page :global(.gpc-title-row) { gap: 10px; }
+  .page.page :global(.gpc-upload-column h2) { font-size: 20px; }
+  .page.page :global(.gpc-title-row) { gap: 8px; }
   .page.page :global(.gpc-lead) { margin: 12px 0 16px; font-size: 12px; }
   .page.page :global(.gpc-dropzone) { min-height: 190px; padding: 16px 12px; }
   .page.page :global(.gpc-dropzone > strong) { display: none; }
   .page.page :global(.gpc-dropzone-icon) { width: 40px; height: 40px; margin-bottom: 8px; }
-  .page.page :global(.gpc-select-file) { gap: 10px; padding: 12px; margin-top: 12px; font-size: 12px; }
+  .page.page :global(.gpc-select-file) { gap: 8px; padding: 12px; margin-top: 12px; font-size: 12px; }
   .page.page :global(.gpc-file-formats) { margin-top: 12px; }
   .page.page :global(.gpc-file-formats small) { display: none; }
   .page.page :global(.gpc-upload-note) { margin-top: 12px; }
@@ -123,7 +123,7 @@
   .page.page :global(.gpc-upload-column) { display: flex; flex-direction: column; padding: clamp(28px, calc(2.4 * 1vw), 40px); }
   .page.page :global(.gpc-dropzone) { flex: 1; min-height: 240px; }
   .page.page :global(.gpc-safety-card) { padding: clamp(28px, calc(2.4 * 1vw), 40px); align-content: center; }
-  .page.page :global(.gpc-safety-card ol) { gap: clamp(25px, calc(3.5 * 1dvh), 40px); }
+  .page.page :global(.gpc-safety-card ol) { gap: clamp(24px, calc(3.5 * 1dvh), 40px); }
 }
 
 @media (min-width: 1024px) and (max-width: 1180px) {
@@ -141,7 +141,7 @@
   .page.page :global(.gpc-select-file) { margin-top: 16px; }
   .page.page :global(.gpc-file-formats) { margin-top: 12px; }
   .page.page :global(.gpc-upload-note) { margin-top: 12px; }
-  .page.page :global(.gpc-safety-card ol) { margin-top: 20px; gap: 18px; }
+  .page.page :global(.gpc-safety-card ol) { margin-top: 20px; gap: 16px; }
   .page.page :global(.gpc-safety-card li span) { line-height: 1.5; }
 }
 
@@ -151,8 +151,8 @@
   .page.page :global(.gpc-dropzone-icon) { width: 36px; height: 36px; margin-bottom: 8px; }
   .page.page :global(.gpc-select-file) { margin-top: 12px; padding: 10px 18px; }
   .page.page :global(.gpc-file-formats) { margin-top: 8px; }
-  .page.page :global(.gpc-safety-card li span) { font-size: 11px; }
-  .page.page :global(.gpc-safety-card ol) { gap: 14px; }
+  .page.page :global(.gpc-safety-card li span) { font-size: 12px; }
+  .page.page :global(.gpc-safety-card ol) { gap: 12px; }
 }
 
 /* Stronger contrast for the primary action and the matching guidance. */
@@ -190,7 +190,7 @@
   .page.page :global(.payments-hero) { flex-direction: row; align-items: flex-start; gap: 16px; }
   .page.page :global(.payments-hero-copy) { flex: 1; min-width: 0; }
   .page.page :global(.payments-hero-side) { flex: none; width: auto; }
-  .page.page :global(.payments-switch-archive) { min-height: 44px; padding: 10px 12px; border-radius: 9px; gap: 10px; grid-template-columns: minmax(0, 1fr) 18px; }
+  .page.page :global(.payments-switch-archive) { min-height: 44px; padding: 10px 12px; border-radius: 10px; gap: 8px; grid-template-columns: minmax(0, 1fr) 18px; }
   .page.page :global(.payments-switch-copy strong) { white-space: nowrap; }
   .page.page :global(.payments-switch-arrow) { width: 18px; height: 18px; }
   .page.page :global(.payments-switch-icon),
@@ -200,7 +200,7 @@
   .page.page :global(.gpc-safety-card) { display: grid; grid-template-columns: 36px minmax(0, 1fr); padding: 22px 26px; border-left: 0; border-top: 1px solid #17462f; }
   .page.page :global(.gpc-safety-icon) { width: 36px; height: 36px; border-radius: 10px; }
   .page.page :global(.gpc-safety-card h3) { font-size: 20px; }
-  .page.page :global(.gpc-safety-card ol) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-top: 18px; }
+  .page.page :global(.gpc-safety-card ol) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 18px; }
   .page.page :global(.gpc-safety-card li) { min-width: 0; padding-left: 0; padding-top: 34px; }
   .page.page :global(.gpc-safety-card li)::before { top: 0; }
   .page.page :global(.gpc-safety-card li strong) { font-size: 13px; }
@@ -214,7 +214,7 @@
   .mobileTitle { display: inline; }
   .desktopTitle { display: none; }
   .page.page :global(.payments-hero) { display: block; padding: 0; margin: 0 0 20px; border: 0; }
-  .page.page :global(.payments-hero-copy > p) { font-size: 11px; margin-bottom: 8px; letter-spacing: 1.8px; }
+  .page.page :global(.payments-hero-copy > p) { font-size: 12px; margin-bottom: 8px; letter-spacing: 1.8px; }
   .page.page :global(.payments-hero-copy h1) { font-size: clamp(24px, calc(4 * 1vw), 28px); line-height: 1.2; letter-spacing: -.7px; margin-bottom: 12px; }
   .page.page :global(.payments-hero-copy > span) { display: block; font-size: 14px; line-height: 1.6; }
   .page.page :global(.payments-hero-side) { display: none; }
@@ -230,14 +230,14 @@
   .page.page :global(.gpc-dropzone-icon svg) { width: 30px; height: 30px; }
   .page.page :global(.gpc-dropzone > strong) { display: block; font-size: 18px; line-height: 1.35; letter-spacing: -.3px; }
   .page.page :global(.gpc-dropzone > small) { font-size: 13px; line-height: 1.6; margin-top: 8px; max-width: 340px; }
-  .page.page :global(.gpc-select-file) { justify-content: center; width: 100%; min-height: 48px; margin-top: 18px; padding: 12px 16px; gap: 10px; border-radius: 10px; font-size: 15px; line-height: 1.4; }
+  .page.page :global(.gpc-select-file) { justify-content: center; width: 100%; min-height: 48px; margin-top: 18px; padding: 12px 16px; gap: 8px; border-radius: 10px; font-size: 15px; line-height: 1.4; }
   .page.page :global(.gpc-select-file svg) { width: 20px; height: 20px; }
   .page.page :global(.gpc-mobile-button-label) { display: inline; }
   .page.page :global(.gpc-desktop-button-label) { display: none; }
   .page.page :global(.gpc-file-formats) { margin-top: 12px; gap: 8px; }
   .page.page :global(.gpc-file-formats > span) { font-size: 12px; padding: 4px 9px; border-radius: 6px; }
   .page.page :global(.gpc-dropzone > .gpc-upload-limits) { margin-top: 10px; font-size: 12px; }
-  .page.page :global(.gpc-mobile-info) { display: block; min-width: 0; border: 1px solid #dce5de; border-radius: 14px; background: #ffffffb3; }
+  .page.page :global(.gpc-mobile-info) { display: block; min-width: 0; border: 1px solid #dce5de; border-radius: 16px; background: #ffffffb3; }
   .page.page :global(.gpc-mobile-info > summary) { display: flex; align-items: center; list-style: none; gap: 12px; padding: 16px 12px; cursor: pointer; }
   .page.page :global(.gpc-mobile-info > summary::-webkit-details-marker) { display: none; }
   .page.page :global(.gpc-info-icon) { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: #e8f3e4; color: #216745; }
@@ -247,7 +247,7 @@
   .page.page :global(.gpc-mobile-info summary strong + span) { display: block; font-size: 12px; line-height: 1.6; color: #607168; }
   .page.page :global(.gpc-mobile-info summary > svg) { width: 16px; height: 16px; flex: none; color: #607168; transition: transform .18s ease; }
   .page.page :global(.gpc-mobile-info[open] summary > svg) { transform: rotate(180deg); }
-  .page.page :global(.gpc-mobile-info ol) { display: grid; gap: 14px; margin: 0 16px 16px 32px; padding: 14px 0 0; border-top: 1px solid #e1e9e3; color: #41604c; }
+  .page.page :global(.gpc-mobile-info ol) { display: grid; gap: 12px; margin: 0 16px 16px 32px; padding: 14px 0 0; border-top: 1px solid #e1e9e3; color: #41604c; }
   .page.page :global(.gpc-mobile-info li) { padding-left: 4px; font-size: 12px; }
   .page.page :global(.gpc-mobile-info li strong) { display: block; line-height: 1.5; }
   .page.page :global(.gpc-mobile-info li span) { display: block; margin-top: 3px; color: #607168; line-height: 1.6; }
@@ -304,8 +304,8 @@
   .page.page :global(.gpc-dropzone > strong) { font-size: 16px; line-height: 1.3; }
   .page.page :global(.gpc-select-file) { margin-top: 10px; min-height: 44px; padding-block: 10px; }
   .page.page :global(.gpc-file-formats) { margin-top: 8px; }
-  .page.page :global(.gpc-file-formats > span) { padding: 2px 7px; font-size: 11px; }
-  .page.page :global(.gpc-dropzone > .gpc-upload-limits) { margin-top: 8px; font-size: 11px; line-height: 1.4; }
+  .page.page :global(.gpc-file-formats > span) { padding: 2px 7px; font-size: 12px; }
+  .page.page :global(.gpc-dropzone > .gpc-upload-limits) { margin-top: 8px; font-size: 12px; line-height: 1.4; }
   .page.page :global(.gpc-mobile-info > summary) { min-height: 52px; padding-block: 10px; }
   .page.page :global(.gpc-info-icon) { width: 32px; height: 32px; }
   .page.page :global(.gpc-mobile-info summary strong) { margin: 0; font-size: 14px; }
@@ -324,11 +324,11 @@
     container-type: inline-size;
     grid-template-columns: 44px fit-content(24em);
     justify-content: center;
-    font-size: clamp(13px, 9.29px + 0.862cqi, 16px);
+    font-size: clamp(13px, 12px + 0.862cqi, 16px);
   }
-  .page.page:not(.reviewPage) :global(.gpc-safety-card h3) { font-size: clamp(22px, 14.6px + 1.724cqi, 28px); text-wrap: balance; }
-  .page.page:not(.reviewPage) :global(.gpc-safety-card li strong) { font-size: clamp(13px, 9.29px + 0.862cqi, 16px); }
-  .page.page:not(.reviewPage) :global(.gpc-safety-card li span) { font-size: clamp(12px, 9.53px + 0.575cqi, 14px); }
+  .page.page:not(.reviewPage) :global(.gpc-safety-card h3) { font-size: clamp(24px, 14.6px + 1.724cqi, 28px); text-wrap: balance; }
+  .page.page:not(.reviewPage) :global(.gpc-safety-card li strong) { font-size: clamp(13px, 12px + 0.862cqi, 16px); }
+  .page.page:not(.reviewPage) :global(.gpc-safety-card li span) { font-size: clamp(12px, 12px + 0.575cqi, 14px); }
 }
 
 /* Static viewport (transition rules 2-4): on desktop the upload screen fits the window.
@@ -352,7 +352,7 @@
   .page.page:not(.reviewPage) :global(.gpc-select-file) { margin-top: 16px; }
   .page.page:not(.reviewPage) :global(.gpc-file-formats) { margin-top: 12px; }
   .page.page:not(.reviewPage) :global(.gpc-upload-note) { margin-top: 12px; }
-  .page.page:not(.reviewPage) :global(.gpc-safety-card ol) { margin-top: 20px; gap: 18px; }
+  .page.page:not(.reviewPage) :global(.gpc-safety-card ol) { margin-top: 20px; gap: 16px; }
 }
 /* Narrow + short desktop (e.g. 1024×768): the archive shortcut keeps its title and arrow,
    the helper line goes, so the card stays one row instead of wrapping to three lines.
@@ -376,13 +376,13 @@
     grid-template-columns: auto fit-content(100%);
     align-content: center;
     justify-content: center;
-    column-gap: clamp(14px, 1.7vmin, 32px);
+    column-gap: clamp(12px, 1.7vmin, 32px);
     padding: clamp(30px, 3.3vmin, 64px);
   }
   .page.page:not(.reviewPage) :global(.gpc-safety-icon) {
     width: clamp(44px, 12.4cqmin, 120px);
     height: clamp(44px, 12.4cqmin, 120px);
-    border-radius: clamp(13px, 3.6cqmin, 32px);
+    border-radius: clamp(10px, 3.6cqmin, 32px);
   }
   .page.page:not(.reviewPage) :global(.gpc-safety-icon svg) {
     width: clamp(22px, 6.2cqmin, 60px);
@@ -391,12 +391,12 @@
   /* minimal.css caps these at 330/310 px; the list's 40em measure limits them here. */
   .page.page:not(.reviewPage) :global(.gpc-safety-card h3) {
     max-width: none;
-    font-size: clamp(22px, 6.2cqmin, 76px);
+    font-size: clamp(24px, 6.2cqmin, 76px);
   }
   .page.page:not(.reviewPage) :global(.gpc-safety-card ol) {
     max-width: 40em;
     margin-top: clamp(20px, 6.2cqmin, 64px);
-    gap: clamp(18px, 7cqmin, 72px);
+    gap: clamp(16px, 7cqmin, 72px);
     font-size: clamp(12px, 3.4cqmin, 34px);
   }
   .page.page:not(.reviewPage) :global(.gpc-safety-card li) {
@@ -405,7 +405,7 @@
   .page.page:not(.reviewPage) :global(.gpc-safety-card li)::before {
     width: clamp(25px, 6.4cqmin, 64px);
     height: clamp(25px, 6.4cqmin, 64px);
-    font-size: clamp(11px, 2.8cqmin, 28px);
+    font-size: clamp(12px, 2.8cqmin, 28px);
   }
   .page.page:not(.reviewPage) :global(.gpc-safety-card li strong) {
     font-size: clamp(13px, 3.7cqmin, 38px);

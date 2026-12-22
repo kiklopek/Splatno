@@ -14,7 +14,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   flex-wrap: wrap;
   margin-bottom: 32px;
 }
@@ -43,7 +43,7 @@
   margin: 12px 0;
 }
 .page h2 {
-  font-size: clamp(21px, 3vw, 26px);
+  font-size: clamp(20px, 3vw, 26px);
   line-height: 1.15;
   letter-spacing: -0.03em;
   margin: 0;
@@ -60,7 +60,7 @@
   min-width: 0;
   background: white;
   border: 1px solid #d5e3db;
-  border-radius: 20px;
+  border-radius: 16px;
   padding: clamp(16px, 3vw, 32px);
   margin-bottom: 20px;
 }
@@ -110,7 +110,7 @@
 }
 .actions {
   justify-content: flex-start;
-  gap: 22px;
+  gap: 20px;
 }
 .page input:not([type="checkbox"]),
 .page select {

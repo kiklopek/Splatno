@@ -48,13 +48,13 @@
   }
   .app-shell .small-mobile-wordmark {
     display: inline-flex;
-    gap: clamp(7px, 1.8vmin, 10px);
+    gap: clamp(8px, 1.8vmin, 8px);
     align-items: center;
     color: #101b17;
     white-space: nowrap;
   }
   .app-shell .small-mobile-wordmark strong {
-    font-size: clamp(23px, 5.9vmin, 34px);
+    font-size: clamp(24px, 5.9vmin, 34px);
     letter-spacing: -1.1px;
     line-height: 1;
   }
@@ -86,7 +86,7 @@
     background: #e5f2ea;
     border-radius: 50%;
     color: #0d7046;
-    font-size: clamp(12px, 3.1vmin, 17px);
+    font-size: clamp(12px, 3.1vmin, 16px);
     font-weight: 700;
   }
   .app-shell .mobile-header-notifications {
@@ -98,7 +98,7 @@
     height: var(--mobile-control-size);
     min-height: var(--mobile-control-size);
     border: 0;
-    border-radius: 8px;
+    border-radius: 10px;
     background: transparent;
     padding: 0;
     gap: clamp(4px, 1vmin, 6px);
@@ -150,7 +150,7 @@
     overscroll-behavior: contain;
     border: 0;
     border-left: 1px solid #e4ece7;
-    border-radius: 20px 0 0 20px;
+    border-radius: 16px 0 0 16px;
     background: #fff;
     box-shadow: -12px 0 40px #132b2426;
     transform: translateX(100%);
@@ -199,7 +199,7 @@
     padding: 0;
     border: 0;
     background: transparent;
-    border-radius: 8px;
+    border-radius: 10px;
     color: #657584;
     cursor: pointer;
   }
@@ -208,7 +208,7 @@
     flex: none;
     display: grid;
     grid-template-columns: 46px minmax(0, 1fr) 44px;
-    gap: 10px;
+    gap: 8px;
     margin: 0 0 16px;
     padding: 8px 0 16px;
     border-top: 0;
@@ -259,7 +259,7 @@
     min-height: 56px;
     padding: 8px var(--menu-inset);
     border: 0;
-    border-radius: 9px;
+    border-radius: 10px;
     background: transparent;
     color: #1b2923;
     box-shadow: none;
@@ -292,7 +292,7 @@
   .app-shell .sidebar .mobile-navigation-links em {
     min-width: 24px;
     padding: 2px 6px;
-    border-radius: 20px;
+    border-radius: 16px;
     font-style: normal;
     background: #e5f2ea;
     color: #0d7046;
@@ -407,7 +407,7 @@
     flex: none;
     padding: 0;
     border: 0;
-    border-radius: 8px;
+    border-radius: 10px;
     background: transparent;
     color: #657584;
     cursor: pointer;

@@ -44,7 +44,7 @@
   flex: none;
   align-items: center;
   justify-content: flex-start;
-  gap: 9px;
+  gap: 8px;
   width: auto;
   height: auto;
   min-height: 30px;
@@ -86,10 +86,10 @@
 .shell.shell :global(.desktop-navigation .nav-item-group > a) {
   height: 46px;
   min-height: 46px;
-  gap: 14px;
+  gap: 12px;
   padding: 12px 15px;
   border: 0;
-  border-radius: 9px;
+  border-radius: 10px;
   color: #56625d;
   font-size: 14px;
   font-weight: 500;
@@ -121,7 +121,7 @@
 .shell.shell :global(.desktop-navigation a em) {
   color: #54635b;
   background: #e7ece9;
-  font-size: 11px;
+  font-size: 12px;
 }
 /* Existing subroutes must stay readable on the new light navigation. */
 .shell.shell :global(.desktop-navigation .nav-subitems a) {
@@ -381,7 +381,7 @@
     padding: 34px 26px 20px;
   }
   .shell.shell :global(.sidebar > .brand) {
-    gap: 11px;
+    gap: 12px;
     margin-bottom: 48px;
   }
   .shell.shell :global(.brand > svg) {
@@ -397,7 +397,7 @@
     min-height: 0;
     gap: 16px;
     padding: 0 16px;
-    border-radius: 11px;
+    border-radius: 10px;
     font-size: var(--nav-text);
   }
   .shell.shell :global(.nav-symbol),
@@ -417,7 +417,7 @@
     font-size: calc(var(--nav-sub-text) + 4px);
   }
   .shell.shell .desktopEskoFooter button {
-    gap: 14px;
+    gap: 12px;
     min-height: calc(var(--nav-esko) + 8px);
     font-size: var(--nav-text);
   }
@@ -535,7 +535,7 @@
 .shell.shell :global(.sidebar) button.companySwitch {
   display: flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   width: 100%;
   min-width: 0;
   min-height: 24px;

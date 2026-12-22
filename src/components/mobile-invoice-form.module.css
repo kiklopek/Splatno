@@ -7,12 +7,12 @@
     margin: 0 0 12px;
     padding: 14px 12px;
     border: 1px solid #e2eae4;
-    border-radius: 12px;
+    border-radius: 10px;
     background: #fff;
   }
   .form :global(.form-section-title) {
     align-items: center;
-    gap: 10px;
+    gap: 8px;
     margin-bottom: 16px;
   }
   .form :global(.form-section-title) > span {
@@ -24,7 +24,7 @@
   }
   .form :global(.form-section-title h2) {
     margin: 0;
-    font-size: 17px;
+    font-size: 16px;
     line-height: 1.35;
   }
   .form :global(.form-section-title p) {
@@ -33,7 +33,7 @@
   .form :global(.form-grid) {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
+    gap: 12px;
   }
   .form :is(input:not([type="checkbox"]), select, textarea) {
     width: 100%;

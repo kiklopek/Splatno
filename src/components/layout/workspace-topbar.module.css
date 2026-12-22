@@ -4,7 +4,7 @@
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 14px;
+  gap: 12px;
   min-height: 44px;
   margin-bottom: 32px;
   font-family: "Splatno Dashboard Inter", Inter, sans-serif;
@@ -14,7 +14,7 @@
   max-width: 438px;
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   width: min(438px, 46%);
   min-width: 0;
   padding: 0 14px;
@@ -71,7 +71,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
+  gap: 8px;
   min-height: 44px;
   padding: 10px 17px;
   border: 1px solid #e1e8e3;
@@ -155,7 +155,7 @@
   justify-content: space-between;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
+  gap: 8px;
   padding: 17px 20px;
   border-bottom: 1px solid #edf0f2;
 }
@@ -172,7 +172,7 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   color: #147747;
   font-size: 12px;
   font-weight: 600;
@@ -231,7 +231,7 @@
   width: min(410px, calc(100vw - 24px));
   padding: 0;
   border: 1px solid #e1e8e3;
-  border-radius: 15px;
+  border-radius: 16px;
   background: #fff;
   color: #17251f;
   box-shadow: 0 12px 32px #173e2c14;
@@ -283,7 +283,7 @@
   text-align: center;
 }
 .notificationPanel > footer {
-  border-radius: 0 0 15px 15px;
+  border-radius: 0 0 16px 16px;
   background: #fff;
 }
 
@@ -321,11 +321,11 @@
     padding: 0 3px;
     box-sizing: border-box;
     border: 1px solid #fff;
-    border-radius: 20px;
+    border-radius: 16px;
     background: #ef3737;
     color: #fff;
     font:
-      600 9px/1 Inter,
+      600 12px/1 Inter,
       sans-serif;
   }
   .mobileNotifications .notificationPanel {
@@ -337,7 +337,7 @@
     max-height: calc(
       100dvh - var(--mobile-navigation-height, 60px) - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom)
     ) !important;
-    border-radius: 15px;
+    border-radius: 16px;
   }
   .mobileNotifications .notificationPanel::before {
     right: calc(
@@ -356,7 +356,7 @@
     font-size: 15px;
   }
   .mobileNotifications .notificationPanel > header > button {
-    font-size: 10px;
+    font-size: 12px;
     min-height: 44px;
   }
   .mobileNotifications .notificationClose {
@@ -369,7 +369,7 @@
     border: 0;
     background: transparent;
     color: #657584;
-    border-radius: 8px;
+    border-radius: 10px;
     cursor: pointer;
   }
   .mobileNotifications .notificationScroll {
@@ -422,7 +422,7 @@
   }
   @media (max-width: 480px) {
     .mobileNotifications .notificationScroll a {
-      gap: 8px 10px;
+      gap: 8px 8px;
       padding: 16px;
     }
   }
@@ -453,13 +453,13 @@
     --page-head-gap: calc(40px + var(--tb-grow) * 8 / 1090);
     margin-bottom: calc(20px + var(--page-head-gap));
     top: 20px;
-    gap: calc(14px + var(--tb-grow) * 6 / 1090);
+    gap: calc(12px + var(--tb-grow) * 6 / 1090);
     min-height: var(--tb-control);
   }
   .search {
     max-width: calc(438px + var(--tb-grow) * 162 / 1090);
     width: min(calc(438px + var(--tb-grow) * 162 / 1090), 46%);
-    gap: calc(10px + var(--tb-grow) * 4 / 1090);
+    gap: calc(8px + var(--tb-grow) * 4 / 1090);
     padding-inline: calc(14px + var(--tb-grow) * 4 / 1090);
     border-radius: calc(10px + var(--tb-grow) * 2 / 1090);
   }
@@ -478,7 +478,7 @@
   .primary,
   .secondary {
     min-height: var(--tb-control);
-    gap: calc(10px + var(--tb-grow) * 2 / 1090);
+    gap: calc(8px + var(--tb-grow) * 2 / 1090);
     padding-inline: calc(17px + var(--tb-grow) * 5 / 1090);
     border-radius: calc(10px + var(--tb-grow) * 2 / 1090);
     font-size: calc(13px + var(--tb-grow) * 3 / 1090);

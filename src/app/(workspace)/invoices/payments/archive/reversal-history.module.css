@@ -36,7 +36,7 @@
   color: var(--green);
   background: white;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 10px;
   cursor: pointer;
 }
 .history :is(button, summary, a):focus-visible {

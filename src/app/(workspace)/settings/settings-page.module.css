@@ -51,7 +51,7 @@
 .page .companyHeader {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   padding: 24px var(--company-padding);
 }
 .companyHeader > div {
@@ -64,7 +64,7 @@
   width: 44px;
   height: 44px;
   border: 1px solid var(--line);
-  border-radius: 12px;
+  border-radius: 10px;
   background: var(--green-soft);
   color: var(--green);
 }
@@ -113,13 +113,13 @@
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-items: start;
-  gap: 18px 16px;
+  gap: 16px 16px;
   min-width: 0;
 }
 .field {
   display: grid;
   align-content: start;
-  gap: 7px;
+  gap: 8px;
   min-width: 0;
 }
 .field > span {
@@ -142,7 +142,7 @@
   min-height: 44px;
   padding: 10px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 8px;
+  border-radius: 10px;
   background: var(--paper);
   color: var(--ink);
   font-size: 14px;
@@ -274,7 +274,7 @@
 }
 .bankContent {
   display: grid;
-  gap: 18px;
+  gap: 16px;
   padding-bottom: 24px;
   min-width: 0;
 }
@@ -290,11 +290,11 @@
   padding: 14px 16px;
   background: var(--cream);
   border: 1px dashed var(--line-strong);
-  border-radius: 8px;
+  border-radius: 10px;
 }
 .bankAccounts {
   display: grid;
-  gap: 10px;
+  gap: 8px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -306,7 +306,7 @@
   gap: 16px;
   padding: 14px 16px;
   border: 1px solid var(--line);
-  border-radius: 8px;
+  border-radius: 10px;
 }
 .bankAccounts li > div {
   flex: 1;
@@ -364,7 +364,7 @@
 @media (max-width: 900px) {
   .formSection {
     grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
+    gap: 16px;
   }
   .sectionIntro p {
     margin-top: 3px;
@@ -391,7 +391,7 @@
   font-size: 12px;
 }
 .page :global(.members-list) small {
-  font-size: 11px;
+  font-size: 12px;
   line-height: 1.5;
 }
 .page :global(.members-list) select {
@@ -431,7 +431,7 @@
 }
 @media (max-width: 600px) {
   .page {
-    gap: 18px;
+    gap: 16px;
   }
   .page > :global(.section-header) > button {
     width: 100%;
@@ -480,7 +480,7 @@
   }
   .bankAccounts li {
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
   }
   .bankAccounts li > div {
     flex-basis: 100%;
@@ -528,6 +528,6 @@
   .page .formSection { padding-block: 18px; }
 }
 @media screen and (min-width: 390px) and (max-width: 767px) {
-  .formSection[aria-labelledby="company-identity-title"] .fieldsGrid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 14px 12px; }
+  .formSection[aria-labelledby="company-identity-title"] .fieldsGrid { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px 12px; }
   .formSection[aria-labelledby="company-identity-title"] .fieldsGrid > :is(:first-child,:last-child) { grid-column: 1/-1; }
 }

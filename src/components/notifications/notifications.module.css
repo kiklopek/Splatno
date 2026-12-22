@@ -16,7 +16,7 @@
 li[data-unread] .title { font-weight: 650; }
 li[data-unread] .row { background: #fcfefd; }
 .message { min-width: 0; white-space: normal; color: #687587; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
-.row time { font-size: 11px; line-height: 1.7; color: #718092; max-width: 110px; white-space: normal; overflow-wrap: anywhere; }
+.row time { font-size: 12px; line-height: 1.7; color: #718092; max-width: 110px; white-space: normal; overflow-wrap: anywhere; }
 .srOnly { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .state { padding: 28px 22px; text-align: center; color: #64758a; font-size: 13px; line-height: 1.7; }
 .state strong { color: #263e31; font-weight: 550; }
@@ -34,15 +34,15 @@ li[data-unread] .row { background: #fcfefd; }
 .heading { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px; margin: 12px 0 24px; }
 .heading h1 { margin: 0 0 8px; font-size: 32px; }
 .heading p { margin: 0; color: #6c7c71; }
-.panel { border: 1px solid #e1e8e3; border-radius: 14px; background: #fff; overflow: hidden; }
+.panel { border: 1px solid #e1e8e3; border-radius: 16px; background: #fff; overflow: hidden; }
 .filters { display: flex; align-items: center; gap: 8px; padding: 14px 20px; border-bottom: 1px solid #edf0f2; }
-.filters button { padding: 8px 12px; border: 1px solid transparent; border-radius: 7px; background: #f5f8f6; color: #62766b; font: inherit; font-size: 13px; cursor: pointer; }
+.filters button { padding: 8px 12px; border: 1px solid transparent; border-radius: 6px; background: #f5f8f6; color: #62766b; font: inherit; font-size: 13px; cursor: pointer; }
 .filters button[aria-pressed=true] { color: #fff; background: #20784e; }
 .pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 20px; border-top: 1px solid #edf0f2; color: #687587; font-size: 12px; }
-.pagination button { padding: 8px 14px; border: 1px solid #dfe7e2; background: #fff; border-radius: 7px; color: #284a37; cursor: pointer; }
+.pagination button { padding: 8px 14px; border: 1px solid #dfe7e2; background: #fff; border-radius: 6px; color: #284a37; cursor: pointer; }
 .pagination button:disabled { opacity: .5; cursor: default; }
 @media(max-width:480px) {
-  .row { grid-template-columns: 36px minmax(0,1fr); gap: 8px 10px; padding: 16px; }
+  .row { grid-template-columns: 36px minmax(0,1fr); gap: 8px 8px; padding: 16px; }
   .icon { width: 36px; height: 36px; grid-row: span 2; }
   .row time { grid-column: 2; white-space: normal; }
   .heading h1 { font-size: 28px; }

@@ -27,7 +27,7 @@
   max-width: calc(100vw - 24px);
   box-sizing: border-box;
   padding: 9px 12px;
-  border-radius: 7px;
+  border-radius: 6px;
   background: #173e2c;
   color: #fff;
   font: 500 13px/1.5 var(--font-body, sans-serif);

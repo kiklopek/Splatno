@@ -47,7 +47,7 @@
 .balances strong {
   display: block;
   margin: 4px 0;
-  font-size: 21px;
+  font-size: 20px;
 }
 .head {
   display: flex;
@@ -69,7 +69,7 @@
   justify-content: center;
   min-width: 44px;
   padding: 0 12px;
-  border-radius: 9px;
+  border-radius: 10px;
 }
 .head nav a[aria-current] {
   background: #e8f4ec;
