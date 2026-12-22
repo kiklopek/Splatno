@@ -342,6 +342,7 @@ export function parsePaymentCsv(text: string): PaymentImportRow[] {
 }
 
 export type CsvStatementRow = {
+  debit?: PaymentImportRow;
   line: number;
   disposition: "accepted" | "ignored" | "error";
   reason?: string;
@@ -362,9 +363,11 @@ export function parseStatementCsv(text: string): CsvStatementRow[] {
     const amount = parseAmount(values[columns.amount] ?? "");
     if (!Number.isFinite(amount))
       return { line: lineNumber, disposition: "error", reason: "Částku nejde jednoznačně přečíst (např. „1.500“ může být 1 500 i 1,5)." };
-    if (amount < 0) return { line: lineNumber, disposition: "ignored", reason: "Odchozí platba (debet)." };
+    const debit = amount < 0;
+    const ignored = { line: lineNumber, disposition: "ignored" as const, reason: "Odchozí platba (debet)." };
     if (amount === 0) return { line: lineNumber, disposition: "ignored", reason: "Nulová částka." };
     const currency = (values[columns.currency] ?? "").trim().toUpperCase();
+    if (!currency && debit) return ignored;
     if (!currency) return { line: lineNumber, disposition: "error", reason: "Chybí měna platby." };
     const reference = columns.variable >= 0 ? (values[columns.variable] ?? "").replace(/\s/g, "") : "";
     const numericReference = /^\d*$/.test(reference);
@@ -372,7 +375,7 @@ export function parseStatementCsv(text: string): CsvStatementRow[] {
     const row = {
       external_id: values[columns.id] ?? "",
       booked_on: parseDate(values[columns.date] ?? ""),
-      amount,
+      amount: Math.abs(amount),
       currency,
       variable_symbol: numericReference ? normalizeVariableSymbol(reference) : "",
       counterparty_name: columns.name >= 0 ? values[columns.name] : undefined,
@@ -380,6 +383,7 @@ export function parseStatementCsv(text: string): CsvStatementRow[] {
       note: numericReference ? note : [reference, note].filter(Boolean).join(" "),
     };
     const payment = validatePaymentRows([row], 1)?.[0];
+    if (debit) return payment ? { ...ignored, debit: payment } : ignored;
     if (!payment || seen.has(payment.external_id))
       return { line: lineNumber, disposition: "error", reason: "Řádek má neplatné nebo duplicitní ID, datum, měnu či symbol." };
     seen.add(payment.external_id);

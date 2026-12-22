@@ -1,3 +1,5 @@
+import { pilotOrg } from "@/lib/pilot/policy";
+import { readReceived } from "@/lib/pilot/received-ocr";
 import { NextResponse } from "next/server";
 import { subscriptionBlock } from "@/lib/billing-server";
 import { apiError } from "@/lib/api-response";
@@ -22,7 +24,7 @@ export const maxDuration = 60;
 
 export async function POST(request: Request) {
   if (!isSameOriginMutation(request)) return NextResponse.json({ error: "Požadavek pochází z nepovoleného webu." }, { status: 403 });
-  const body = await request.json().catch(() => null) as { path?: unknown } | null;
+  const body = await request.json().catch(() => null) as { path?: unknown; receivedOrg?: unknown } | null;
   const path = typeof body?.path === "string" ? body.path : "";
   if (!path || path.length > 500) return NextResponse.json({ error: "Chybí platná cesta dokumentu." }, { status: 400 });
 
@@ -32,6 +34,9 @@ export async function POST(request: Request) {
   if (subscriptionBlocked) return subscriptionBlocked;
   if (!canManageInvoices(identity.membership.role)) return NextResponse.json({ error: "Nemáte oprávnění vytěžovat dokumenty." }, { status: 403 });
   const organizationId = identity.membership.organization_id;
+  const received = body?.receivedOrg !== undefined;
+  if (received && (body?.receivedOrg !== organizationId || !pilotOrg(organizationId) || identity.support))
+    return NextResponse.json({ error: "Přijaté faktury nejsou dostupné." }, { status: 403 });
   if (!path.startsWith(`${organizationId}/`)) return NextResponse.json({ error: "Dokument nepatří do této organizace." }, { status: 403 });
 
   const { data: upload, error: uploadError } = await identity.service.from("invoice_uploads")
@@ -94,6 +99,28 @@ export async function POST(request: Request) {
   const bytes = new Uint8Array(await blob.arrayBuffer());
   if (bytes.length !== upload.expected_size || bytes.length > MAX_DOCUMENT_BYTES || !hasExpectedDocumentSignature(bytes, upload.expected_mime)) {
     return fail("Obsah dokumentu už neodpovídá ověřenému souboru.", 415, "document_integrity_failed");
+  }
+
+  // Received documents never go to an external OCR provider or the reminder workflow.
+  if (received) {
+    let doc;
+    try {
+      doc = await extractInvoiceDocumentText({ bytes, mime: upload.expected_mime });
+    } catch (error) {
+      return fail(error instanceof LocalOcrError ? error.message : "Dokument nelze přečíst. Vyzkoušejte kvalitnější sken.", 422, "received_read_failed");
+    }
+    let draft;
+    try {
+      draft = readReceived(doc, organization);
+    } catch (error) {
+      return fail(error instanceof Error ? error.message : "Zkontrolujte přijatou fakturu.", 422, "received_invalid");
+    }
+    const { error } = await identity.service.from("invoice_uploads").update({
+      ocr_status: "succeeded", ocr_model: doc.isdoc ? "received-isdoc" : doc.ocrUsed ? "received-tesseract" : "received-pdf",
+      ocr_error: null, ocr_completed_at: new Date().toISOString(),
+    }).eq("id", upload.id).eq("ocr_status", "processing").select("id").single();
+    if (error) return fail("Výsledek OCR nelze potvrdit.", 500, "received_completion_failed");
+    return NextResponse.json({ draft }, { headers: { "cache-control": "private, no-store" } });
   }
 
   // "gemini" and "hybrid" are opt-in only, and deliberately a separate code

@@ -2070,6 +2070,18 @@ export type Database = {
         Args: { target_org: string; scope: string; search_text: string; page_number: number }
         Returns: import("../lib/pilot/received").BillPage
       }
+      outgoing_matches: {
+        Args: { target_org: string }
+        Returns: import("../lib/pilot/received").Outgoing[]
+      }
+      confirm_outgoing: {
+        Args: { target_org: string; actor_user: string; bill: string; expected_revision: number; entry: string }
+        Returns: number
+      }
+      save_received_bill: {
+        Args: { target_org: string; actor_user: string; bill: string; expected_revision: number; next_state: string; vendor: string; document: string; due: string; minor: number; code: string; symbol: string }
+        Returns: number
+      }
       pilot_bill_history: {
         Args: { target_org: string; bill: string; page_number: number }
         Returns: import("../lib/pilot/received").BillEvent[]

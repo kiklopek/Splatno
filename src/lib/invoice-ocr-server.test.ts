@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { readReceived } from "./pilot/received-ocr";
 import sharp from "sharp";
 
 vi.mock("server-only", () => ({}));
@@ -8,7 +9,7 @@ import { DAMAGED_TEXT_LAYER_WARNING } from "./invoice-ocr";
 
 function createTextPdf(text: string) {
   const escaped = text.replace(/([\\()])/g, "\\$1");
-  const stream = `BT /F1 16 Tf 50 740 Td (${escaped}) Tj ET`;
+  const stream = `BT /F1 16 Tf 50 740 Td (${escaped.replaceAll("\n", ") Tj 0 -25 Td (")}) Tj ET`;
   const objects = [
     "<< /Type /Catalog /Pages 2 0 R >>",
     "<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
@@ -306,3 +307,28 @@ describe("geometrie OCR obrázku odpovídá obrázku, který vidí prohlížeč"
     expect(Math.abs(first.bounds!.y - ink.y)).toBeLessThanOrEqual(0.004);
   }, 45_000);
 });
+
+it("prefills a received invoice from a real PDF text layer", async () => {
+  const bytes = createTextPdf([
+    "Faktura cislo: 2026001", "Dodavatel:", "Servis s.r.o.", "ICO: 12345678",
+    "Odberatel:", "Firma s.r.o.", "ICO: 87654321", "Variabilni symbol: 456",
+    "Datum splatnosti: 12. 10. 2026", "Celkem k uhrade: 1 200,50 CZK",
+  ].join("\n"));
+  const doc = await extractInvoiceDocumentText({ bytes, mime: "application/pdf" });
+  expect(doc.ocrUsed).toBe(false);
+  expect(readReceived(doc, { name: "Firma s.r.o.", ico: "87654321", dic: null }))
+    .toMatchObject({ name: "Servis s.r.o.", number: "2026001", vs: "456", amount: "1200.50" });
+}, 20_000);
+
+it("reads the buyer and supplier on a scanned received invoice", async () => {
+  const lines = ["Faktura cislo: 2026001", "Dodavatel:", "Servis s.r.o.", "ICO: 12345678",
+    "Odberatel:", "Firma s.r.o.", "ICO: 87654321", "Variabilni symbol: 456",
+    "Datum splatnosti: 12. 10. 2026", "Celkem k uhrade: 1200 CZK"];
+  const svg = `<svg width="1500" height="1200" xmlns="http://www.w3.org/2000/svg"><rect width="100%" height="100%" fill="white"/>
+    ${lines.map((line, i) => `<text x="60" y="${90 + i * 110}" font-size="54" font-family="Arial">${line}</text>`).join("")}</svg>`;
+  const image = await sharp(Buffer.from(svg)).png().toBuffer();
+  const doc = await extractInvoiceDocumentText({ bytes: new Uint8Array(image), mime: "image/png", timeoutMs: 20000 });
+  expect(doc.ocrUsed).toBe(true);
+  expect(readReceived(doc, { name: "Firma s.r.o.", ico: "87654321", dic: null }), doc.text)
+    .toMatchObject({ amount: "1200.00", number: "2026001" });
+}, 25_000);

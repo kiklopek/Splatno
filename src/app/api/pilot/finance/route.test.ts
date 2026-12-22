@@ -58,7 +58,7 @@ it("only accepts the current pilot organization and authenticated writer", async
 it("uses the session actor and exact minor units, reports duplicate and stale revisions", async () => {
   expect((await write({ ...bill, actor_user: "wrong" })).status).toBe(200);
   expect(rpc).toHaveBeenCalledWith(
-    "record_pilot_bill",
+    "save_received_bill",
     expect.objectContaining({
       minor: 12140,
       actor_user: "actor",
@@ -122,4 +122,21 @@ it("validates partial payments and rejects overpayments", async () => {
     "record_pilot_bill",
     expect.objectContaining({ minor: 12140, next_state: "payment" }),
   );
+});
+
+it("revalidates bank matches using the session, entry and bill revision", async () => {
+  const match = { ...bill, state: "bank", revision: 3, entry: "bad" };
+  expect((await write(match)).status).toBe(400);
+  const entry = "e0000000-0000-4000-8000-000000000001";
+  expect((await write({ ...match, entry, amount: "999" })).status).toBe(200);
+  expect(rpc).toHaveBeenCalledWith("confirm_outgoing", {
+    target_org: org,
+    actor_user: "actor",
+    entry,
+    bill: bill.id,
+    expected_revision: 3,
+  });
+  identity.mockResolvedValue({ ...user, support: {} });
+  expect((await write({ ...match, entry })).status).toBe(403);
+  expect(rpc).toHaveBeenCalledTimes(1);
 });

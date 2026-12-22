@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { scopeCsv } from "@/lib/bank-formats/scope-csv";
 import { importRequiresReview } from "@/lib/bank-formats/review-policy";
 import { statementProblem } from "@/lib/bank-formats/preflight";
@@ -352,6 +353,9 @@ export async function POST(request: Request) {
       icoByAccount,
       settledInvoices,
     ), bookingPolicy);
+    const debitAccounts = organizationAccounts(company, extraAccounts);
+    const allowDebit = pilot && parsed.accountNumber && !parsed.totals.errors &&
+      (sourceFormat === "csv" || (coverage && !parsed.entries.some(e => ["4","5"].includes(e.transactionCode ?? ""))));
     const entries = resolveBatchConflicts(parsed.entries.map((entry) => {
       const historyIcos = entry.payment && entry.payment.counterparty_account_verified !== false
         ? (icoByAccount.get(entry.payment.counterparty_account ?? "") ?? [])
@@ -397,23 +401,32 @@ export async function POST(request: Request) {
         : bookingPolicy === "off" && candidate?.confidence === "safe"
         ? { ...candidate, confidence: "review" as const, reason: `Ke kontrole: ${candidate.reason}` }
         : candidate;
+      // Keep debits out of receipt proposals and allocations. Only retain evidence
+      // for an identified account, with a separate, stable transaction namespace.
+      const debit = allowDebit && entry.disposition === "ignored" ? entry.debit : undefined;
+      const currency = sourceFormat === "gpc" ? statementCurrency : debit?.currency;
+      const outgoing = debit && currency && !isOwnAccountTransfer(debit) &&
+        (sourceFormat === "gpc" || debitAccounts.some(a => canonicalAccount(a.account) === parsed.accountNumber && a.currency === currency))
+        ? debit : undefined;
+      const movement = entry.payment ?? outgoing;
+      const debitId = outgoing ? createHash("sha256").update(JSON.stringify([sourceFormat,parsed.accountNumber,outgoing.external_id])).digest("hex") : null;
       return {
         line_number: entry.line,
         record_type: entry.recordType,
-        fingerprint: entry.fingerprint,
+        fingerprint: debitId ?? entry.fingerprint,
         ...(sourceFormat === "camt053" ? { bank_reference: entry.payment?.bank_reference ?? null, provenance: entry.provenance ?? null } : {}),
         disposition: entry.disposition,
         reason: entry.reason ?? null,
         ...(csvIds?.size && entry.payment ? {csv_original_id:csvIds.get(entry.payment.external_id)} : {}),
-        external_id: entry.payment?.external_id ?? null,
-        booked_on: entry.payment?.booked_on ?? null,
-        amount: entry.payment?.amount ?? null,
-        currency: entry.payment?.currency ?? null,
-        variable_symbol: entry.payment?.variable_symbol ?? null,
-        counterparty_name: entry.payment?.counterparty_name ?? null,
-        counterparty_account: entry.payment?.counterparty_account ?? null,
-        counterparty_account_verified: entry.payment?.counterparty_account_verified ?? true,
-        note: entry.payment?.note ?? null,
+        external_id: debitId ? "out:"+debitId : movement?.external_id ?? null,
+        booked_on: movement?.booked_on ?? null,
+        amount: outgoing ? -outgoing.amount : movement?.amount ?? null,
+        currency: outgoing ? currency : movement?.currency ?? null,
+        variable_symbol: movement?.variable_symbol ?? null,
+        counterparty_name: movement?.counterparty_name ?? null,
+        counterparty_account: movement?.counterparty_account ?? null,
+        counterparty_account_verified: movement?.counterparty_account_verified ?? true,
+        note: movement?.note ?? null,
         proposal_kind: proposal?.kind ?? null,
         proposal_confidence: proposal?.confidence ?? null,
         proposal_reason: proposal?.reason ?? null,

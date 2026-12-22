@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { fakeIdentity, fakeRequest } from "../__test-helpers__";
+import { fakeChain, fakeIdentity, fakeRequest } from "../__test-helpers__";
 
 const mocks = vi.hoisted(() => ({ getRequestIdentity: vi.fn() }));
 
@@ -68,4 +68,30 @@ describe("GET /api/payments/imports (archive list)", () => {
     const response = await GET(fakeRequest(URL_));
     expect(response.status).toBe(401);
   });
+});
+
+it("stages scoped CSV debits only as outgoing evidence", async () => {
+  const account = "CZ6508000000192000145399";
+  const rpc = vi.fn().mockResolvedValue({ data: { id: "statement", status: "review", revision: 1 }, error: null });
+  const service = {
+    from: (table: string) => fakeChain({ data: table === "organizations" ? { bank_account_czk: account } : [], error: null }),
+    storage: { from: () => ({ upload: async () => ({ error: null }) }) },
+    rpc,
+  };
+  const identity = fakeIdentity({ service });
+  mocks.getRequestIdentity.mockResolvedValue(identity);
+  vi.stubEnv("SPLATNO_PILOT_ORGS", identity.membership.organization_id);
+  try {
+    const { csvSource } = await import("@/lib/bank-formats/mapped-csv");
+    const text = "ID pohybu;Datum;Objem;Měna;VS;Název protiúčtu\nTX1;1.12.2026;-100;CZK;00123;Supplier";
+    const form = new FormData();
+    form.set("file", new File([text], "test.csv"));
+    form.set("csvLayout", JSON.stringify({ account, headerLine: 1, map: csvSource(new TextEncoder().encode(text)).map }));
+    const response = await POST(fakeRequest(URL_, { method: "POST", body: form }));
+    expect(response.ok, await response.text()).toBe(true);
+    expect(rpc.mock.calls[0][1].entry_rows[0]).toMatchObject({
+      amount: -100, disposition: "ignored", external_id: expect.stringMatching(/^out:/),
+      counterparty_name: "Supplier", variable_symbol: "123", proposed_invoice_ids: [],
+    });
+  } finally { vi.unstubAllEnvs(); }
 });

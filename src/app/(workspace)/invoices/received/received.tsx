@@ -1,10 +1,13 @@
 "use client";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import useSWR, { useSWRConfig } from "swr";
+import { confirmAction } from "@/lib/confirm-action";
+import { validateDocumentMetadata } from "@/lib/document-validation";
 import { apiFetch, ApiRequestError } from "@/lib/api-client";
 import {
   fromIsdoc,
   type Bill,
+  type Outgoing,
   type BillEvent,
   type BillPage,
 } from "@/lib/pilot/received";
@@ -29,6 +32,7 @@ const actions = {
 const events = {
   create: "Přidáno",
   edit: "Upraveno",
+  bank: "Spárováno s výpisem",
   payment: "Úhrada",
   settled: "Doplaceno",
   cancelled: "Vyřazeno",
@@ -45,6 +49,8 @@ const money = (minor: number, currency: string) =>
 const date = (day: string) => day.split("-").reverse().join(". ");
 type Props = { org: string; ico: string; editable: boolean; query: string };
 type Draft = {
+  vs?: string;
+  notice?: string;
   name: string;
   number: string;
   amount: string;
@@ -77,6 +83,11 @@ function History({ org, bill }: { org: string; bill: Bill }) {
             {b.supplier} · {b.document_number} · splatnost {date(b.due_date)}
           </small>
           <small>
+            {b.bank_date && (
+              <>
+                Výpis {date(b.bank_date)} · VS {b.bank_vs} ·{" "}
+              </>
+            )}
             Uhrazeno {money(b.paid_minor, b.currency)} z{" "}
             {money(b.amount_minor, b.currency)}
           </small>
@@ -179,6 +190,7 @@ function Detail({
         {bill && (
           <div className={s.summary}>
             <strong>{bill.supplier}</strong>
+            {bill.variable_symbol && <small>VS {bill.variable_symbol}</small>}
             <small>
               Splatnost {date(bill.due_date)} · {scopes[bill.state]}
             </small>
@@ -217,7 +229,18 @@ function Detail({
                     defaultValue={bill?.supplier ?? draft?.name}
                   />
                 </label>
+                {draft?.notice && <p role="status">{draft.notice}</p>}
                 <div className={s.fields}>
+                  <label>
+                    Variabilní symbol
+                    <input
+                      name="vs"
+                      inputMode="numeric"
+                      pattern="[0-9]{0,10}"
+                      maxLength={10}
+                      defaultValue={bill?.variable_symbol ?? draft?.vs ?? ""}
+                    />
+                  </label>
                   <label>
                     Číslo faktury
                     <input
@@ -325,6 +348,35 @@ function Detail({
   );
 }
 
+async function uploadDocument(file: File, org: string) {
+  const invalid = validateDocumentMetadata(file.type, file.size);
+  if (invalid) throw Error(invalid);
+  const post = (body: object) => ({
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  const { path, token } = await apiFetch<{ path: string; token: string }>(
+    "/api/invoices/upload",
+    post({ name: file.name, mime: file.type, size: file.size }),
+  );
+  if (!path.startsWith(org + "/"))
+    throw Error("Firma se změnila. Obnovte stránku.");
+  const { createClient } = await import("@/lib/supabase-browser");
+  const { error } = await createClient()
+    .storage.from("invoice-documents")
+    .uploadToSignedUrl(path, token, file, { contentType: file.type });
+  if (error) throw Error("Dokument se nepodařilo nahrát.");
+  await apiFetch("/api/invoices/upload/verify", post({ path }));
+  return (
+    await apiFetch<{ draft: Draft }>(
+      "/api/invoices/extract",
+      post({ path, receivedOrg: org }),
+      65000,
+    )
+  ).draft;
+}
+
 export function Received({ org, ico, editable, query }: Props) {
   const [scope, setScope] = useState("open");
   const [q, setQ] = useState(query);
@@ -340,9 +392,69 @@ export function Received({ org, ico, editable, query }: Props) {
     (url) => apiFetch(url),
     { keepPreviousData: false },
   );
+  const [busy, setBusy] = useState(false);
+  const { data: matches, error: matchError } = useSWR<Outgoing[]>(
+    editable ? base(org) + "&view=outgoing" : null,
+    (url: string) => apiFetch<Outgoing[]>(url),
+    { keepPreviousData: false },
+  );
+  async function pair(row: Outgoing) {
+    if (
+      busy ||
+      !(await confirmAction({
+        title: "Potvrdit úhradu jedné faktury?",
+        description:
+          row.supplier +
+          " · " +
+          row.document_number +
+          " · " +
+          money(row.amount_minor, row.currency) +
+          " · " +
+          date(row.booked_on) +
+          " · VS " +
+          row.variable_symbol +
+          ". Faktura se označí jako uhrazená. Bankovní převod neproběhne.",
+        confirmLabel: "Spárovat",
+        confirmVariant: "primary",
+      }))
+    )
+      return;
+    setBusy(true);
+    try {
+      await apiFetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          org,
+          id: row.id,
+          entry: row.entry_id,
+          revision: row.revision,
+          state: "bank",
+        }),
+      });
+      setMessage("Spárováno · " + row.document_number);
+    } catch (e) {
+      setMessage(
+        e instanceof ApiRequestError
+          ? e.message
+          : "Zápis nelze potvrdit. Zkontrolujte historii faktury.",
+      );
+    } finally {
+      setBusy(false);
+      refresh();
+    }
+  }
   async function read(input: File) {
     setMessage("");
     try {
+      if (!/\.(isdoc|xml)$/i.test(input.name)) {
+        setBusy(true);
+        setMessage("Načítám dokument a ověřuji odběratele…");
+        const draft = await uploadDocument(input, org);
+        setMessage("");
+        select({ draft });
+        return;
+      }
       if (input.size > 2000000) throw Error("Soubor je větší než 2 MB.");
       const xml = new TextDecoder("utf-8", { fatal: true }).decode(
         await input.arrayBuffer(),
@@ -354,6 +466,8 @@ export function Received({ org, ico, editable, query }: Props) {
           ? e.message
           : "Soubor nelze přečíst. Vyberte ISDOC v UTF-8.",
       );
+    } finally {
+      setBusy(false);
     }
   }
   function refresh() {
@@ -378,16 +492,19 @@ export function Received({ org, ico, editable, query }: Props) {
               hidden
               ref={file}
               type="file"
-              accept=".isdoc,.xml"
+              accept=".isdoc,.xml,.pdf,.png,.jpg,.jpeg,.webp"
               onChange={(event) => {
                 const f = event.target.files?.[0];
                 event.target.value = "";
                 if (f) void read(f);
               }}
             />
-            <button onClick={() => file.current?.click()}>Načíst ISDOC</button>
+            <button disabled={busy} onClick={() => file.current?.click()}>
+              Načíst PDF, sken nebo ISDOC
+            </button>
             <button
               className={s.primary}
+              disabled={busy}
               onClick={() =>
                 select({
                   draft: {
@@ -405,6 +522,39 @@ export function Received({ org, ico, editable, query }: Props) {
           </div>
         )}
       </header>
+      {matchError ? (
+        <p role="alert">Shody s výpisy nelze ověřit. Obnovte seznam.</p>
+      ) : (
+        matches && (
+          <details className={s.card} open={matches.length > 0}>
+            <summary>
+              Shody s odchozími platbami (
+              {matches.length === 50 ? "50+" : matches.length})
+            </summary>
+            <p>
+              Nové potvrzené výpisy KB KM a CSV s určeným účtem. Musí souhlasit
+              dodavatel, VS, měna a celá částka bez předchozí úhrady. Bez VS se
+              použije číslo faktury složené pouze z číslic.
+            </p>
+            {matches.map((row) => (
+              <div key={row.entry_id} className={s.bar}>
+                <div>
+                  <strong>
+                    {row.supplier} · {row.document_number}
+                  </strong>
+                  <small>
+                    {date(row.booked_on)} · VS {row.variable_symbol} ·{" "}
+                    {money(row.amount_minor, row.currency)}
+                  </small>
+                </div>
+                <button disabled={busy} onClick={() => pair(row)}>
+                  Spárovat
+                </button>
+              </div>
+            ))}
+          </details>
+        )
+      )}
       <div className={s.card}>
         <div className={s.bar}>
           <div className={s.tools}>
@@ -494,6 +644,7 @@ export function Received({ org, ico, editable, query }: Props) {
                       )}
                     </div>
                     <button
+                      disabled={busy}
                       aria-label={"Detail faktury " + b.document_number}
                       onClick={() => select({ bill: b })}
                     >

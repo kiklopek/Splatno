@@ -34,6 +34,13 @@ export async function GET(request: Request) {
   try {
     const params = new URL(request.url).searchParams;
     const view = params.get("view");
+    if (view === "outgoing") {
+      const { data, error } = await user.service.rpc("outgoing_matches", {
+        target_org: org,
+      });
+      if (error || !data) throw Error();
+      return success(data);
+    }
     if (view !== null) {
       const page_number = Number(params.get("page") ?? 1);
       const scope = params.get("scope") ?? "open";
@@ -154,34 +161,57 @@ export async function POST(request: Request) {
     !uuid.test(body.id) ||
     !Number.isSafeInteger(body.revision) ||
     body.revision < 0 ||
-    !["open", "settled", "cancelled", "edit", "payment", "reverse"].includes(
-      body.state,
-    ) ||
+    ![
+      "open",
+      "settled",
+      "cancelled",
+      "edit",
+      "payment",
+      "reverse",
+      "bank",
+    ].includes(body.state) ||
+    (body.state === "bank" &&
+      (typeof body.entry !== "string" || !uuid.test(body.entry))) ||
+    (body.vs !== undefined &&
+      (typeof body.vs !== "string" || !/^\d{0,10}$/.test(body.vs))) ||
     (!body.revision && body.state !== "open")
   )
     return problem("Zkontrolujte firmu a doklad.", 400);
   let fields;
+  let payment;
   try {
-    fields =
-      body.revision === 0 || body.state === "edit"
-        ? parseBill(body)
-        : body.state === "payment"
-          ? { minor: paymentMinor(body.amount) }
-          : {};
+    if (body.revision === 0 || body.state === "edit") fields = parseBill(body);
+    if (body.state === "payment") payment = paymentMinor(body.amount);
   } catch {
     return problem(
       "Zkontrolujte číslo dokladu, dodavatele, částku, měnu a datum.",
       400,
     );
   }
-  const { data, error } = await user.service.rpc("record_pilot_bill", {
+  const args = {
     target_org: org,
     actor_user: user.user.id,
     bill: body.id,
     expected_revision: body.revision,
-    next_state: body.state,
-    ...fields,
-  });
+  };
+  const { data, error } =
+    body.state === "bank"
+      ? await user.service.rpc("confirm_outgoing", {
+          ...args,
+          entry: body.entry,
+        })
+      : fields
+        ? await user.service.rpc("save_received_bill", {
+            ...args,
+            ...fields,
+            next_state: body.state,
+            symbol: body.vs ?? "",
+          })
+        : await user.service.rpc("record_pilot_bill", {
+            ...args,
+            next_state: body.state,
+            ...(payment ? { minor: payment } : {}),
+          });
   if (error) {
     if (error.code === "22023")
       return problem(

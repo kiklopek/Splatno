@@ -184,3 +184,17 @@
     text-align: left;
   }
 }
+.card > summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #185b3e;
+  padding-block: 10px;
+}
+details.card > .bar {
+  padding-block: 12px;
+  border-top: 1px solid #e6ece8;
+}
+details.card > .bar > div {
+  min-width: 0;
+  flex: 1 1 270px;
+}

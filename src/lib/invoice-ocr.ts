@@ -1866,3 +1866,17 @@ export function parseInvoiceText({ text: sourceText, fileUrl, organization, ocrC
     keyword_suggestions: findUnknownAccountingLabels(sourceText),
   };
 }
+
+// Received invoices reverse the roles assumed by the issued-invoice form.
+export function receivedParties(text: string, layout?: OcrDocumentLayout) {
+  const lines = normalizeOcrText(text).split("\n").map(line => line.trim()).filter(Boolean);
+  const stripped = lines.map(stripDiacritics);
+  const seller = partyColumnSection(layout, "issuer") ?? findIssuerSection(lines, stripped);
+  const buyer = partyColumnSection(layout, "counterparty") ?? findSection(lines, stripped, COUNTERPARTY_HEADING, SECTION_STOP, "counterparty");
+  const identifiers = (section: string[]) => uniqueMatches(section.join("\n"), ICO_PATTERN, digits).filter(value => value.length === 8);
+  return {
+    name: seller.find(line => !IGNORED_NAME_LINE.test(stripDiacritics(line)) && !/@/.test(line) && /\p{L}/u.test(line)) ?? "",
+    seller: identifiers(seller),
+    buyer: identifiers(buyer),
+  };
+}

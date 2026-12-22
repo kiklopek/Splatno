@@ -117,3 +117,9 @@ it("requires explicit mapping for split directions even alongside an unsigned to
   });
   expect(review.totals).toEqual({ accepted: 0, ignored: 1, errors: 0 });
 });
+
+it("preserves valid outgoing rows without exposing them as incoming", () => {
+  const parsed = parseCsvStatement(bytes(csv.replace(",1000,", ",-1000,")));
+  expect(parsed.payments).toEqual([]);
+  expect(parsed.entries[0].debit).toMatchObject({ amount: 1000, variable_symbol: "2026001" });
+});

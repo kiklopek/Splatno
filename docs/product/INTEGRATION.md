@@ -4,9 +4,10 @@ Větev `integration/splatno-v1` spojuje main 289dc4e s pilotem 1ed5a34 a rozprac
 
 ## Co ověřit v uživatelském účtu
 
-1. V oddělené testovací Supabase ověřit historii migrací, připravit obnovitelnou zálohu a provést všechny dosud chybějící migrace v pořadí. Větev obsahuje 84 migrací. Poslední čtyři doplňují zákazníky, archiv, pilotní finance a přijaté faktury. Počty souborů nejsou důkazem stavu hostované DB. Vyčkat na obnovu schématu PostgREST. Aplikace na nové funkce spoléhá.
+1. V oddělené testovací Supabase ověřit historii migrací, připravit obnovitelnou zálohu a provést všechny dosud chybějící migrace v pořadí. Větev obsahuje 85 migrací. Poslední migrace doplňuje párování odchozích plateb. Počty souborů nejsou důkazem stavu hostované DB. Vyčkat na obnovu schématu PostgREST. Aplikace na nové funkce spoléhá.
 2. V odděleném prostředí použít fiktivní firmu, její ID v SPLATNO_PILOT_ORGS, prázdné SPLATNO_PILOT_READY, zakázané plánované úlohy, testovací schránku a testovací platební prostředí. Nezapínat automatické zaúčtování. Pilotní příznak sám neblokuje ruční odeslání.
-3. Přihlásit správce a účetní. Na /dashboard otevřít Finance firmy. Porovnat hodnoty s evidencí po měnách. Vybrat den grafu, rozbalit podklady, zadat závazek a otevřít Spravovat. Na /invoices/received ověřit úpravu, částečnou úhradu, doplacení, opětovné otevření a vrácení úhrady. Porovnat výhled s nedoplatkem. Vyřadit neuhrazený doklad a obnovit ho po novém přihlášení. Zkusit ISDOC jiné firmy a duplicitní číslo stejného dodavatele. Ověřit i konflikt dvou oken a zákaz zápisu pro podporu. Čtenář zatím používá původní přehled.
+3. Přihlásit správce a účetní. Na /dashboard otevřít Finance firmy. Porovnat hodnoty s evidencí po měnách. Vybrat den grafu, rozbalit podklady, zadat závazek a otevřít Spravovat. Na /invoices/received ověřit úpravu, částečnou úhradu, doplacení, opětovné otevření a vrácení úhrady. Porovnat výhled s nedoplatkem. Vyřadit neuhrazený doklad a obnovit ho po novém přihlášení. Zkusit PDF, sken, ISDOC jiné firmy a duplicitní číslo stejného dodavatele.
+   - V Platbách potvrdit nový CSV výpis s určeným firemním účtem nebo ověřený KB KM bez storen. Předchozí výpisy postrádají data debetů. Zkontrolovat shodu dodavatele, měny, celé částky a VS (případně čistě číselného čísla dokladu). Shody uvidíte v Přijatých fakturách. Odmítnutí nesmí nic změnit. Po potvrzení ověřit historii, výhled a neměnný zůstatek podle výpisu. Zkusit také dvě potenciální shody a částečně uhrazený doklad. Ověřit i konflikt dvou oken a zákaz zápisu pro podporu. Čtenář zatím používá původní přehled.
 4. Na /customers porovnat fakturaci, zbývající úhradu a Excel pro stejného odběratele s CZK a EUR. Interní API vrací balances po měnách, sešit používá jeden řádek na měnu. Veřejné /api/v1 se neměnilo.
 5. Na /reports/pilot porovnat součet nejasných a nespárovaných plateb s odkazem Vyřešit platby. Vyhledat platbu na druhé straně a otevřenou fakturu mimo prvních 500. Rozšířený výběr používá oprávnění stávajícího vyhledávání GPC. Při neúplném výběru se automatická nápověda v archivu vypne.
 6. V Upomínkách otevřít všech 27 syntetických selhání, ověřit druhou stranu a nedostupnost při chybě dotazu. V POHODĚ porovnat ID dávky a všechny položky, zopakovat s jinou dávkou, stornem a chybějící položkou.
@@ -16,7 +17,7 @@ Větev `integration/splatno-v1` spojuje main 289dc4e s pilotem 1ed5a34 a rozprac
 - Dnes plus 29 kalendářních dní v Praze. Pohledávky a ruční závazky obsahují i otevřené doklady mimo toto období. Příjmy a výdaje v grafu jsou omezené horizontem.
 - Podle příslibů používá poslední platný příslib místo splatnosti, vyloučí spory a nezaplacené položky po termínu bez aktuálního příslibu. Podle splatnosti zahrne i sporné příjmy. Bez příjmů ponechá jen výdaje. Opožděné výdaje jsou zahrnuté dnes. Model nevyužívá predikci z platební historie.
 - Zůstatek je odvozen z ověřených koncových stavů výpisů, může se lišit od živého bankovního účtu. Chybějící ověření některého účtu dané měny, nejasné platby nebo výpisy ke kontrole blokují konečný odhad. Chybějící ruční výdaje systém sám nezjistí.
-- Závazek vzniká ručně nebo potvrzením údajů z ISDOC. Do výhledu vstupuje zbývající částka otevřeného dokladu. Historie uchovává stav po každé změně. Oprava údajů a vyřazení vyžadují nejprve vrátit úhrady. Znovuotevření obnoví stav před uzavřením. Banka ani POHODA se tím nemění.
+- Závazek vzniká ručně nebo potvrzením údajů z ISDOC, PDF či skenu. Do výhledu vstupuje zbývající částka otevřeného dokladu. Historie uchovává stav po každé změně. Oprava údajů a vyřazení vyžadují nejprve vrátit úhrady. Znovuotevření obnoví stav před uzavřením. Banka ani POHODA se tím nemění.
 - Finance a zákazníci mají ochranný limit 20 000 řádků na přehled. Překročení vyvolá chybu. Před velkými piloty měřit náklady dotazů, odezvu a stránkovat také zobrazení seznamu. Mezi dávkami mohou při souběžných změnách vzniknout rozdíly. Výhled není podklad k automatickému odeslání ani uzávěrce.
 
 ## Stav ověření
@@ -30,7 +31,7 @@ Větev `integration/splatno-v1` spojuje main 289dc4e s pilotem 1ed5a34 a rozprac
 
 | Krok | Podmínka dokončení |
 |---|---|
-| 1. Přijaté faktury | Doplnit PDF a OCR, schválení, ověření duplicit podle IČO a párování odchozích bankovních pohybů s ručně zapsanými úhradami. |
+| 1. Přijaté faktury | Doplnit schvalování, kontrolu duplicit podle IČO a ruční propojení částečných úhrad s bankovním pohybem. |
 | 2. Integrace | Na oprávněných interních datech Fio ověřit uzavřený den a opakování. V testovací POHODĚ ověřit skutečnou odpověď, doplnit import vydaných i přijatých dokladů, mapování původních ID a dohledání rozdílů oběma směry. |
 | 3. Fakturace a kontakty | Doplnit chybějící procesy záloh, vyúčtování, oprav, opakování, uložených položek a společné časové osy u odběratelů a dodavatelů. |
 | 4. Automatizace | Ověřit poslední kontrolu ve chvíli odeslání při souběžné úhradě, příslibu, sporu a neúplném výpisu. Zkoušet jen testovací transport. |

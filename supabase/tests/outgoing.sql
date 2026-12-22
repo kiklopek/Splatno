@@ -1,0 +1,44 @@
+\set ON_ERROR_STOP on
+begin;
+do $$
+declare org uuid:=gen_random_uuid(); actor uuid:=gen_random_uuid(); result jsonb; statement uuid; entry uuid; response jsonb; rows jsonb; bill uuid:=gen_random_uuid();
+begin
+  insert into auth.users(id,email) values(actor,'camt-test@hlavica.cz');
+  insert into public.organizations(id,name,ico) values(org,'CAMT test','12345678');
+  -- Fixture: firmy mají trvalý přístup (bez řádku předplatného se nefakturuje).
+  insert into public.subscriptions(organization_id, status, plan, period, billing_exempt)
+    select o.id, 'active', 'business', 'yearly', true from public.organizations o
+    where not exists (select 1 from public.subscriptions s where s.organization_id = o.id);
+  insert into public.organization_members(organization_id,user_id,email,role) values(org,actor,'camt-test@hlavica.cz','admin');
+  set local role service_role;
+  perform public.save_received_bill(org,actor,bill,0,'open','Supplier','FP01',current_date,10000,'CZK','00123');
+  rows:=jsonb_build_array(jsonb_build_object('line_number',1,'record_type','075','fingerprint',repeat('d',64),'disposition','ignored','external_id','out:bank1',
+    'booked_on',current_date,'amount',-100,'currency','CZK','variable_symbol','123','counterparty_name','Supplier'));
+  result:=public.create_bank_statement_preview(org,actor,jsonb_build_object('source_format','gpc','original_filename','original.gpc','file_hash',repeat('d',64),
+    'statement_account','19-2000145399/0800','ignored_count',1),rows);
+  statement:=(result->>'id')::uuid;
+  if public.outgoing_matches(org)<>'[]'::jsonb then raise exception 'uncommitted';end if;
+  perform public.reconcile_bank_statement(org,actor,statement,1,false,false);
+  result:=public.outgoing_matches(org);
+  if jsonb_array_length(result)<>1 then raise exception 'missing match';end if;
+  entry:=(result->0->>'entry_id')::uuid;
+  if public.outgoing_matches(gen_random_uuid())<>'[]'::jsonb then raise exception 'other tenant';end if;
+  if has_function_privilege('authenticated','public.confirm_outgoing(uuid,uuid,uuid,int,uuid)','execute') then raise exception 'public write';end if;
+  begin
+    perform public.save_received_bill(org,actor,gen_random_uuid(),0,'open','Supplier','FP02',current_date,10000,'CZK','123');
+    if public.outgoing_matches(org)<>'[]'::jsonb then raise exception 'ambiguous';end if;
+    raise sqlstate 'P0099';
+  exception when sqlstate 'P0099' then null;end;
+  perform public.record_pilot_bill(org,actor,bill,1,'payment',minor=>100);
+  if public.outgoing_matches(org)<>'[]'::jsonb then raise exception 'partial';end if;
+  begin
+    perform public.confirm_outgoing(org,actor,bill,1,entry);
+    raise exception 'stale';
+  exception when serialization_failure then null;end;
+  perform public.record_pilot_bill(org,actor,bill,2,'reverse');
+  perform public.confirm_outgoing(org,actor,bill,3,entry);
+  if public.outgoing_matches(org)<>'[]'::jsonb or exists(select from public.pilot_cash_items(org) where id=bill) then raise exception 'not settled';end if;
+  perform public.record_pilot_bill(org,actor,bill,4,'open');
+  if public.outgoing_matches(org)<>'[]'::jsonb then raise exception 'replay';end if;
+end $$;
+rollback;

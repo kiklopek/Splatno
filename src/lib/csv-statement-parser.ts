@@ -31,6 +31,7 @@ export function parseCsvStatement(bytes: Uint8Array, custom?: {headerLine:number
     reason: row.reason,
     fingerprint: row.payment ? sha256(`csv:${row.payment.external_id}`) : sha256(`csv-line:${row.line}`),
     payment: row.payment,
+    debit: row.debit,
   }));
   const payments = rows.flatMap((row) => (row.payment ? [row.payment] : []));
 

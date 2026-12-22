@@ -18,6 +18,7 @@ export interface GpcPreviewEntry {
   reason?: string;
   fingerprint: string;
   payment?: PaymentImportRow;
+  debit?: PaymentImportRow;
   transactionCode?: string;
   /** Original CAMT field provenance; GPC/CSV do not populate this. */
   provenance?: { namespace: string; statement_id: string; entry_index: number; transaction_index: number; bank_reference: string | null; end_to_end: string | null };
@@ -214,19 +215,12 @@ export function parseGpcWithFingerprint(sha256: (value: Uint8Array | string) => 
       return;
     }
     const transactionCode = line.slice(60, 61);
-    if (transactionCode !== "2") {
-      const reason =
-        transactionCode === "1"
-          ? "Odchozí platba (debet)."
-          : transactionCode === "4" || transactionCode === "5"
-            ? "Storno platby."
-            : "Neznámý typ transakce.";
-      entries.push({
-        ...base,
-        disposition: "ignored",
-        reason,
-        transactionCode,
-      });
+    const debit = transactionCode === "1";
+    const ignored = { ...base, disposition: "ignored" as const, transactionCode,
+      reason: debit ? "Odchozí platba (debet)." :
+        transactionCode === "4" || transactionCode === "5" ? "Storno platby." : "Neznámý typ transakce." };
+    if (!debit && transactionCode !== "2") {
+      entries.push(ignored);
       return;
     }
     // Fio documents bytes 119-122 as the currency code, "0203" for CZK
@@ -236,6 +230,7 @@ export function parseGpcWithFingerprint(sha256: (value: Uint8Array | string) => 
     // a bank code there) are not checked.
     const currencyCode = line.slice(118, 122);
     if (GPC_CZK_CURRENCY_FIELD_BANKS.has(ownBankCode) && currencyCode !== "0203") {
+      if (debit) { entries.push(ignored); return; }
       entries.push({
         ...base,
         disposition: "error",
@@ -273,6 +268,10 @@ export function parseGpcWithFingerprint(sha256: (value: Uint8Array | string) => 
       counterparty_account_verified: counterpartyAccount.verified,
       note: `GPC doklad ${line.slice(35, 48).trim()}`,
     };
+    if (debit) {
+      entries.push(validatePaymentRows([payment], 1) ? { ...ignored, debit: payment } : ignored);
+      return;
+    }
     if (!validatePaymentRows([payment], 1)) {
       entries.push({
         ...base,

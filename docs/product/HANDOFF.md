@@ -4,9 +4,10 @@ Pokračovat na větvi `integration/splatno-v1`. Před převzetím ověřit `git 
 
 ## Přijaté faktury
 
-- Stránka `/invoices/received`, API `/api/pilot/finance`, migrace `20261222133000_received_bills.sql`. Vyžaduje pilotní firmu a roli admin nebo accounting. Podpora má pouze čtení.
-- ISDOC se zpracuje lokálně, uloží se potvrzená pole. Úhrada mění evidenci a výhled. Bankovní zůstatek zůstává podle výpisu. Automatické párování odchozích plateb zatím chybí.
-- Ověřeno na syntetických datech a v lokálním PostgreSQL. Další krok je průchod v oddělené Supabase včetně práv, konfliktu dvou relací a návratu po přihlášení. Poté připojit odchozí pohyby s kontrolou dvojího započtení ruční úhrady. Produkční data ani rozesílání neměnit.
+- Stránka `/invoices/received`, API `/api/pilot/finance`, migrace `20261222133000_received_bills.sql` a `20261222153000_received_outgoing.sql`. Vyžaduje pilotní firmu a roli admin nebo accounting. Podpora má pouze čtení.
+- Samostatný ISDOC se čte v prohlížeči. PDF a skeny jdou přes ověřené dočasné nahrání a `/api/invoices/extract` s `receivedOrg`. Server čte vložený ISDOC, text nebo lokální Tesseract. Bez volání Gemini. Ukládají se potvrzená pole, originál se trvale nearchivuje.
+- Nové importy CSV s účtem firmy a ověřené KB KM uchovávají debety jako záporné položky s prefixem `out:`. V seznamu příjmů zůstávají ignorované. Po potvrzení výpisu nabízí `outgoing_matches` nejvýše 50 jednoznačných shod najednou. Po souhlasu uživatele `confirm_outgoing` znovu ověří shodu a revizi, zapíše audit a uzavře doklad. Znovuotevření faktury neumožní opakovaně použít původní pohyb. Zůstatek účtu určuje výpis.
+- Ověřeno na syntetických datech a v lokálním PostgreSQL. Další krok je průchod v oddělené Supabase včetně Storage, práv, konfliktu dvou relací a návratu po přihlášení. Prověřit různé exporty bank, zkrácené názvy, storna a částečné platby. Produkční data ani rozesílání neměnit.
 
 ## Priorita uživatele
 

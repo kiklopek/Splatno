@@ -192,3 +192,10 @@ describe("KB internal account format", () => {
     expect(parsed.payments[0].counterparty_account).toBe("117840513");
   });
 });
+
+it("keeps debit evidence separate from receipts and excludes reversals", () => {
+  const parsed = parseGpc(file(transaction({ code: "1" }), transaction({ code: "4" })));
+  expect(parsed.payments).toHaveLength(0);
+  expect(parsed.entries[0].debit?.amount).toBeGreaterThan(0);
+  expect(parsed.entries[1].debit).toBeUndefined();
+});

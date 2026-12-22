@@ -3,6 +3,8 @@ import { act } from "react";
 import { createRoot } from "react-dom/client";
 import { SWRConfig } from "swr";
 import { it, expect, vi } from "vitest";
+import { confirmAction } from "@/lib/confirm-action";
+vi.mock("@/lib/confirm-action", () => ({ confirmAction: vi.fn() }));
 import { Received } from "./received";
 import { apiFetch } from "@/lib/api-client";
 vi.mock("@/lib/api-client", () => ({ apiFetch: vi.fn() }));
@@ -32,7 +34,18 @@ it("requires confirmation for partial payment, refreshes the balance and hides w
       writes.push(JSON.parse(String(init.body)));
       return { revision: 2 };
     }
-    return String(url).includes("history")
+    if (String(url).includes("outgoing"))
+      return writes.length
+        ? []
+        : [
+            {
+              ...bill,
+              entry_id: "payment",
+              variable_symbol: "12",
+              booked_on: "2026-12-01",
+            },
+          ];
+    return /history/.test(String(url))
       ? []
       : {
           total: 1,
@@ -59,6 +72,12 @@ it("requires confirmation for partial payment, refreshes the balance and hides w
     );
   try {
     await render(true);
+    vi.mocked(confirmAction).mockResolvedValueOnce(false);
+    await act(async () => button("Spárovat")!.click());
+    expect(confirmAction).toHaveBeenCalledWith(
+      expect.objectContaining({ description: expect.stringContaining("FP1") }),
+    );
+    expect(writes).toHaveLength(0);
     await act(async () => button("Detail")!.click());
     await act(async () => button("Zapsat úhradu")!.click());
     expect(writes).toHaveLength(0);
@@ -71,7 +90,7 @@ it("requires confirmation for partial payment, refreshes the balance and hides w
     await render(false);
     await act(async () => button("Detail")!.click());
     expect(button("Zapsat úhradu")).toBeUndefined();
-    expect(button("Načíst ISDOC")).toBeUndefined();
+    expect(button("Načíst PDF, sken nebo ISDOC")).toBeUndefined();
   } finally {
     await act(async () => root.unmount());
     host.remove();
