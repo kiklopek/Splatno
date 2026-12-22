@@ -1,10 +1,65 @@
 # Předání vývoje Splatna
 
-Pokračovat na větvi `integration/splatno-v1`. Před převzetím ověřit `git status -sb`, `git log -3 --oneline` a `git diff`. Číst AGENTS.md, místní návody Next.js a [integrační postup](INTEGRATION.md). Starší záznamy níže popisují vývoj před integrací.
+## Aktuální předání pro Claude
+
+Pracuj v [kiklopek/Splatno](https://github.com/kiklopek/Splatno/tree/integration/splatno-v1) na větvi `integration/splatno-v1`. Základ po P0 je `9b4bcf6`. Před změnami zkontroluj pracovní kopii, rozpracované změny a případné novější commity. Zachovej práci ostatních.
+
+```sh
+git status -sb
+git log -3 --oneline
+git diff --stat
+git fetch origin integration/splatno-v1
+git merge-base --is-ancestor 9b4bcf6 HEAD
+```
+
+Cílem je jednoduchý finanční přehled pro majitele malé firmy, vlastní fakturace, platby a upomínky. Vývoj probíhá interně s malým rozpočtem. Zachovej české rozhraní a zavedený design. U backendových změn stačí funkční kód a testy. POHODU odložit. Bez dalšího zadání nepublikovat web, nespouštět skutečné platby, rozesílky ani veřejný pilot.
+
+### Co je hotové
+
+- `5a18fc5` propojuje finance s konkrétním dokladem přes `/invoices/received?bill=<uuid>` a obnovuje data po zpracování výpisu.
+- `9b4bcf6` doplnil poslední kontrolu upomínky v `src/lib/email.ts` pro cron i ruční opakování. Dvě souběžná spojení PostgreSQL ověřila čekání na zápis úhrady a následné zamítnutí odeslání. Po dokončení kontroly končí databázový zámek. Zprávu předanou poskytovateli už nelze odvolat.
+- Přijaté faktury mají kontrolu IČO a čísla dokladu, záložní kontrolu podle názvu a ruční rozdělení celé odchozí platby mezi 1 až 50 dokladů ve stejné měně. Částečná úhrada faktury je povolená. Vrácení úhrady ponechá pohyb použitý. Viz `src/app/(workspace)/invoices/received/allocation.tsx`, `src/app/api/pilot/finance/route.ts` a `supabase/migrations/20261222170000_payment_safeguards.sql`.
+- Hlavní Supabase se zkušebními daty má po P0 všech 88 migrací. Web této větve nebyl nasazen. Historické migrace neupravovat. Pro další ověření viz [INTEGRATION.md](INTEGRATION.md).
+
+### P1 v doporučeném pořadí
+
+1. **Co dnes vyřešit.** Začni v `src/app/(workspace)/dashboard/finance-panel.tsx`. Využij `src/lib/pilot/today.ts`, stávající odpověď finance API a `src/app/(workspace)/reports/pilot/page.tsx`. Denní kontrola už existuje. Na nástěnce ukaž nejdřív výpisy ke kontrole a nevyřešené platby, pak splatné závazky a pohledávky po splatnosti. Odkazuj na `/invoices/payments`, `/invoices/payments/archive?scope=review`, konkrétní doklad nebo `/reports/pilot`. Upozorni na neověřená data. Neznámý počet nesmí vypadat jako nula. Nevyvozuj celkový počet z první stránky. Vyřešená položka po obnovení dat zmizí. Neprováděj finanční změny kliknutím na přehled.
+2. **Historie zákazníka.** Navázat na `src/app/(workspace)/customers/customers-client.tsx`. Propojit faktury, úhrady a komunikaci v časové ose s odkazy na zdroje. Oddělit firmy a měny, pokrýt stránkování a prázdný stav.
+3. **Zálohy, vyúčtování a opakování.** Nejdřív prověřit existující typy dokladů a výpočty. Otestovat zálohu započtenou právě jednou a opakované spuštění bez dvojí faktury. Odesílání řešit odděleně.
+
+U prvního úkolu ověř shodu počtů s cílovou stránkou, změnu po úhradě, chybějící výpis, příslib, spor, různé role a přepnutí firmy. Zachovej pilotní omezení, režim podpory pouze pro čtení a chování mimo pilot. Zkontroluj klávesnici a šířky 320, 390 a 1 440 px. Před pushnutím projdi diff a po pushnutí ověř vzdálený commit.
+
+### Spuštění a kontrola
+
+Node.js 22+ a pnpm 10.12.4 přes Corepack. Přečti `AGENTS.md`, `CLAUDE.md` a příslušnou příručku v `node_modules/next/dist/docs/`. V čisté kopii spusť `corepack pnpm install --frozen-lockfile`. Přístupy do GitHubu, Supabase a testovací relace nejsou součástí předání.
+
+Pro přihlášený pilot nastav lokálně podle `.env.example` odpovídající URL a klíče testovacího projektu. `SPLATNO_PILOT_ORGS` obsahuje UUID testovací firmy, `SPLATNO_PILOT_READY` zůstává prázdné, `PAYMENT_RECONCILIATION_MODE=shadow`. Nepoužívej živé klíče banky ani poštovní služby. Pilotní příznak sám ručnímu odeslání nezabrání. Tajné údaje, `.env.local` a stav přihlášení necommituj.
+
+```sh
+corepack pnpm dev
+```
+
+V druhém terminálu podle rozsahu změn a s připravenou testovací konfigurací spusť
+
+```sh
+corepack pnpm typecheck
+corepack pnpm test --maxWorkers=3 --testTimeout=45000
+corepack pnpm lint:responsive
+corepack pnpm check:migrations
+E2E_BASE_URL=http://127.0.0.1:3000 E2E_PILOT=1 corepack pnpm exec playwright test e2e/pilot-allocation.spec.ts --project=desktop --project=desktop-safari
+```
+
+Pro Playwright připrav prohlížeče a testovací účet podle `e2e/global-setup.ts`. Po zastavení vývojového serveru spusť `corepack pnpm build` s testovací konfigurací pro produkční sestavení. ESLint spusť nad změněnými soubory s `--max-warnings 0`.
+
+Při dokončení P0 prošlo 2 792 testů, 45 SQL souborů v dočasném PostgreSQL, TypeScript, ESLint změněných souborů, kontrola responzivity a build. Mobilní párování prošlo v Chromiu a WebKitu se simulovaným výpisem. Přes přihlášenou aplikaci a Supabase se ověřilo odmítnutí duplicity. Zbývá reálný výpis, kompletní cyklus s testovacím poštovním serverem, MFA a průchod dalšími rolemi.
+
+## Historie
+
+Následující záznamy platí k okamžiku jejich vzniku. Pro aktuální pořadí prací použij horní část dokumentu.
 
 ## Kontrola integrací 22. 12. 2026
 
-- Hlavní Supabase má trvale nasazených všech 87 verzí této větve. Dvě historické migrace ze zdrojového commitu `047bf0a` už na serveru byly. Těla čtyř funkcí se shodovala. CLI aplikovalo jen zbývajících 16 verzí a následný `supabase db push --linked --dry-run` nehlásil žádné změny. Web se tím nenasadil.
+- Před P0 měla hlavní Supabase nasazených 87 verzí. Dvě historické migrace ze zdrojového commitu `047bf0a` už na serveru byly. Těla čtyř funkcí se shodovala. CLI aplikovalo jen zbývajících 16 verzí a následný `supabase db push --linked --dry-run` nehlásil žádné změny. Web se tím nenasadil.
 - Po nasazení prošel v izolované transakci zápis testovací firmy, výpisu a závazku, spárování, návrat úhrady a kontrola opakovaného použití pohybu. Testovací transakce se vrátila. Počty záznamů v kontrolovaných tabulkách zůstaly stejné. Prošlo osm kontrol peněžních údajů, šest kontrol přístupu a kontrola práv 15 funkcí.
 - Ověřené služby zahrnují Auth health, osm čtecích RPC přes PostgREST včetně odmítnutí anonymního přístupu a oba soukromé buckety. Syntetické soubory prošly podepsaným nahráním, stažením, porovnáním obsahu, odmítnutím anonymního čtení a úklidem.
 - Přehled větví Supabase stále vracel `MIGRATIONS_FAILED` s časem poslední změny 8. 8. 2026. Projekt hlásil `ACTIVE_HEALTHY`. Historie migrací a živé dotazy jsou ověřené přímo. Při dalším automatickém nasazení zkontrolovat stav integrace GitHubu. Bezpečnostní kontrola Supabase upozornila na vypnutou kontrolu uniklých hesel. Nastavení Auth zůstalo beze změny.

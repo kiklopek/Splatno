@@ -1,5 +1,9 @@
 @AGENTS.md
 
+## Převzetí Splatna na větvi `integration/splatno-v1`
+
+Nejdřív přečti [aktuální předání](docs/product/HANDOFF.md#aktuální-předání-pro-claude) po nadpis „Historie“. Pro detailní ověření použij [integrační postup](docs/product/INTEGRATION.md). Starší záznamy obsahují překonané úkoly. POHODA je odložená. Při zadání „pokračuj P1“ začni přehledem „Co dnes vyřešit“.
+
 # Bankovní výpisy: čti specifikaci, nehádej z obsahu souboru
 
 Před jakoukoli prací na parsování bankovních výpisů, párování plateb nebo číslech
