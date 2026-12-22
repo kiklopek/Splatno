@@ -29,6 +29,41 @@ begin
     if public.outgoing_matches(org)<>'[]'::jsonb then raise exception 'ambiguous';end if;
     raise sqlstate 'P0099';
   exception when sqlstate 'P0099' then null;end;
+  -- A failed batch must not consume the movement or update any bill.
+  declare other uuid:=gen_random_uuid(); parts jsonb;
+  begin
+    perform public.save_received_bill(org,actor,other,0,'open','Supplier','FP02',current_date,6000,'CZK','','01234567');
+    begin
+      perform public.save_received_bill(org,actor,gen_random_uuid(),0,'open','Another spelling','fp 02',current_date,500,'CZK','','01234567');
+      raise exception 'duplicate ico';
+    exception when unique_violation then null;end;
+    if public.available_debits(org,1)->0->>'id' is distinct from entry::text then raise exception 'missing debit';end if;
+    parts:=jsonb_build_array(jsonb_build_object('id',bill,'revision',1,'minor',4000),
+      jsonb_build_object('id',other,'revision',1,'minor',6000));
+    begin
+      perform public.allocate_debit(org,actor,entry,jsonb_set(parts,'{0,minor}','3999'));
+      raise exception 'incorrect sum';
+    exception when invalid_parameter_value then null;end;
+    begin
+      perform public.allocate_debit(org,actor,entry,jsonb_set(parts,'{1,revision}','2'));
+      raise exception 'stale split';
+    exception when serialization_failure then null;end;
+    begin
+      perform public.allocate_debit(org,actor,entry,jsonb_set(parts,'{1,id}',to_jsonb(bill)));
+      raise exception 'duplicate bill';
+    exception when invalid_parameter_value then null;end;
+    if public.allocate_debit(org,actor,entry,parts)<>2 then raise exception 'count';end if;
+    if
+      (select paid_minor from public.pilot_bills where id=bill)<>4000 or
+      (select state from public.pilot_bills where id=other)<>'settled' or
+      (select count(*) from public.pilot_bill_events where outgoing_entry=entry)<>2 then raise exception 'split';end if;
+    if public.available_debits(org,1)<>'[]'::jsonb then raise exception 'consumed';end if;
+    begin
+      perform public.allocate_debit(org,actor,entry,parts);
+      raise exception 'replay';
+    exception when serialization_failure then null;end;
+    raise sqlstate 'P0099';
+  exception when sqlstate 'P0099' then null;end;
   -- Some real KB debits carry a zero-filled VS. Never use it to settle a bill.
   begin
     perform public.save_received_bill(org,actor,bill,1,'edit','Supplier','FP01',current_date,10000,'CZK','0000');

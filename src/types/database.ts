@@ -2074,12 +2074,24 @@ export type Database = {
         Args: { target_org: string }
         Returns: import("../lib/pilot/received").Outgoing[]
       }
+      available_debits: {
+        Args: { target_org: string; page_number: number }
+        Returns: import("../lib/pilot/received").Debit[]
+      }
+      allocate_debit: {
+        Args: { target_org: string; actor_user: string; entry: string; parts: Json }
+        Returns: number
+      }
+      authorize_reminder_dispatch: {
+        Args: { target_org: string; target_invoice: string; target_log: string; worker: string; expected_update: string; expected_paid: number; recipient: string }
+        Returns: boolean
+      }
       confirm_outgoing: {
         Args: { target_org: string; actor_user: string; bill: string; expected_revision: number; entry: string }
         Returns: number
       }
       save_received_bill: {
-        Args: { target_org: string; actor_user: string; bill: string; expected_revision: number; next_state: string; vendor: string; document: string; due: string; minor: number; code: string; symbol: string }
+        Args: { target_org: string; actor_user: string; bill: string; expected_revision: number; next_state: string; vendor: string; document: string; due: string; minor: number; code: string; symbol: string; vendor_ico: string }
         Returns: number
       }
       pilot_bill_history: {

@@ -18,6 +18,22 @@ begin
     values(invoice_a,org_a,'FV-R-001','Buyer','buyer@example.com',100,21,121,'CZK',current_date,current_date+7,actor,policy_a,array[-3,0,7,14]);
   insert into public.reminder_log(id,organization_id,invoice_id,stage,scheduled_for,sent_to,status)
     values(job,org_a,invoice_a,'before_due',current_date+4,'buyer@example.com','queued');
+  declare worker uuid:=gen_random_uuid(); stamp timestamptz;
+  begin
+    update public.reminder_log set lease_token=worker,lease_expires_at=now()+interval '1 minute' where id=job;
+    select updated_at into stamp from public.invoices where id=invoice_a;
+    set local role service_role;
+    if not public.authorize_reminder_dispatch(org_a,invoice_a,job,worker,stamp,0,'buyer@example.com')
+      or public.authorize_reminder_dispatch(org_b,invoice_a,job,worker,stamp,0,'buyer@example.com')
+      or public.authorize_reminder_dispatch(org_a,invoice_a,job,gen_random_uuid(),stamp,0,'buyer@example.com')
+      or public.authorize_reminder_dispatch(org_a,invoice_a,job,worker,stamp,1,'buyer@example.com')
+      then raise exception 'dispatch eligibility'; end if;
+    reset role;
+    update public.invoices set paid_amount=121,status='paid',paid_at=now() where id=invoice_a;
+    if public.authorize_reminder_dispatch(org_a,invoice_a,job,worker,stamp,0,'buyer@example.com')
+      then raise exception 'paid while preparing PDF';end if;
+    raise sqlstate 'P0099';
+  exception when sqlstate 'P0099' then null;end;
   set local role service_role;
   result := public.set_api_invoice_reminders(org_a,actor,invoice_a,true);
   if result->>'paused' <> 'true' or result->>'next_reminder_at' is not null then raise exception 'pause did not clear schedule'; end if;

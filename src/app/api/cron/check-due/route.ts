@@ -5,7 +5,7 @@ import { canManageInvoices, getRequestIdentity } from "@/lib/auth";
 import { createServiceClient, nullableRpcString } from "@/lib/supabase-server";
 import { isSameOriginMutation } from "@/lib/request-security";
 import { logError } from "@/lib/structured-log";
-import { sendReminderEmail } from "@/lib/email";
+import { ReminderChangedError, sendReminderEmail } from "@/lib/email";
 import { isBlockedReminderRecipient } from "@/lib/reminder-recipient-policy";
 import type { ReminderEmailCompany } from "@/lib/reminder-email-template";
 import { generateInvoicePdf, invoicePdfFilename } from "@/lib/invoice-pdf";
@@ -442,6 +442,7 @@ async function executeReminderAutomation(targetOrganizationId?: string, manualTr
       const company = companies.get(job.organization_id);
       const attachment = company ? { filename: invoicePdfFilename(invoice), content: await generateInvoicePdf(invoice, company) } : null;
       const result = await sendReminderEmail({
+        reminderClaim: { id: job.id, leaseToken: job.lease_token },
         to: invoice.counterparty_email,
         invoice,
         stage: job.stage,
@@ -459,6 +460,11 @@ async function executeReminderAutomation(targetOrganizationId?: string, manualTr
       if (completionError || !completed) throw new Error("Odeslání se nepodařilo potvrdit v databázi.");
       incrementOrganization(job.organization_id, "sent");
     } catch (cause) {
+      if (cause instanceof ReminderChangedError) {
+        await db.rpc("skip_claimed_reminder_job", { target_log_id: job.id, target_lease_token: job.lease_token, skipped_time: new Date().toISOString() });
+        incrementOrganization(job.organization_id, "skipped");
+        continue;
+      }
       const message = cause instanceof Error ? cause.message : "Neznámá chyba";
       await db.rpc("fail_claimed_reminder_job", { target_log_id: job.id, target_lease_token: job.lease_token,
         failure_message: message, retry_time: atCronTime(today), failed_time: new Date().toISOString() });

@@ -14,6 +14,7 @@ const org = { name: "Firma s.r.o.", ico: "87654321", dic: null };
 it("uses the supplier and outstanding amount for received OCR", () => {
   expect(readReceived({ text }, org)).toMatchObject({
     name: "Servis s.r.o.",
+    supplierIco: "12345678",
     amount: "1200.50",
     due: "2026-10-12",
     vs: "456",

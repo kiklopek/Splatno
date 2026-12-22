@@ -34,6 +34,21 @@ export async function GET(request: Request) {
   try {
     const params = new URL(request.url).searchParams;
     const view = params.get("view");
+    if (view === "debits") {
+      const page_number = Number(params.get("page") ?? 1);
+      if (
+        !Number.isInteger(page_number) ||
+        page_number < 1 ||
+        page_number > 100000
+      )
+        return problem("Zkontrolujte stránku.", 400);
+      const { data, error } = await user.service.rpc("available_debits", {
+        target_org: org,
+        page_number,
+      });
+      if (error || !data) throw Error();
+      return success(data);
+    }
     if (view === "outgoing") {
       const { data, error } = await user.service.rpc("outgoing_matches", {
         target_org: org,
@@ -154,6 +169,51 @@ export async function POST(request: Request) {
   )
     return problem("Nemáte oprávnění.", 403);
   const body = await request.json().catch(() => null);
+  if (body?.state === "allocate" && body.org === org) {
+    if (
+      typeof body.entry !== "string" ||
+      !uuid.test(body.entry) ||
+      !Array.isArray(body.parts) ||
+      !body.parts.length ||
+      body.parts.length > 50
+    )
+      return problem("Zkontrolujte rozdělení platby.", 400);
+    const parts = [];
+    const seen = new Set<string>();
+    try {
+      for (const part of body.parts) {
+        if (
+          typeof part?.id !== "string" ||
+          !uuid.test(part.id) ||
+          seen.has(part.id.toLowerCase()) ||
+          !Number.isSafeInteger(part.revision) ||
+          part.revision < 1
+        )
+          throw Error();
+        seen.add(part.id.toLowerCase());
+        parts.push({
+          id: part.id,
+          revision: part.revision,
+          minor: paymentMinor(part.amount),
+        });
+      }
+    } catch {
+      return problem("Zkontrolujte doklady a částky.", 400);
+    }
+    const { data, error } = await user.service.rpc("allocate_debit", {
+      target_org: org,
+      actor_user: user.user.id,
+      entry: body.entry,
+      parts,
+    });
+    if (error?.code === "22023")
+      return problem("Zkontrolujte součet, měnu a zůstatky faktur.", 400);
+    if (error?.code === "40001" || error?.code === "23505")
+      return problem("Platba nebo faktura se změnila. Obnovte seznam.", 409);
+    if (error || data !== parts.length)
+      return problem("Rozdělení nelze potvrdit. Zkontrolujte historii.", 503);
+    return success({ count: data });
+  }
   if (
     !body ||
     body.org !== org ||
@@ -172,6 +232,9 @@ export async function POST(request: Request) {
     ].includes(body.state) ||
     (body.state === "bank" &&
       (typeof body.entry !== "string" || !uuid.test(body.entry))) ||
+    (body.supplierIco !== undefined &&
+      (typeof body.supplierIco !== "string" ||
+        !/^(?:[0-9]{8})?$/.test(body.supplierIco))) ||
     (body.vs !== undefined &&
       (typeof body.vs !== "string" || !/^\d{0,10}$/.test(body.vs))) ||
     (!body.revision && body.state !== "open")
@@ -205,6 +268,7 @@ export async function POST(request: Request) {
             ...args,
             ...fields,
             next_state: body.state,
+            vendor_ico: body.supplierIco ?? "",
             symbol: body.vs ?? "",
           })
         : await user.service.rpc("record_pilot_bill", {
@@ -220,7 +284,7 @@ export async function POST(request: Request) {
       );
     if (error.code === "23505")
       return problem(
-        "Tento doklad už je v evidenci. Zkontrolujte dodavatele a číslo.",
+        "Tento doklad už je v evidenci. Zkontrolujte IČO, dodavatele a číslo faktury.",
         409,
       );
     if (error.code === "40001")

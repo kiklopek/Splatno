@@ -7,7 +7,7 @@ vi.mock("server-only", () => ({}));
 // Ověřuje se tu to, co může způsobit skutečnou škodu: odeslání z vývoje
 // na cizí adresu, dvojí doručení, a odeslání bez konfigurace.
 
-const suppression = vi.hoisted(() => ({ blocked: [] as string[], failed: false, org: "", payload: null as null | Record<string, unknown>, stageFailed: false }));
+const suppression = vi.hoisted(() => ({ authorized: true as boolean | null, blocked: [] as string[], failed: false, org: "", payload: null as null | Record<string, unknown>, stageFailed: false }));
 
 const sent: Array<{ payload: Record<string, unknown>; options: Record<string, unknown> }> = [];
 
@@ -25,6 +25,7 @@ vi.mock("resend", () => ({
 vi.mock("@/lib/supabase-server", () => ({
   createServiceClient: () => {
     return { rpc: async (name: string, args: { email_payload: Record<string, unknown> }) => {
+      if (name === "authorize_reminder_dispatch") return { data: suppression.authorized, error: suppression.authorized === null ? {} : null };
       if (name !== "stage_invoice_email") throw new Error("Unexpected RPC");
       if (suppression.stageFailed) return { data: null, error: { message: "db down" } };
       suppression.payload ??= JSON.parse(JSON.stringify(args.email_payload));
@@ -58,6 +59,7 @@ const company = {
 const ORIGINAL_ENV = { ...process.env };
 
 beforeEach(() => {
+  suppression.authorized = true;
   sent.length = 0;
   suppression.blocked = []; suppression.failed = false; suppression.org = ""; suppression.payload = null; suppression.stageFailed = false;
   process.env.RESEND_API_KEY = "re_test";
@@ -209,7 +211,8 @@ describe("sendReminderEmail", () => {
   it("only sets cc when there is something to copy", async () => {
     await send();
     expect((sent[0].payload as { cc?: unknown }).cc).toBeUndefined();
-    sent.length = 0;
+    suppression.authorized = true;
+  sent.length = 0;
   suppression.blocked = []; suppression.failed = false; suppression.org = ""; suppression.payload = null; suppression.stageFailed = false;
     await send({ template: { subject: "S", body: "B", cc: ["ucetni@example.cz"] } });
     expect((sent[0].payload as { cc?: string[] }).cc).toEqual(["ucetni@example.cz"]);
@@ -244,4 +247,16 @@ describe("pojistka proti odeslání z vývoje", () => {
     ).rejects.toThrow();
     expect(sent).toHaveLength(0);
   });
+});
+
+it("never reaches the provider when a payment arrives during preparation or the guard fails", async () => {
+  const reminderClaim = { id: "job", leaseToken: "worker" };
+  suppression.authorized = false;
+  await expect(send({ reminderClaim })).rejects.toThrow("Stav faktury");
+  suppression.authorized = null;
+  await expect(send({ reminderClaim })).rejects.toThrow("nelze ověřit");
+  expect(sent).toHaveLength(0);
+  suppression.authorized = true;
+  await send({ reminderClaim });
+  expect(sent).toHaveLength(1);
 });

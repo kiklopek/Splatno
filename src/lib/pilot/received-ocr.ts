@@ -42,6 +42,7 @@ export function readReceived(
     minorUnits(invoice.money_evidence?.initial_paid ?? 0);
   return {
     name,
+    supplierIco: seller.length === 1 && /^\d{8}$/.test(seller[0]) ? seller[0] : "",
     number: invoice.invoice_number,
     vs: invoice.variable_symbol,
     due: invoice.due_date,

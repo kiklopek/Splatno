@@ -140,3 +140,39 @@ it("revalidates bank matches using the session, entry and bill revision", async 
   expect((await write({ ...match, entry })).status).toBe(403);
   expect(rpc).toHaveBeenCalledTimes(1);
 });
+it("validates optional supplier identifiers and preserves leading zeros", async () => {
+  expect((await write({ ...bill, supplierIco: "ABC12345" })).status).toBe(400);
+  expect(rpc).not.toHaveBeenCalled();
+  expect((await write({ ...bill, supplierIco: "00123456" })).status).toBe(200);
+  expect(rpc).toHaveBeenCalledWith(
+    "save_received_bill",
+    expect.objectContaining({ vendor_ico: "00123456" }),
+  );
+});
+it("checks allocations, derives the actor and rejects replay", async () => {
+  const part = { id: bill.id, revision: 1, amount: "12,30" };
+  const batch = {
+    org,
+    state: "allocate",
+    entry: crypto.randomUUID(),
+    parts: [part],
+  };
+  for (const parts of [
+    [],
+    [part, part],
+    [{ ...part, amount: "-1" }],
+    [{ ...part, revision: 0 }],
+  ]) {
+    expect((await write({ ...batch, parts })).status).toBe(400);
+  }
+  expect(rpc).not.toHaveBeenCalled();
+  expect((await write(batch)).status).toBe(200);
+  expect(rpc).toHaveBeenCalledWith("allocate_debit", {
+    target_org: org,
+    actor_user: "actor",
+    entry: batch.entry,
+    parts: [{ id: part.id, revision: 1, minor: 1230 }],
+  });
+  rpc.mockResolvedValueOnce({ error: { code: "40001" } });
+  expect((await write(batch)).status).toBe(409);
+});

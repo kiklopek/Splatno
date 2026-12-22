@@ -3,7 +3,7 @@ import { apiError } from "@/lib/api-response";
 // Lokální proměnná v této routě se jmenuje logError, proto alias.
 import { logError as logFailure } from "@/lib/structured-log";
 import { canManageInvoices, getRequestIdentity } from "@/lib/auth";
-import { sendReminderEmail } from "@/lib/email";
+import { ReminderChangedError, sendReminderEmail } from "@/lib/email";
 import { generateInvoicePdf, invoicePdfFilename } from "@/lib/invoice-pdf";
 import { compareDate, evaluateReminderEligibility, hasReminderAttemptBudget, MAX_MANUAL_REMINDER_ATTEMPTS, todayInTimeZone, type ReminderIneligibleReason } from "@/lib/reminders";
 import { isSameOriginMutation } from "@/lib/request-security";
@@ -97,9 +97,10 @@ export async function POST(request: Request, { params }: Context) {
     return apiError(request, "E-mailovou šablonu se nepodařilo načíst.", 500, "email_template_read_failed");
   }
 
+  const leaseToken = crypto.randomUUID();
   const claimedAt = new Date().toISOString();
   const { data: claimed, error: claimError } = await identity.service.from("reminder_log").update({
-    status: "queued",
+    status: "queued", lease_token: leaseToken, lease_expires_at: new Date(Date.now() + 300_000).toISOString(),
     attempt_count: (log.attempt_count ?? 0) + 1,
     sent_to: invoice.counterparty_email,
     error_message: null,
@@ -116,26 +117,26 @@ export async function POST(request: Request, { params }: Context) {
   if (currentInvoiceError) {
     const failure = reminderDatabaseError(`Opětovné ověření faktury ${invoice.invoice_number}`, currentInvoiceError);
     logFailure("Opětovné ověření faktury před opakováním upomínky selhalo", currentInvoiceError, { invoice_id: id, reminder_id: reminderId });
-    await identity.service.from("reminder_log").update({ status: "failed", error_message: failure, updated_at: new Date().toISOString() })
-      .eq("id", reminderId).eq("status", "queued");
+    await identity.service.from("reminder_log").update({ lease_token: null, lease_expires_at: null, status: "failed", error_message: failure, updated_at: new Date().toISOString() })
+      .eq("id", reminderId).eq("lease_token", leaseToken).eq("status", "queued");
     return apiError(request, "Fakturu se nepodařilo znovu ověřit. Pokus zůstal připravený k opakování.", 500, "REMINDER_INVOICE_RECHECK_FAILED");
   }
   if (!currentInvoice || !["pending", "overdue"].includes(currentInvoice.status) || currentInvoice.due_date !== invoice.due_date || currentInvoice.reminder_policy_id !== invoice.reminder_policy_id || JSON.stringify(currentInvoice.reminder_days_snapshot) !== JSON.stringify(invoice.reminder_days_snapshot)) {
-    await identity.service.from("reminder_log").update({ status: "skipped", error_message: null, updated_at: new Date().toISOString() })
-      .eq("id", reminderId).eq("status", "queued");
+    await identity.service.from("reminder_log").update({ lease_token: null, lease_expires_at: null, status: "skipped", error_message: null, updated_at: new Date().toISOString() })
+      .eq("id", reminderId).eq("lease_token", leaseToken).eq("status", "queued");
     return NextResponse.json({ error: "Faktura se mezitím změnila; upomínka nebyla odeslána." }, { status: 409 });
   }
   if (currentInvoice.reminders_paused || currentInvoice.reminder_policy?.is_active === false) {
-    await identity.service.from("reminder_log").update({ status: "failed", error_message: log.error_message, updated_at: new Date().toISOString() })
-      .eq("id", reminderId).eq("status", "queued");
+    await identity.service.from("reminder_log").update({ lease_token: null, lease_expires_at: null, status: "failed", error_message: log.error_message, updated_at: new Date().toISOString() })
+      .eq("id", reminderId).eq("lease_token", leaseToken).eq("status", "queued");
     return NextResponse.json({ error: "Upomínky byly mezitím pozastavené; e-mail nebyl odeslán." }, { status: 409 });
   }
   const { data: currentSuppression, error: currentSuppressionError } = await identity.service.from("email_suppressions")
     .select("reason").eq("organization_id", organizationId)
     .eq("email", currentInvoice.counterparty_email.toLowerCase()).maybeSingle();
   if (currentSuppressionError || currentSuppression) {
-    await identity.service.from("reminder_log").update({ status: "failed", error_message: log.error_message, updated_at: new Date().toISOString() })
-      .eq("id", reminderId).eq("status", "queued");
+    await identity.service.from("reminder_log").update({ lease_token: null, lease_expires_at: null, status: "failed", error_message: log.error_message, updated_at: new Date().toISOString() })
+      .eq("id", reminderId).eq("lease_token", leaseToken).eq("status", "queued");
     return NextResponse.json({ error: currentSuppressionError ? "Stav e-mailové adresy se mezitím nepodařilo ověřit." : "E-mailová adresa byla mezitím zablokována; zpráva nebyla odeslána." }, { status: currentSuppressionError ? 500 : 409 });
   }
 
@@ -146,6 +147,7 @@ export async function POST(request: Request, { params }: Context) {
     if (companyError || !company) throw new Error("Firemní údaje pro e-mail se nepodařilo načíst.");
     const attachment = { filename: invoicePdfFilename(currentInvoice as Invoice), content: await generateInvoicePdf(currentInvoice as Invoice, company) };
     const result = await sendReminderEmail({
+      reminderClaim: { id: reminderId, leaseToken },
       to: currentInvoice.counterparty_email,
       invoice: currentInvoice as Invoice,
       stage: log.stage as ReminderStage,
@@ -156,7 +158,8 @@ export async function POST(request: Request, { params }: Context) {
     });
     if (result.error) throw new Error(result.error.message);
     const sentAt = new Date().toISOString();
-    const { data: completed, error: completionError } = await identity.service.rpc("complete_reminder_send", {
+    const { data: completed, error: completionError } = await identity.service.rpc("complete_claimed_reminder_send", {
+      target_lease_token: leaseToken,
       target_log_id: reminderId,
       provider_id: result.data?.id ?? null,
       sent_time: sentAt,
@@ -168,12 +171,16 @@ export async function POST(request: Request, { params }: Context) {
       invoice: { id, reminders_sent: Number(currentInvoice.reminders_sent) + 1, last_reminder_at: sentAt, next_reminder_at: nextFuture ? atCronTime(nextFuture.scheduledFor) : null },
     });
   } catch (cause) {
+    if (cause instanceof ReminderChangedError) {
+      await identity.service.rpc("skip_claimed_reminder_job", { target_log_id: reminderId, target_lease_token: leaseToken, skipped_time: new Date().toISOString() });
+      return NextResponse.json({ error: "Stav faktury nebo upomínky se změnil. Zpráva nebyla odeslána." }, { status: 409 });
+    }
     const failedAt = new Date().toISOString();
     await identity.service.from("reminder_log").update({
-      status: "failed",
+      status: "failed", lease_token: null, lease_expires_at: null,
       error_message: cause instanceof Error ? cause.message.slice(0, 1000) : "Neznámá chyba",
       updated_at: failedAt,
-    }).eq("id", reminderId).eq("status", "queued");
+    }).eq("id", reminderId).eq("lease_token", leaseToken).eq("status", "queued");
     logFailure("Opakované odeslání upomínky selhalo", cause, { invoice_id: id, reminder_id: reminderId });
     return apiError(request, "E-mail se nepodařilo odeslat. Pokus zůstal bezpečně uložený v historii.", 502, "reminder_retry_send_failed");
   }

@@ -12,6 +12,8 @@ import {
   type BillEvent,
   type BillPage,
 } from "@/lib/pilot/received";
+import { Allocation } from "./allocation";
+import { base, endpoint, date, money } from "./bill-display";
 import s from "./received.module.css";
 
 const scopes = {
@@ -40,14 +42,6 @@ const events = {
   open: "Znovu otevřeno",
   reverse: "Úhrada vrácena",
 };
-const money = (minor: number, currency: string) =>
-  (minor / 100).toLocaleString("cs-CZ", {
-    minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  }) +
-  " " +
-  currency;
-const date = (day: string) => day.split("-").reverse().join(". ");
 type Props = {
   initialBill?: Bill;
   initialMessage?: string;
@@ -57,6 +51,7 @@ type Props = {
   query: string;
 };
 type Draft = {
+  supplierIco?: string;
   vs?: string;
   notice?: string;
   name: string;
@@ -66,8 +61,6 @@ type Draft = {
   currency: string;
 };
 type Selection = { bill: Bill; draft?: never } | { bill?: never; draft: Draft };
-const endpoint = "/api/pilot/finance";
-const base = (org: string) => endpoint + "?org=" + encodeURIComponent(org);
 function History({ org, bill }: { org: string; bill: Bill }) {
   const [page, setPage] = useState(1);
   const { data, error, mutate } = useSWR<BillEvent[]>(
@@ -93,7 +86,9 @@ function History({ org, bill }: { org: string; bill: Bill }) {
           <small>
             {b.bank_date && (
               <>
-                Výpis {date(b.bank_date)} · VS {b.bank_vs} ·{" "}
+                Výpis {date(b.bank_date)}
+                {b.bank_vs && " · VS " + b.bank_vs}
+                {b.bank_minor && " · " + money(b.bank_minor, b.currency)} ·{" "}
               </>
             )}
             Uhrazeno {money(b.paid_minor, b.currency)} z{" "}
@@ -236,6 +231,22 @@ function Detail({
                     maxLength={150}
                     defaultValue={bill?.supplier ?? draft?.name}
                   />
+                </label>
+                <label>
+                  IČO dodavatele (nepovinné)
+                  <input
+                    name="supplierIco"
+                    inputMode="numeric"
+                    pattern="[0-9]{8}"
+                    maxLength={8}
+                    defaultValue={
+                      bill?.supplier_ico ?? draft?.supplierIco ?? ""
+                    }
+                  />
+                  <small>
+                    S IČO rozpoznáme stejný doklad i pod jiným názvem
+                    dodavatele.
+                  </small>
                 </label>
                 {draft?.notice && <p role="status">{draft.notice}</p>}
                 <div className={s.fields}>
@@ -547,6 +558,9 @@ export function Received({
           </div>
         )}
       </header>
+      {editable && (
+        <Allocation org={org} refresh={refresh} notify={setMessage} />
+      )}
       {matchError ? (
         <p role="alert">Shody s výpisy nelze ověřit. Obnovte seznam.</p>
       ) : (
@@ -654,7 +668,10 @@ export function Received({
                   <div key={b.id} className={s.row}>
                     <div>
                       <strong>{b.supplier}</strong>
-                      <small>{b.document_number}</small>
+                      <small>
+                        {b.document_number}
+                        {b.supplier_ico && " · IČO " + b.supplier_ico}
+                      </small>
                     </div>
                     <span>
                       <span className={s.mobile}>Splatnost </span>

@@ -503,6 +503,10 @@ export function FinanceView({
               <input required name="name" maxLength={150} />
             </label>
             <label>
+              IČO dodavatele (nepovinné)
+              <input name="supplierIco" inputMode="numeric" pattern="[0-9]{8}" maxLength={8} />
+            </label>
+            <label>
               Číslo dokladu
               <input required name="number" maxLength={80} />
             </label>

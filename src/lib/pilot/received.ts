@@ -3,6 +3,7 @@ import { minorUnits, isIsoCurrency } from "../money";
 export type Bill = {
   id: string;
   supplier: string;
+  supplier_ico?: string | null;
   variable_symbol?: string | null;
   document_number: string;
   due_date: string;
@@ -11,6 +12,14 @@ export type Bill = {
   currency: string;
   state: "open" | "settled" | "cancelled";
   revision: number;
+};
+export type Debit = {
+  id: string;
+  counterparty_name: string | null;
+  variable_symbol: string | null;
+  currency: string;
+  booked_on: string;
+  minor: number;
 };
 export type Outgoing = Pick<
   Bill,
@@ -26,7 +35,11 @@ export type BillEvent = {
   revision: number;
   action: "bank" | "create" | "edit" | "payment" | "reverse" | Bill["state"];
   recorded_at: string;
-  snapshot: Omit<Bill, "id"> & { bank_date?: string; bank_vs?: string };
+  snapshot: Omit<Bill, "id"> & {
+    bank_date?: string;
+    bank_vs?: string;
+    bank_minor?: number;
+  };
 };
 export function paymentMinor(value: unknown) {
   if (typeof value !== "string" || !/^\d{1,12}([,.]\d{1,2})?$/.test(value))
@@ -71,6 +84,7 @@ export function fromIsdoc(xml: string, ico: string) {
     number,
     currency,
     amount: payableAmount.toFixed(2),
+    supplierIco: /^\d{8}$/.test(doc.supplier.ico ?? "") ? (doc.supplier.ico ?? "") : "",
     vs: doc.variableSymbol ?? "",
     due: doc.dueDate ?? "",
   };

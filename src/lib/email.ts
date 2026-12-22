@@ -30,12 +30,15 @@ function appBaseUrl() {
   return configuredBase || (vercelBase ? `https://${vercelBase}` : "");
 }
 
+export class ReminderChangedError extends Error {}
+
 export async function sendReminderEmail(params: {
   to: string;
   invoice: Invoice;
   stage: ReminderStage;
   purpose?: "issue";
   idempotencyKey: string;
+  reminderClaim?: { id: string; leaseToken: string };
   delivery?: { id: string; leaseToken: string };
   template?: { subject: string; body: string; reply_to?: string | null; cc?: string[] | null } | null;
   company?: ReminderEmailCompany;
@@ -124,6 +127,16 @@ export async function sendReminderEmail(params: {
     payload = data as unknown as typeof payload;
   }
   await assertEmailRecipientsNotSuppressed(params.invoice.organization_id, [payload.to, ...(payload.cc ?? [])]);
+  if (params.reminderClaim) {
+    const { data, error } = await createServiceClient().rpc("authorize_reminder_dispatch", {
+      target_org: params.invoice.organization_id, target_invoice: params.invoice.id,
+      target_log: params.reminderClaim.id, worker: params.reminderClaim.leaseToken,
+      expected_update: params.invoice.updated_at, expected_paid: params.invoice.paid_amount,
+      recipient: params.to,
+    });
+    if (error || typeof data !== "boolean") throw new Error("Před odesláním nelze ověřit úhradu.");
+    if (!data) throw new ReminderChangedError("Stav faktury nebo upomínky se změnil.");
+  }
   const resend = new Resend(key);
   return resend.emails.send(payload, { idempotencyKey: params.idempotencyKey });
 }
