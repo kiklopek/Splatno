@@ -19,7 +19,7 @@ Cílem je jednoduchý finanční přehled pro majitele malé firmy, vlastní fak
 - `5a18fc5` propojuje finance s konkrétním dokladem přes `/invoices/received?bill=<uuid>` a obnovuje data po zpracování výpisu.
 - `9b4bcf6` doplnil poslední kontrolu upomínky v `src/lib/email.ts` pro cron i ruční opakování. Dvě souběžná spojení PostgreSQL ověřila čekání na zápis úhrady a následné zamítnutí odeslání. Po dokončení kontroly končí databázový zámek. Zprávu předanou poskytovateli už nelze odvolat.
 - Přijaté faktury mají kontrolu IČO a čísla dokladu, záložní kontrolu podle názvu a ruční rozdělení celé odchozí platby mezi 1 až 50 dokladů ve stejné měně. Částečná úhrada faktury je povolená. Vrácení úhrady ponechá pohyb použitý. Viz `src/app/(workspace)/invoices/received/allocation.tsx`, `src/app/api/pilot/finance/route.ts` a `supabase/migrations/20261222170000_payment_safeguards.sql`.
-- Hlavní Supabase má od 22. 12. 2026 91 migrací včetně tří z P1. **Není to jen zkušební databáze:** vedle cvičné firmy (IČO 99999994) v ní pracuje skutečná firma. Testovací zápisy vždy omezit na cvičnou firmu. Web této větve nebyl nasazen. Historické migrace neupravovat. Pro další ověření viz [INTEGRATION.md](INTEGRATION.md).
+- Hlavní Supabase má od 23. 12. 2026 všech 92 migrací včetně P1. **Není to jen zkušební databáze:** vedle cvičné firmy (IČO 99999994) v ní pracuje skutečná firma. Testovací zápisy vždy omezit na cvičnou firmu. Web této větve nebyl nasazen. Historické migrace neupravovat. Pro další ověření viz [INTEGRATION.md](INTEGRATION.md).
 
 ### Nástěnka na jednu obrazovku, 22. 12. 2026
 
@@ -46,7 +46,7 @@ Pravidla nástěnky po nezávislé revizi:
 
 ### P1 hotové 22. 12. 2026
 
-Tři migrace P1 (`20261222180000`, `20261222181000`, `20261222182000`) jsou na hlavní Supabase od 22. 12. 2026, verze souhlasí s názvy souborů. **Před nasazením webu** zbývá aplikovat `20261222183000_drop_legacy_net_amount_check.sql`. Hlavní databáze má navíc omezení `invoices_amount_without_vat_positive`, které žádná migrace nevytváří. Bez opravy nejde vystavit konečnou fakturu plně pokrytou zálohami. Vše je dostupné jen pilotní firmě.
+Tři migrace P1 (`20261222180000`, `20261222181000`, `20261222182000`) jsou na hlavní Supabase od 22. 12. 2026, verze souhlasí s názvy souborů. Migrace `20261222183000_drop_legacy_net_amount_check.sql` je tam od 23. 12. 2026. Odstranila omezení `invoices_amount_without_vat_positive`, které žádná migrace nevytvářela a které blokovalo konečnou fakturu plně pokrytou zálohami. Vše je dostupné jen pilotní firmě.
 
 1. **Co dnes vyřešit.** `financeTasks` v `src/app/(workspace)/dashboard/overview-model.ts`, karta `TasksCard` v `overview-cards.tsx`. Řádky: chybějící nebo neověřený výpis, splatné závazky (jeden vede na doklad, více se sloučí), pohledávky po splatnosti s počtem příslibů a sporů, nevyřešené platby, výpisy ke kontrole, opakované faktury k vystavení. Ostatní firmy mají úkoly ze souhrnu faktur (`summaryTasks`). „Není co řešit“ se ukáže jen při ověření všech zdrojů. Přehled nic nemění.
 2. **Historie zákazníka.** `/customers/<uuid>`, odkaz ze seznamu zákazníků. Funkce `customer_timeline` skládá vystavení, storna, úhrady, upomínky, odeslání a dohody po 50 záznamech a podle měny. Role viewer nevidí interní poznámky k dohodám.
