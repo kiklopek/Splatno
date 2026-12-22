@@ -370,16 +370,6 @@ export function SettingsClient({
           title="Nastavení"
           description={canAdminister ? "Firemní údaje a přístupy uživatelů." : "Firemní údaje pouze pro čtení."}
           essential={!canAdminister}
-          actions={canAdminister && (
-            <button
-              type="submit"
-              form="company-settings-form"
-              className="btn primary"
-              disabled={saving || loading}
-            >
-              {saving ? "Ukládám…" : "Uložit firemní údaje"}
-            </button>
-          )}
         />
         {!loading && (
           <nav className={styles.jumpLinks} aria-label="Sekce nastavení">

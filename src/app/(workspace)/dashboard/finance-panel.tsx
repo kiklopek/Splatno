@@ -247,12 +247,12 @@ export function FinancePanel({ org }: { org: string }) {
   );
   if (error || (data && data.org !== org))
     return (
-      <section className={s.panel} role="alert">
+      <section data-finance className={s.panel} role="alert">
         Finanční přehled nelze ověřit.{" "}
         <button onClick={() => void mutate()}>Zkusit znovu</button>
       </section>
     );
-  if (!data) return <p role="status">Ověřuji výpisy a doklady…</p>;
+  if (!data) return <p data-finance role="status">Ověřuji výpisy a doklady…</p>;
   return (
     <FinanceView
       key={org}
@@ -397,7 +397,7 @@ export function FinanceView({
       </Link>
     );
   return (
-    <section className={s.panel} aria-labelledby="finance-heading">
+    <section data-finance className={s.panel} aria-labelledby="finance-heading">
       <div className={s.head}>
         <div>
           <h2 id="finance-heading">Finance firmy</h2>
@@ -609,7 +609,7 @@ export function FinanceView({
         </details>
       )}
       <div role="status">
-        {message}{" "}
+        {message}
         {editable && undo && (
           <button
             disabled={busy}

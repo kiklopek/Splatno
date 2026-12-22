@@ -709,13 +709,9 @@ export function GpcImportPanel({
 
   return (
     <>
-      <section className="page-panel import-panel payment-import-panel gpc-panel" aria-labelledby="gpc-import-title">
+      <section className="page-panel import-panel payment-import-panel gpc-panel" aria-label="Nahrání bankovního výpisu">
           <div className="gpc-intro-grid">
             <div className="gpc-upload-column">
-              <div className="gpc-title-row">
-                <div><span className="gpc-eyebrow">ZAČNĚTE VÝPISEM</span><h2 id="gpc-import-title">Nahrát bankovní výpis</h2></div>
-              </div>
-              <p className="gpc-lead">Příchozí platby z výpisu porovnáme s vašimi otevřenými fakturami a připravíme je ke kontrole.</p>
               <label className={`gpc-dropzone ${working ? "is-working" : ""}`}>
                 <input
                   type="file"
@@ -765,9 +761,7 @@ export function GpcImportPanel({
       </section>
       <section className="page-panel data-panel import-archive" id="archiv-vypisu">
         <header className="panel-head">
-          <span className="payments-section-number">03</span>
           <div className="payments-section-heading">
-            <small>ULOŽENÉ VÝPISY</small>
             <h2>Archiv bankovních výpisů</h2>
             <p>
               Originály jsou v soukromém úložišti; odkaz platí pouze 60 sekund.

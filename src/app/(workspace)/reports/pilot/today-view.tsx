@@ -2,7 +2,8 @@ import { PageHeader } from "@/components/layout/page-header";
 import Link from "next/link";
 import type { estimate } from "@/lib/pilot/model";
 import type { today } from "@/lib/pilot/today";
-import s from "@/app/simulace/pilot.module.css";
+import { formatCzechDate } from "@/lib/display-date";
+import s from "./today.module.css";
 import { MonthlyBudget } from "./budget";
 import { FollowupEditor } from "./followup";
 import { Switch } from "./switch";
@@ -34,7 +35,7 @@ export function TodayView({
         essential
         description="Automatické upomínky jsou tu po dobu pilotu vypnuté."
       />
-      <section>
+      <section className={s.card}>
         <h2>
           {data.stale
             ? "Zkontrolujte účty a platby"
@@ -55,8 +56,7 @@ export function TodayView({
               <strong>{account.reason}</strong>
               {account.through && (
                 <div>
-                  Poslední ověřený výpis ·{" "}
-                  {account.through.split("-").reverse().join(". ")}
+                  Poslední ověřený výpis · {formatCzechDate(account.through)}
                 </div>
               )}
             </div>
@@ -66,28 +66,30 @@ export function TodayView({
           {data.payments ?? "?"} nevyřešených plateb · {data.review ?? "?"}{" "}
           výpisů ke kontrole
         </p>
-        <Link href="/invoices/payments/archive?scope=review">
-          Vyřešit platby →
-        </Link>
-        {" · "}
-        <Link href="/invoices/payments">Zkontrolovat výpisy →</Link>
+        <div className={s.links}>
+          <Link href="/invoices/payments/archive?scope=review">
+            Vyřešit platby
+          </Link>
+          <Link href="/invoices/payments">Zkontrolovat výpisy</Link>
+        </div>
       </section>
-      <section>
+      <section className={s.card}>
         <h2>Po splatnosti · {data.total}</h2>
-        <p>Strana {page} · od nejstarší splatnosti</p>
+        <p>Od nejstarší splatnosti</p>
         {data.items.map((item) => (
           <div key={item.id} className={s.line}>
             <div>
               <Link href={"/invoices/" + item.id}>{item.number}</Link>
-              <br />
-              {item.customer}
-              <br />
+              <div>{item.customer}</div>
               {Number.isFinite(item.balance)
                 ? `${item.balance.toLocaleString("cs-CZ")} ${item.currency}`
                 : "Zůstatek nelze ověřit"}
+              <small>Splatnost {formatCzechDate(item.due)}</small>
             </div>
             <div>
-              <strong>{item.reason}</strong> {item.events[0]?.follow_on}
+              <strong>{item.reason}</strong>{" "}
+              {item.events[0]?.follow_on &&
+                formatCzechDate(item.events[0].follow_on)}
               <details>
                 <summary>
                   {item.reminder.preview
@@ -131,10 +133,9 @@ export function TodayView({
                 readOnly={readOnly}
               />
             </div>
-            <span>{item.due}</span>
           </div>
         ))}
-        <nav>
+        <nav className={s.pages} aria-label="Stránky">
           {page > 1 && (
             <Link href={"/reports/pilot?page=" + (page - 1)}>← Předchozí</Link>
           )}
@@ -144,7 +145,7 @@ export function TodayView({
         </nav>
         <Link href="/invoices">Všechny faktury →</Link>
       </section>
-      <section>
+      <section className={s.card}>
         <h2>Automatické párování</h2>
         <p>
           {data.ready && data.mode === "vs"
@@ -157,7 +158,7 @@ export function TodayView({
             <Switch org={data.organization} enabled={data.mode === "vs"} />
           )}
       </section>
-      <details>
+      <details className={s.card}>
         <summary>Statistika automatického párování za {month}</summary>
         {usage && offer ? (
           <>

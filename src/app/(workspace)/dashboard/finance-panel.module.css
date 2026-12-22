@@ -4,10 +4,10 @@
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
   gap: 12px;
-  padding: clamp(14px, 2vw, 26px);
+  padding: var(--card-pad);
   border: 1px solid #dfe9e2;
   border-radius: 16px;
-  margin: 16px 0 24px;
+  margin: 0;
   background: white;
   color: #17251f;
   overflow-wrap: anywhere;
@@ -84,8 +84,9 @@
 .today li {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
+  align-content: center;
   gap: 0 16px;
   min-height: 44px;
 }
@@ -93,7 +94,11 @@
   border-top: 1px solid #f0e3c4;
 }
 .today a {
-  padding: 10px 0;
+  padding: 11px 0;
+  text-decoration: none;
+}
+.today a:hover {
+  text-decoration: underline;
 }
 .today li small {
   padding-bottom: 8px;
@@ -210,4 +215,37 @@
   .ledger > div:last-child {
     text-align: right;
   }
+}
+/* Narrow panel: label and amount share a line instead of three tall tiles. */
+@container (max-width: 459px) {
+  .stats {
+    gap: 8px;
+  }
+  .stats > div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0 12px;
+    padding: 12px 16px;
+  }
+  .stats strong {
+    margin: 0;
+  }
+}
+@container (min-width:460px) {
+  .head select {
+    width: auto;
+  }
+}
+.panel > [role="status"]:empty {
+  margin-top: -12px;
+}
+.panel > [role="status"] button {
+  margin-left: 8px;
+}
+.head > a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
 }

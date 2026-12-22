@@ -919,10 +919,11 @@
 
 .plot {
   display: grid;
-  grid-template-columns: 44px minmax(0, 1fr);
+  grid-template-columns: max-content minmax(0, 1fr);
   gap: 8px;
 }
 .axis {
+  white-space: nowrap;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -1273,7 +1274,7 @@
   .page .card > header { margin-bottom: 10px; gap: 8px; }
   .page .card h2 { font-size: 15px; line-height: 1.4; }
   .card header p { font-size: 12px; line-height: 1.5; }
-  .page .plot { grid-template-columns: 42px minmax(0,1fr); gap: 4px; min-height: 0; }
+  .page .plot { grid-template-columns: max-content minmax(0,1fr); gap: 4px; min-height: 0; }
   .page .chartScroll { padding-top: 4px; min-width: 0; }
   .page .chart { height: 180px; flex: none; gap: 4px; }
   .page .bars { height: 150px; min-height: 150px; flex: none; gap: 2px; }

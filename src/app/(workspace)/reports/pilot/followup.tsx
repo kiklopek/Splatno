@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { formatCzechDate } from "@/lib/display-date";
 import type { Followup } from "@/lib/pilot/followup";
 const title: Record<string, string> = {
   promise: "Příslib úhrady",
@@ -73,7 +74,7 @@ export function FollowupEditor({
               {new Date(e.created_at).toLocaleDateString("cs-CZ", {
                 timeZone: "Europe/Prague",
               })}{" "}
-              · {title[e.kind]} {e.follow_on && "→ " + e.follow_on}
+              · {title[e.kind]} {e.follow_on && "→ " + formatCzechDate(e.follow_on)}
               <br />
               {e.note}
             </p>

@@ -212,7 +212,7 @@
   }
 }
 /* Short desktop windows may scroll navigation instead of losing account actions. */
-@media (min-width: 1100px) and (max-height: 800px) {
+@media (min-width: 1100px) and (max-width: 1599px) and (max-height: 900px) {
   .shell.shell :global(.desktop-navigation .nav-item-group > a) {
     height: 42px;
     min-height: 42px;

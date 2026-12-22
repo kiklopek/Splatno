@@ -3,7 +3,7 @@ import React, { act } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { EskoAssistantProvider } from "@/components/esko/esko-context";
-import { AppSidebar } from "./app-shell";
+import { AppShell, AppSidebar } from "./app-shell";
 import { canAccessPage, type AccessRole } from "@/lib/role-access";
 
 const state = vi.hoisted(() => ({
@@ -102,6 +102,19 @@ describe("shared workspace navigation", () => {
       "Anna Nováková",
     );
     expect(container.querySelectorAll(".user-card")).toHaveLength(1);
+  });
+  it("collapses the desktop menu to icons, remembers it and expands it again", async () => {
+    const profile = { role: "admin" as const, name: "Anna Nováková", email: "anna@example.invalid", companyName: "Ukázková firma" };
+    const toggle = (label: string) => container.querySelector<HTMLButtonElement>(`button[aria-label="${label}"]`);
+    await act(async () => root.render(<AppShell initialProfile={profile} initialNav="full"><main /></AppShell>));
+    expect(container.querySelector('[data-nav="full"]')).not.toBeNull();
+    await act(async () => toggle("Sbalit menu")!.click());
+    expect(container.querySelector('[data-nav="rail"]')).not.toBeNull();
+    expect(document.cookie).toContain("splatno-nav=rail");
+    expect(mainLinks()).toHaveLength(7);
+    await act(async () => toggle("Rozbalit menu")!.click());
+    expect(container.querySelector('[data-nav="full"]')).not.toBeNull();
+    expect(document.cookie).toContain("splatno-nav=full");
   });
   it("offers recurring and received invoices only in the pilot and never to a viewer", async () => {
     const pages = () => ["/invoices/recurring", "/invoices/received"].filter((href) => container.querySelector(`.desktop-navigation a[href="${href}"]`));

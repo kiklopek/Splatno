@@ -10,7 +10,7 @@
   min-height: var(--control);
   padding-block: 0;
   border-radius: var(--radius-control);
-  font-size: var(--text-sm);
+  font-size: var(--action-text, var(--text-sm));
 }
 .action.action > svg { flex: none; width: 18px; height: 18px; }
 .short { display: none; }

@@ -52,14 +52,14 @@ describe("bank import completion",() => {
   it("opens the review workspace without the upload hero and restores it when changing the file", async () => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     await act(async () => root.render(<PaymentsClient initialData={{ payments: [], open_invoices: [], can_manage: true, gpc_enabled: true, runtime_mode: "production-database" }} />));
-    expect(host.querySelector(".payments-hero")).not.toBeNull();
+    expect(host.querySelector("h1")?.textContent).toBe("Nahrát bankovní výpis");
     await uploadFiles();
-    expect(host.querySelector(".payments-hero")).toBeNull();
+    expect(host.querySelector("h1")?.textContent).not.toBe("Nahrát bankovní výpis");
     expect(host.querySelector(".gpc-preview")).not.toBeNull();
     expect(host.querySelector("#gpc-statement-title")?.textContent).toBe("test.gpc");
     expect(window.scrollTo).toHaveBeenCalledWith({ top: 0 });
     await click("Nahrát jiný soubor");
-    expect(host.querySelector(".payments-hero")).not.toBeNull();
+    expect(host.querySelector("h1")?.textContent).toBe("Nahrát bankovní výpis");
     expect(host.querySelector(".gpc-preview")).toBeNull();
   });
   it("returns to an empty upload screen only after successful completion",async () => {

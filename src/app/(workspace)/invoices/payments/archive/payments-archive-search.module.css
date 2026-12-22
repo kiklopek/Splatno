@@ -1,4 +1,4 @@
 .highlighted { outline: 2px solid #2b7753; outline-offset: 2px; scroll-margin-block: 80px; }
-.pages {display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:16px 0;font-size:14px}
+.pages {display:flex;align-items:center;gap:12px 20px;flex-wrap:wrap;padding:8px 16px;font-size:14px}
 .pages span {margin-right:auto}
 .pages a {color:#185b3e;font-weight:600;text-decoration:underline;text-underline-offset:3px}

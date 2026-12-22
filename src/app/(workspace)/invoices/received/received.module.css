@@ -8,6 +8,7 @@
   min-width: 0;
 }
 .root {
+  --head-gap-after: calc(var(--head-gap) - 16px);
   container-type: inline-size;
   color: #17251f;
   overflow-wrap: anywhere;
@@ -40,7 +41,7 @@
   background: #fff;
   border: 1px solid #dfe9e2;
   border-radius: 16px;
-  padding: clamp(14px, 2vw, 24px);
+  padding: var(--card-pad);
 }
 .card {
   gap: 0;
@@ -69,7 +70,7 @@
   justify-content: space-between;
   gap: 12px;
 }
-.root :is(input, button) {
+.root :is(input, button, select) {
   min-height: 44px;
   border: 1px solid #ccdcd2;
   background: white;
@@ -103,7 +104,7 @@
   opacity: 0.55;
   cursor: default;
 }
-.root :is(input, button):focus-visible {
+.root :is(input, button, select):focus-visible {
   outline: 2px solid #287751;
   outline-offset: 2px;
 }
@@ -164,12 +165,16 @@
     display: none;
   }
   .row {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-columns: max-content minmax(0, 1fr);
     gap: 8px;
     padding: 16px 0;
   }
   .row > :first-child {
     grid-column: 1/-1;
+  }
+  .row > :nth-child(2),
+  .value {
+    white-space: nowrap;
   }
   .row > :nth-child(3) {
     text-align: right;
@@ -185,6 +190,7 @@
   }
 }
 .card > summary {
+  margin-block: -10px;
   cursor: pointer;
   font-weight: 600;
   color: #185b3e;
@@ -197,4 +203,10 @@ details.card > .bar {
 details.card > .bar > div {
   min-width: 0;
   flex: 1 1 270px;
+}
+.scope { display: none; }
+@container (max-width: 560px) {
+  .chips { display: none; }
+  .root .scope { display: block; width: 100%; }
+  .card > .bar:first-child > form { flex-wrap: nowrap; width: 100%; }
 }

@@ -1,7 +1,8 @@
 .page.page { background: transparent; }
 .page.page > .stage { width: 100%; max-width: 1480px; margin-inline: auto; min-width: 0; }
 .page.page :global(.invoice-import-workspace) { width: 100%; max-width: none; margin-inline: 0; }
-.header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(460px, .95fr); align-items: center; gap: 32px; margin-bottom: 24px; padding-bottom: 22px; border-bottom: 1px solid #cddbd0; }
+.header { display: grid; grid-template-columns: minmax(0, 1fr) minmax(460px, .95fr); align-items: center; gap: 32px; margin-bottom: var(--head-gap); }
+.header { --head-gap-after: 0px; }
 .page.page .header :global(.section-header) { margin: 0; }
 .page.page .header :global(.invoice-import-tabs) { width: 100%; max-width: none; margin: 0; }
 .page.page :global(.section-header) { margin: 0 0 22px; }

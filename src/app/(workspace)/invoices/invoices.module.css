@@ -1077,7 +1077,7 @@ select.pageSize {
   .summaryIcon { display:none; }
   .page .summary strong { font-size:14px; }
   .page .pagination { display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:12px 0 4px;font-size:12px; }
-  .paginationControls { display:flex;justify-content:center;flex-wrap:wrap;gap:4px; }
+  .paginationControls { display:flex;justify-content:center;flex-wrap:wrap;gap:4px;padding:0;margin:0; }
   .page .pagination :is(button,select) { min-width:44px;min-height:44px;font-size:14px; }
   .page .pagination .pageSize { width:auto; }
   .page .filters { padding:0;background:transparent; }

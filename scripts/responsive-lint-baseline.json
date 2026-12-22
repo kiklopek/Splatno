@@ -1,5 +1,5 @@
 {
-  "total": 168,
+  "total": 140,
   "files": {
     "src/app/(onboarding)/onboarding/onboarding.module.css": 5,
     "src/app/(workspace)/dashboard/dashboard-summary.module.css": 18,
@@ -24,9 +24,13 @@
     "src/components/import-processing.module.css": 1,
     "src/components/invoice-creation/invoice-creation.module.css": 1,
     "src/components/invoice-review-form.module.css": 1,
-    "src/components/landing/landing.module.css": 28,
     "src/components/layout/dashboard-shell.module.css": 2,
     "src/components/layout/mobile-navigation.css": 1,
     "src/components/search/workspace-search.module.css": 1
+  },
+  "measures": {
+    "src/app/(workspace)/invoices/[id]/invoice-detail.module.css": 1,
+    "src/app/(workspace)/invoices/invoices.module.css": 2,
+    "src/app/globals.css": 1
   }
 }

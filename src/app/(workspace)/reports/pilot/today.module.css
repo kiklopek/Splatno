@@ -1,0 +1,75 @@
+/* Denní kontrola. The nested editors have no styles of their own, so controls
+   are set here by element. */
+.page {
+  --head-gap-after: calc(var(--head-gap) - var(--stack));
+  container-type: inline-size;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--stack);
+  font-size: var(--text-md);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+  min-width: 0;
+  padding: var(--card-pad);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
+  background: var(--paper);
+}
+.page :is(h2, p, ul) { margin: 0; }
+.page h2 { font-size: var(--text-xl); line-height: 1.3; letter-spacing: -0.02em; }
+.page :is(p, small) { max-width: 80ch; color: var(--muted); font-size: var(--text-sm); line-height: 1.5; }
+.page :is(p, small) { overflow-wrap: anywhere; }
+.page :is(a, summary) { color: var(--green); font-weight: 600; }
+.line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+  gap: var(--space-2) var(--space-6);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--line);
+}
+.line small { display: block; }
+.line a { display: inline-block; }
+.links { display: flex; flex-wrap: wrap; gap: 0 var(--space-5); }
+.links a, .pages a { display: inline-flex; align-items: center; min-height: 44px; }
+.pages { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-4); }
+.page summary { display: list-item; padding-block: 12px; line-height: 20px; cursor: pointer; }
+.page form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  align-items: end;
+  gap: var(--field-gap);
+}
+.page form > :is(p, button) { grid-column: 1 / -1; justify-self: start; }
+.page label { display: block; font-size: var(--text-sm); font-weight: 600; }
+.page :is(button, select, input:not([type="checkbox"])) {
+  box-sizing: border-box;
+  max-width: 100%;
+  min-height: var(--control);
+  padding: 8px 12px;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-control);
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+}
+.page :is(select, input:not([type="checkbox"])) { display: block; width: 100%; margin-top: 6px; }
+.page button { color: var(--green); font-weight: 600; cursor: pointer; }
+.page button:hover:not(:disabled) { background: var(--green-soft); }
+.page button:disabled { opacity: 0.5; cursor: default; }
+.page input[type="checkbox"] { width: 18px; height: 18px; vertical-align: middle; accent-color: var(--green); }
+.page [role="alert"] { color: var(--red); }
+@container (max-width: 640px) {
+  .line { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 1023px) {
+  .page :is(select, input:not([type="checkbox"])) { font-size: 16px; }
+}
+.page details.card { padding-block: 4px; }
+@media (max-width: 1023px) {
+  .page :is(.line, .card) > a, .line > div > a { padding-block: 12px; margin-block: -8px; }
+}

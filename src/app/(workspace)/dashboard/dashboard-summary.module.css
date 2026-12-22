@@ -1065,7 +1065,7 @@
     padding: 18px 48px 22px 41px;
     gap: 12px;
     grid-template-rows:
-      max-content max-content max-content
+      max-content max-content var(--finance-row,) max-content
       minmax(min-content, calc(218px + (100dvh - 900px) * 0.4 - var(--chart-reduction)))
       minmax(min-content, 1fr);
   }
@@ -2021,7 +2021,7 @@
     gap: 8px;
     align-content: start;
     grid-template-rows:
-      max-content max-content max-content
+      max-content max-content var(--finance-row,) max-content
       minmax(min-content, clamp(148px, calc(170px + (100dvh - 700px) * 0.5 - var(--chart-reduction)), 300px))
       minmax(min-content, 1fr);
   }
@@ -2990,3 +2990,13 @@
 @media (max-width: 767px), (pointer: coarse) {
   .sectionError button { min-height: 44px; white-space: normal; }
 }
+
+/* The finance panel is one more natural-height row; without it the panel shifted
+   the stretched rows onto the metric tiles. */
+.page:has(> [data-finance]) { --finance-row: max-content; }
+@media (max-width: 1023px) {
+  .page > [data-finance] { margin-bottom: var(--work-gap); }
+  .periodControl select { min-height: 44px; }
+}
+/* The greeting starts on the same left edge as every other page heading. */
+.page.page > .heading { margin-inline: 0; }

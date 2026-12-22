@@ -1,8 +1,9 @@
 .page {
+  container-type: inline-size;
+  --head-gap-after: calc(var(--head-gap) - 16px);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
-  max-width: 980px;
   overflow-wrap: anywhere;
   font-variant-numeric: tabular-nums;
 }
@@ -29,7 +30,7 @@
   grid-template-columns: minmax(0, 1fr);
   justify-items: start;
   gap: 12px;
-  padding: clamp(14px, 2vw, 22px);
+  padding: var(--card-pad);
   border: 1px solid #dfe9e2;
   border-radius: 16px;
   background: white;
@@ -108,11 +109,16 @@
   background: #fdeeec;
   color: #932f26;
 }
-@media (max-width: 520px) {
+@container (max-width: 520px) {
   .amount {
     text-align: left;
   }
-  .actions > * {
-    flex: 1 1 140px;
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .actions > :only-child, .actions > :first-child:nth-last-child(odd) {
+    grid-column: 1 / -1;
   }
 }

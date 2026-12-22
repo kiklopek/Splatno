@@ -81,7 +81,7 @@ describe("MFA and bank statement UI regressions", () => {
     // Nahrávací podstránka obsahuje jen import výpisu a přepínač na archiv.
     expect(paymentsUploadPage).toContain('href="/invoices/payments/archive"');
     expect(paymentsUploadPage).not.toContain('id="historie-plateb"');
-    expect(gpcImport).toContain('<span className="payments-section-number">03</span>');
+    expect(gpcImport).not.toContain("payments-section-number");
     expect(css).toContain(".payments-page .payments-history { order: 1; }");
     expect(css).toContain(".payments-page .import-archive { order: 2; }");
     expect(css).toContain(".payments-archive-page .payment-history-table { display: grid;");
@@ -99,14 +99,10 @@ describe("MFA and bank statement UI regressions", () => {
     expect(css).toContain(".payments-archive-page .payments-history-sort");
   });
 
-  it("uses distinct, accessible navigation cards between both payment pages", () => {
-    expect(paymentsUploadPage).toContain('className="payments-switch payments-switch-archive"');
-    expect(paymentsUploadPage).toContain('<Icon name="statement" />');
-    expect(paymentsArchivePage).toContain('className="payments-switch payments-switch-upload"');
-    expect(paymentsArchivePage).toContain('<Icon name="bank" />');
-    expect(paymentsUploadPage).toContain('<Icon name="arrow-right" />');
+  it("links both payment pages from the shared page header", () => {
+    expect(paymentsUploadPage).toMatch(/<ActionButton href="\/invoices\/payments\/archive" icon="statement" label="Platby a archiv"/);
+    expect(paymentsArchivePage).toMatch(/<ActionButton href="\/invoices\/payments" /);
     expect(icons).toContain('name === "statement"');
-    expect(css).toContain("grid-template-columns: 46px minmax(0, 1fr) 28px;");
   });
 
   it("keeps vertical scrolling on the page instead of trapping it in payment history", () => {

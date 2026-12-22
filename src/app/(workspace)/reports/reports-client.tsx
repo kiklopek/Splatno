@@ -340,11 +340,10 @@ function Columns({
                   />
                 </div>
                 <span title={monthLabel(row.key)}>
-                  {mobile
-                    ? new Intl.DateTimeFormat("cs-CZ", {
-                        month: "short",
-                      }).format(new Date(`${row.key}-01T12:00:00`))
-                    : monthLabel(row.key)}
+                  {new Intl.DateTimeFormat("cs-CZ", {
+                    month: "short",
+                  }).format(new Date(`${row.key}-01T12:00:00`))}
+                  {!mobile && ` ${row.key.slice(2, 4)}`}
                 </span>
               </div>
             ))}
@@ -542,7 +541,6 @@ export function ReportsClient({
       <div className={`${styles.page} report-screen-document`}>
         <PageHeader
           title={reportTabs.find((tab) => tab.id === activeTab)?.label}
-          essential
           description={<>{subtitles[activeTab]} {pilot ? <Link href="/reports/pilot">Denní kontrola</Link> : <Link href="/simulace">Vyzkoušet párování a odhad ceny</Link>}</>}
           actions={
           <FinancialReportExport

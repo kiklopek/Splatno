@@ -2317,9 +2317,11 @@
   .customers-page .section-header > div > span { display: none; }
   .customers-page .customers-list-table .customer-contact-value { overflow-wrap: anywhere; }
   .payments-archive-page .payments-history-toolbar {
-    display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 8px;
+    display: flex; flex-wrap: wrap; align-items: end; gap: 8px;
   }
-  .payments-archive-page .payments-history-toolbar .grow { grid-column: 1/-1; }
+  .payments-archive-page .payments-history-toolbar > label:is(.grow, .payments-history-sort) { flex: 1 1 100%; }
+  .payments-archive-page .payments-history-toolbar > .payments-unmatched-toggle { flex: 1 0 auto; }
+  .payments-archive-page .payments-history-toolbar > .btn { flex: 1 0 auto; }
   .payments-archive-page .payments-history-sort select { min-width: 0; max-width: 100%; }
   .payments-archive-page .payments-history-toolbar > label { min-width: 0; }
   .payments-archive-page .payments-unmatched-toggle { min-height: 44px; }
@@ -2344,4 +2346,30 @@
   .app-shell .content .reminders-policy-toolbar { gap: 12px; padding: var(--work-inset); }
   .app-shell .content .reminder-quick-stats { gap: 8px; }
   .app-shell .content .reminder-stat-card { padding: 12px; min-height: auto; }
+}
+
+/* Tablet customers: the avatar gives its width to the name and contact. */
+@media screen and (min-width: 768px) and (max-width: 1023px) {
+  .customers-list-table .customer-avatar { display: none; }
+  .customers-list-table .customer-identity { display: block; }
+  .customers-list-table th:nth-child(1) { width: 22%; }
+  .customers-list-table th:nth-child(2) { width: 28%; }
+  .customers-list-table th:nth-child(3) { width: 19%; }
+  .customers-list-table th:nth-child(4) { width: 17%; }
+  .customers-list-table .sort-header { min-height: 44px; }
+}
+@media screen and (max-width: 1023px) {
+  .payments-archive-page .payment-assignment :is(a, button) { min-height: 44px; }
+}
+@media screen and (min-width: 768px) and (max-width: 1023px) {
+  .reminder-operations.reminder-quick-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .app-shell .content .reminders-automation-card { grid-template-columns: minmax(0, 1fr) auto; align-items: center; }
+  .app-shell .content .reminders-automation-card > button { width: auto; border-top: 0; padding-top: 0; }
+  .app-shell .content .category-header-actions { display: flex; flex-flow: row wrap; gap: 8px; width: auto; }
+  .app-shell .content .category-header-actions .btn { width: auto; }
+  .app-shell .content .human-rules .rule-controls { grid-template-columns: 96px minmax(0, 1fr); }
+  .app-shell .content .human-rules .rule-controls > span { grid-column: 1 / -1; }
+  .app-shell .content .human-rules .rule-controls > input { grid-column: 1; width: 100%; }
+  .app-shell .content .human-rules .rule-controls > select { grid-column: 2; width: 100%; }
+  .app-shell .content .human-rules .rule-controls > select:only-of-type:nth-child(2) { grid-column: 1 / -1; }
 }

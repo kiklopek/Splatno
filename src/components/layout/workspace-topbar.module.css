@@ -446,6 +446,8 @@
     --tb-control: calc(44px + var(--tb-grow) * 12 / 1090);
     --tb-icon: calc(19px + var(--tb-grow) * 5 / 1090);
     --workspace-notification-size: var(--tb-control);
+    --control: var(--tb-control);
+    --action-text: calc(13px + var(--tb-grow) * 3 / 1090);
     /* One gap between the toolbar and the page heading on every page (user
        request 8. 11.): 40 px on the MacBook, growing to 48 px at 2560. The
        margin includes the 20 px the toolbar is drawn lower. Page headings
@@ -453,15 +455,15 @@
     --page-head-gap: calc(40px + var(--tb-grow) * 8 / 1090);
     margin-bottom: calc(20px + var(--page-head-gap));
     top: 20px;
-    gap: calc(12px + var(--tb-grow) * 6 / 1090);
+    gap: 12px;
     min-height: var(--tb-control);
   }
   .search {
     max-width: calc(438px + var(--tb-grow) * 162 / 1090);
     width: min(calc(438px + var(--tb-grow) * 162 / 1090), 46%);
-    gap: calc(8px + var(--tb-grow) * 4 / 1090);
+    gap: 8px;
     padding-inline: calc(14px + var(--tb-grow) * 4 / 1090);
-    border-radius: calc(10px + var(--tb-grow) * 2 / 1090);
+    border-radius: 10px;
   }
   .search > svg {
     width: var(--tb-icon);
@@ -473,14 +475,14 @@
   }
   .actions,
   .actionGroup {
-    gap: calc(12px + var(--tb-grow) * 4 / 1090);
+    gap: 12px;
   }
   .primary,
   .secondary {
     min-height: var(--tb-control);
-    gap: calc(8px + var(--tb-grow) * 2 / 1090);
+    gap: 8px;
     padding-inline: calc(17px + var(--tb-grow) * 5 / 1090);
-    border-radius: calc(10px + var(--tb-grow) * 2 / 1090);
+    border-radius: 10px;
     font-size: calc(13px + var(--tb-grow) * 3 / 1090);
   }
   .primary svg,
@@ -520,7 +522,7 @@
 }
 
 @media screen and (min-width: 768px) and (max-width: 1279px) {
-  .topbar { gap: 12px; margin-bottom: var(--work-section); }
+  .topbar { gap: 12px; }
   .search { flex-basis: 152px; }
   .search input { min-width: 0; }
 }
@@ -528,4 +530,7 @@
 /* The toolbar measures its own width, so its wording also adapts to a collapsed menu. */
 @media (min-width: 768px) {
   .topbar { container-type: inline-size; z-index: 5; }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .topbar { margin-bottom: 24px; }
 }

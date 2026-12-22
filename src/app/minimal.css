@@ -3142,7 +3142,7 @@ th,
 
 .customers-table { border-radius: 16px; box-shadow: 0 8px 24px rgba(37, 64, 47, .05); }
 .customers-list-table table { min-width: 940px; }
-.customers-list-table th { background: #fafbf9; font-size: 12px; }
+.customers-list-table th { background: #fafbf9; font-size: 12px; font-weight: 600; letter-spacing: 0; text-transform: none; vertical-align: middle; }
 .customers-list-table th .sort-header { max-width: 100%; white-space: normal; line-height: 1.35; }
 .customers-list-table td { font-size: 14px; }
 .customers-list-table tbody tr { transition: background-color .15s; }

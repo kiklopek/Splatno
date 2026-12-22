@@ -6,7 +6,7 @@
   min-height: 40px;
   padding: 9px 14px;
   border: 1px solid #dce6df;
-  border-radius: 9px;
+  border-radius: 10px;
   background: #fff;
   color: #173f2b;
   font: inherit;
@@ -60,7 +60,7 @@
   height: 40px;
   padding: 0;
   border: 1px solid #dce6df;
-  border-radius: 9px;
+  border-radius: 10px;
   background: #fff;
   color: #526b5b;
   cursor: pointer;

@@ -129,11 +129,11 @@ describe("mobile application layout", () => {
     expect(navigationCss).toContain("grid-template-columns: minmax(0, 1fr)");
     expect(navigationCss).toContain("width: min(320px, 86vw)");
     expect(navigationCss).toContain("width: min(300px, calc(100vw - 64px))");
-    expect(navigationCss).toContain("border-radius: 22px 0 0 0");
+    expect(navigationCss).toContain("border-radius: 16px 0 0 0");
     expect(navigationCss).toContain("justify-items: start");
     expect(navigationCss).toContain("width: fit-content !important");
     expect(navigationCss).toMatch(
-      /\.mobile-navigation-subitems \{[\s\S]*?gap: 7px;[\s\S]*?\}/,
+      /\.mobile-navigation-subitems \{[\s\S]*?gap: 8px;[\s\S]*?\}/,
     );
     expect(navigationCss).toMatch(
       /\.mobile-navigation-subitems a \{[\s\S]*?min-height: 48px;[\s\S]*?align-items: center;[\s\S]*?padding: 8px 12px;[\s\S]*?text-align: left;[\s\S]*?\}/,
@@ -241,7 +241,7 @@ describe("mobile application layout", () => {
       'className="reminder-operations reminder-quick-stats"',
     );
     expect(remindersPage).toContain(
-      'className="section-header reminders-hero"',
+      '<PageHeader',
     );
     expect(remindersPage).toContain("reminders-automation-card");
     expect(remindersPage).toContain("reminder-stat-card is-scheduled");

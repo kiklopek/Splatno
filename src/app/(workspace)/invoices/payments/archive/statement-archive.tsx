@@ -84,9 +84,7 @@ export function StatementArchive() {
   return (
     <section className="page-panel data-panel import-archive" id="archiv-vypisu">
       <header className="panel-head">
-        <span className="payments-section-number">02</span>
         <div className="payments-section-heading">
-          <small>ULOŽENÉ VÝPISY</small>
           <h2>Archiv bankovních výpisů</h2>
           <p>Originály jsou v soukromém úložišti; odkaz platí pouze 60 sekund.</p>
         </div>

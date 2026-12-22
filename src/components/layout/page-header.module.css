@@ -4,7 +4,7 @@
   display: block;
   width: 100%;
   min-width: 0;
-  margin: 0 0 var(--head-gap);
+  margin: 0 0 var(--head-gap-after, var(--head-gap));
   padding: 0;
   border: 0;
   background: none;
@@ -19,7 +19,7 @@
   min-width: 0;
 }
 .header .copy {
-  flex: 1 1 200px;
+  flex: 1 1 auto;
   min-width: 0;
   max-width: 720px;
 }
@@ -41,6 +41,8 @@
   letter-spacing: 0;
   text-transform: none;
 }
+/* The title alone decides whether actions still fit beside it. */
+.header.header .copy p { width: 0; min-width: 100%; }
 .header .copy p a { color: var(--green); font-weight: 600; }
 .header .actions {
   display: flex;

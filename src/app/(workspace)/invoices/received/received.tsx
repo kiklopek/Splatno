@@ -610,7 +610,22 @@ export function Received({
       )}
       <div className={s.card}>
         <div className={s.bar}>
-          <div className={s.tools}>
+          <select
+            className={s.scope}
+            aria-label="Stav faktur"
+            value={scope}
+            onChange={(event) => {
+              setScope(event.target.value);
+              setPage(1);
+            }}
+          >
+            {Object.entries(scopes).map(([key, title]) => (
+              <option key={key} value={key}>
+                {title}
+              </option>
+            ))}
+          </select>
+          <div className={`${s.tools} ${s.chips}`}>
             {Object.entries(scopes).map(([key, title]) => (
               <button
                 key={key}
