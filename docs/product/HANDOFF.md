@@ -2,6 +2,13 @@
 
 Pokračovat na větvi `integration/splatno-v1`. Před převzetím ověřit `git status -sb`, `git log -3 --oneline` a `git diff`. Číst AGENTS.md, místní návody Next.js a [integrační postup](INTEGRATION.md). Starší záznamy níže popisují vývoj před integrací.
 
+## Kontrola integrací 22. 12. 2026
+
+- Hostovaná Supabase hlásila dostupné Auth a REST bankovních řádků. Oba buckety byly soukromé. Hlavní databázová větev hlásila MIGRATIONS_FAILED. Z 85 migrací v repozitáři nebylo na serveru 16 prosincových. Ze 71 serverových verzí chyběly lokálně 20261110120000 rank_invoice_candidates a 20261111090000 fix_normalize_vs. Před nasazením porovnat jejich definice a historii. Nepřepisovat historii naslepo.
+- Zkouška všech 16 přírůstků na hlavní DB se syntetickou firmou, výpisem a párováním prošla v transakci. Ověřen rollback včetně účtu a tabulky. Pilot stále vyžaduje trvalé migrace, test přihlášení a průchod přes PostgREST a Storage.
+- Lokálně prošla kontrola dvou unikátních výpisů KB KM. Nulový VS nesmí vytvořit shodu. Testovací protějšky neprokazují správnost zaúčtování skutečných faktur.
+- [Konektor POHODY](../accounting/pohoda-xml.md) má vlastní test `npm run test:pohoda`. Ověřen proti simulátoru. Před ostrým provozem potřebuje průchod v testovací účetní jednotce POHODY.
+
 ## Přijaté faktury
 
 - Stránka `/invoices/received`, API `/api/pilot/finance`, migrace `20261222133000_received_bills.sql` a `20261222153000_received_outgoing.sql`. Vyžaduje pilotní firmu a roli admin nebo accounting. Podpora má pouze čtení.

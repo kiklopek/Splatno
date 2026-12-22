@@ -29,6 +29,15 @@ begin
     if public.outgoing_matches(org)<>'[]'::jsonb then raise exception 'ambiguous';end if;
     raise sqlstate 'P0099';
   exception when sqlstate 'P0099' then null;end;
+  -- Some real KB debits carry a zero-filled VS. Never use it to settle a bill.
+  begin
+    perform public.save_received_bill(org,actor,bill,1,'edit','Supplier','FP01',current_date,10000,'CZK','0000');
+    reset role;
+    update public.bank_statement_entries set variable_symbol='0' where id=entry and organization_id=org;
+    set local role service_role;
+    if public.outgoing_matches(org)<>'[]'::jsonb then raise exception 'zero VS';end if;
+    raise sqlstate 'P0099';
+  exception when sqlstate 'P0099' then null;end;
   perform public.record_pilot_bill(org,actor,bill,1,'payment',minor=>100);
   if public.outgoing_matches(org)<>'[]'::jsonb then raise exception 'partial';end if;
   begin

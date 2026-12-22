@@ -20,6 +20,7 @@ export type PohodaResponseItem = {
   note: string;
 };
 export type PohodaResponse = {
+  ico?: string;
   id: string;
   state: PohodaResponseState;
   items: PohodaResponseItem[];
@@ -93,6 +94,7 @@ export function parsePohodaResponse(bytes: Uint8Array): PohodaResponse {
     tags = 0,
     rootSeen = false;
   let packNote: string | undefined;
+  let companyIco: string | undefined;
   let packId = "",
     packStateAttribute: string | undefined,
     packStateElement: string | undefined;
@@ -149,6 +151,7 @@ export function parsePohodaResponse(bytes: Uint8Array): PohodaResponse {
         );
       packId = attribute(tag, "id")?.trim() ?? "";
       if (!packId) throw Error("Odpověď POHODA nemá identifikátor dávky.");
+      companyIco = attribute(tag, "ico")?.trim();
       packNote = attribute(tag, "note")?.trim() || undefined;
       packStateAttribute = attribute(tag, "state");
       return;
@@ -219,6 +222,7 @@ export function parsePohodaResponse(bytes: Uint8Array): PohodaResponse {
   if (!rootSeen) throw Error("Odpověď POHODA je prázdná.");
   return {
     id: packId,
+    ...(companyIco ? { ico: companyIco } : {}),
     state: reconcile("Hlavička odpovědi", packStateAttribute, packStateElement),
     items,
     ...(packNote ? { note: packNote } : {}),

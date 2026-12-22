@@ -41,6 +41,22 @@ describe("POHODA export", () => {
     query.single.mockResolvedValue({ data: { ico: "27082440" }, error: null });
   });
 
+  it("passes the exact Windows-1250 export to the workstation connector in check mode", async () => {
+    const { transfer } = await import("../../../../../scripts/pohoda-mserver.mjs");
+    query.range.mockResolvedValueOnce({ count: 1, data: [row("FV-2026-01")] });
+    const file = Buffer.from(await (await request()).arrayBuffer());
+    const status = "<mserver><status>idle</status><processing>0</processing><companyDetail><databaseName>demo.mdb</databaseName><year>2026</year><period>2026</period></companyDetail></mserver>";
+    const fetch = vi.fn(async () => new Response(status));
+    vi.stubGlobal("fetch", fetch);
+    try {
+      const result = await transfer({ org: "mine", ico: "27082440", database: "demo.mdb",
+        url: "http://127.0.0.1:444", user: "test", password: "example" }, file, "", "check", async () => false);
+      expect(result.ok).toBe(true);
+      expect(fetch).toHaveBeenCalledTimes(1);
+      expect(fetch).toHaveBeenCalledWith(expect.any(URL), expect.objectContaining({ method: "GET" }));
+    } finally { vi.unstubAllGlobals(); }
+  });
+
   it("blocks viewers, support sessions and bad months before reading data", async () => {
     auth
       .mockResolvedValueOnce(null)

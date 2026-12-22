@@ -18,6 +18,8 @@
     "check:migrations": "node scripts/check-migrations.mjs",
     "audit:ci": "corepack pnpm exec vitest run src/lib/braces-security.test.ts && corepack pnpm audit --audit-level high",
     "test": "vitest run src",
+    "pohoda": "node --experimental-strip-types --env-file=.env.pohoda scripts/pohoda-mserver.mjs",
+    "test:pohoda": "node --experimental-strip-types --test scripts/pohoda-mserver.test.mjs",
     "test:e2e": "playwright test",
     "check:mobile": "node scripts/mobile-viewport-check.mjs",
     "check:seo": "node scripts/seo-check.mjs",
