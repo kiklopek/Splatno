@@ -3,7 +3,7 @@ import { expect, it, vi } from "vitest";
 import type { FinanceSnapshot } from "@/lib/pilot/forecast";
 import { FinanceView } from "./finance-panel";
 import { OutlookCard, TasksCard } from "./overview-cards";
-import { bankBalance, financeTasks, outlook, summaryTasks } from "./overview-model";
+import { bankBalance, financeTasks, outlook, summaryTasks, upcoming } from "./overview-model";
 import { emptyDashboardData } from "@/lib/dashboard-summary";
 vi.mock("next/link", () => ({
   default: ({ href, children }: { href: string | { pathname: string; query: Record<string, string> }; children: React.ReactNode }) => (
@@ -86,6 +86,27 @@ it("never estimates a balance from missing statements or unresolved payments", (
     expect(html).toContain("Přijde <b>1 000 Kč</b>");
     expect(html).not.toContain("odhad na");
   }
+});
+it("lists the next movements on the dates the outlook uses", () => {
+  const snapshot = { ...clean, items: [
+    item({ id: "today", direction: "out", due: "2026-12-22" }),
+    item({ id: "late", due: "2026-12-01" }),
+    item({ id: "dispute", due: "2026-12-24", kind: "dispute" }),
+    item({ id: "promised", due: "2026-12-01", kind: "promise", follow_on: "2026-12-26" }),
+    item({ id: "bill", direction: "out", due: "2026-12-24", name: "Dodavatel" }),
+    item({ id: "eur", due: "2026-12-30", currency: "EUR" }),
+    item({ id: "far", due: "2027-03-01" }),
+  ] };
+  const rows = upcoming(snapshot, 9);
+  expect(rows.map((row) => row.href)).toEqual(["/invoices/received?bill=bill", "/invoices/promised", "/invoices/eur"]);
+  expect(rows[1].note).toContain("přislíbená úhrada 26");
+  expect(rows[2].amounts?.[0].currency).toBe("EUR");
+  expect(upcoming(snapshot, 1)).toHaveLength(1);
+  expect(upcoming(snapshot, -1)).toEqual([]);
+  const html = text(<TasksCard tasks={[]} next={rows} retry={() => {}} done="" />);
+  expect(html).toContain("Dnes není co řešit");
+  expect(html).toContain("Nejbližší příjmy a platby");
+  expect(text(<TasksCard tasks={undefined} next={rows} failed retry={() => {}} done="" />)).not.toContain("Nejbližší příjmy");
 });
 it("keeps accounts, scenarios and open items on the finance page", () => {
   const html = text(<FinanceView snapshot={{ ...clean, items: [item({})] }} reload={async () => {}} />);

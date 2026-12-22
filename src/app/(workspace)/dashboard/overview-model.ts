@@ -5,7 +5,7 @@ import { forecast, type CashItem, type FinanceSnapshot } from "@/lib/pilot/forec
 export type Money = { minor: number; currency: string };
 export type Task = {
   key: string;
-  tone: "alert" | "warn" | "todo";
+  tone: "alert" | "warn" | "todo" | "out";
   icon: IconName;
   title: string;
   note?: string;
@@ -85,6 +85,23 @@ export function financeTasks(snapshot: FinanceSnapshot): Task[] {
   else if (recurring > 0)
     tasks.push({ key: "recurring", tone: "todo", icon: "calendar", title: plural(recurring, "opakovaná faktura", "opakované faktury", "opakovaných faktur"), note: "vystavit dnes", href: "/invoices/recurring" });
   return tasks;
+}
+
+/** The next expected movements after today, on the same dates as the 30-day outlook. */
+export function upcoming(snapshot: FinanceSnapshot, limit: number): Task[] {
+  return Object.values(forecast(snapshot.day, snapshot.items, snapshot.openings, "expected"))
+    .flatMap((plan) => plan.days.slice(1).flatMap((day) => day.items.map((item) => ({ date: day.date, item }))))
+    .sort((a, b) => a.date.localeCompare(b.date) || b.item.amount_minor - a.item.amount_minor)
+    .slice(0, Math.max(0, limit))
+    .map(({ date, item }) => {
+      const incoming = item.direction === "in";
+      return {
+        key: `${item.direction}-${item.id}`, tone: incoming ? "todo" : "out", icon: incoming ? "banknote" : "file-invoice", title: item.name,
+        note: `${incoming ? (item.kind === "promise" ? "přislíbená úhrada" : "má zaplatit") : "máte zaplatit"} ${shortDate(date)}`,
+        amounts: sumMoney([item]),
+        href: incoming ? `/invoices/${encodeURIComponent(item.id)}` : `/invoices/received?bill=${encodeURIComponent(item.id)}`,
+      };
+    });
 }
 
 /** The same list for organisations without the finance snapshot. */

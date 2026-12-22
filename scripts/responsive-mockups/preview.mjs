@@ -13,7 +13,7 @@ const inner = port + 1;
 const data = await fixtures(process.cwd(), "normal");
 const { finance } = data;
 const [first] = finance.items;
-const row = (id, direction, due, crowns, extra = {}) => ({ ...first, id, number: `2026/10/${id}`, direction, due, amount_minor: crowns * 100, ...extra });
+const row = (id, direction, due, crowns, extra = {}) => ({ ...first, id, name: direction === "in" ? "Ukázkový odběratel a.s." : first.name, number: `2026/10/${id}`, direction, due, amount_minor: crowns * 100, ...extra });
 finance.payments = finance.review = 0;
 finance.accounts = finance.accounts.map((account) => ({ ...account, current: true, through: "2026-10-18", reason: "Výpis ověřen" }));
 finance.items = [

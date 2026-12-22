@@ -8,9 +8,27 @@ import { outlook, plural, shortDate, shortMoney, type Task } from "./overview-mo
 import { SectionError } from "./dashboard-widgets";
 import o from "./overview.module.css";
 
-export function TasksCard({ tasks, failed, retry, done }: {
+function Row({ task }: { task: Task }) {
+  return (
+    <li>
+      <Link href={task.href}>
+        <i data-tone={task.tone} aria-hidden="true"><Icon name={task.icon} /></i>
+        <span>
+          <b title={task.title}>{task.title}</b>
+          {task.note && <small title={task.note}>{task.note}</small>}
+        </span>
+        {task.amounts && <strong>{task.amounts.map((amount) => <span key={amount.currency}>{shortMoney(amount)}</span>)}</strong>}
+        <Icon name="arrow-right" className={o.arrow} />
+      </Link>
+    </li>
+  );
+}
+
+export function TasksCard({ tasks, next, failed, retry, done }: {
   /** undefined while loading */
   tasks: Task[] | undefined;
+  /** What comes after today; fills the card while the task list is short. */
+  next?: Task[];
   failed?: boolean;
   retry: () => void;
   /** What has been checked when nothing is waiting. */
@@ -39,21 +57,15 @@ export function TasksCard({ tasks, failed, retry, done }: {
           <p>{done}</p>
         </div>
       ) : (
-        <ul data-all={all || undefined}>
-          {tasks.map((task) => (
-            <li key={task.key}>
-              <Link href={task.href}>
-                <i data-tone={task.tone} aria-hidden="true"><Icon name={task.icon} /></i>
-                <span>
-                  <b title={task.title}>{task.title}</b>
-                  {task.note && <small title={task.note}>{task.note}</small>}
-                </span>
-                {task.amounts && <strong>{task.amounts.map((amount) => <span key={amount.currency}>{shortMoney(amount)}</span>)}</strong>}
-                <Icon name="arrow-right" className={o.arrow} />
-              </Link>
-            </li>
-          ))}
+        <ul data-all={all || undefined} style={{ flexGrow: tasks.length }}>
+          {tasks.map((task) => <Row key={task.key} task={task} />)}
         </ul>
+      )}
+      {!!tasks && !!next?.length && (
+        <div className={o.next} style={{ flexGrow: next.length }}>
+          <h3 id="next-heading">Nejbližší příjmy a platby</h3>
+          <ul aria-labelledby="next-heading">{next.map((task) => <Row key={task.key} task={task} />)}</ul>
+        </div>
       )}
     </section>
   );
@@ -63,7 +75,7 @@ function Curve({ days }: { days: { date: string; balance: number }[] }) {
   const values = days.map((day) => day.balance);
   const low = Math.min(...values), high = Math.max(...values);
   const x = (i: number) => (i * 360) / (days.length - 1);
-  const y = (n: number) => (high === low ? 45 : 78 - (68 * (n - low)) / (high - low));
+  const y = (n: number) => (high === low ? 45 : 70 - (60 * (n - low)) / (high - low));
   // Every daily balance lies on the line; the curve between two days never overshoots them.
   const line = values.map((n, i) => {
     if (!i) return `M0 ${y(n)}`;

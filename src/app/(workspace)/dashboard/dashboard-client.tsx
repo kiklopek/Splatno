@@ -23,7 +23,7 @@ import {
 } from "./dashboard-widgets";
 import { dashboardDate } from "./dashboard-presentation";
 import { OutlookCard, TasksCard } from "./overview-cards";
-import { financeTasks, summaryTasks } from "./overview-model";
+import { financeTasks, summaryTasks, upcoming } from "./overview-model";
 import { useFinance } from "./use-finance";
 import { DashboardReminderOverview as ReminderOverview } from "./dashboard-reminders";
 import styles from "./dashboard-summary.module.css";
@@ -129,6 +129,7 @@ export function DashboardClient({
   } = useSnapshot(today, months, initialData);
   const summary = overall ?? emptyDashboardData;
   const finance = useFinance(financeOrg);
+  const todo = finance.snapshot && financeTasks(finance.snapshot);
   const chart = periodSummary?.charts?.[currency];
   const report = chart ?? { monthly: [] };
   const statusReports = chart?.statuses ?? {
@@ -161,7 +162,8 @@ export function DashboardClient({
   const lead = financeOrg ? (
     <TasksCard
       key="lead"
-      tasks={finance.snapshot && financeTasks(finance.snapshot)}
+      tasks={todo}
+      next={finance.snapshot && todo && upcoming(finance.snapshot, Math.min(3, 6 - todo.length))}
       failed={finance.failed}
       retry={() => void finance.reload()}
       done="Výpisy, platby i splatnosti jsou v pořádku."

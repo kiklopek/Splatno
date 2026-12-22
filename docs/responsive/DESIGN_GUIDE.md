@@ -206,6 +206,7 @@ Nástěnka se od 1024 px vejde na jednu obrazovku bez posouvání (1024×768, 13
 - Vlevo „Co dnes vyřešit“, vpravo nahoře „Výhled na 30 dní“, vpravo dole „Faktury v čase“. Na mobilu jdou pod sebe v pořadí úkoly, graf, výhled a úkoly ukážou nejvýš čtyři řádky.
 - Firma bez finančního přehledu má místo výhledu nejbližší upomínky a od 1024 px pod úkoly poslední faktury.
 - Úkol je jeden řádek: ikona, co udělat, důvod, částka. Stejné úkoly se slučují do jednoho řádku s počtem. Podrobnosti patří na cílovou stránku.
+- Volné místo pod krátkým seznamem úkolů vyplní „Nejbližší příjmy a platby“: nejvýš tři řádky, dohromady s úkoly šest. Na mobilu se vynechají.
 - Období mění jen graf. Hodnoty a úkoly platí vždy pro všechny faktury, aby kratší období neskrylo dluh.
 - Když chybí data, karta to řekne a odkáže na nápravu. Nikdy neukáže odhad ani nulu.
 
