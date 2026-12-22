@@ -4,8 +4,10 @@ Pokračovat na větvi `integration/splatno-v1`. Před převzetím ověřit `git 
 
 ## Kontrola integrací 22. 12. 2026
 
-- Hostovaná Supabase hlásila dostupné Auth a REST bankovních řádků. Oba buckety byly soukromé. Hlavní databázová větev hlásila MIGRATIONS_FAILED. Z 85 migrací v repozitáři nebylo na serveru 16 prosincových. Ze 71 serverových verzí chyběly lokálně 20261110120000 rank_invoice_candidates a 20261111090000 fix_normalize_vs. Před nasazením porovnat jejich definice a historii. Nepřepisovat historii naslepo.
-- Zkouška všech 16 přírůstků na hlavní DB se syntetickou firmou, výpisem a párováním prošla v transakci. Ověřen rollback včetně účtu a tabulky. Pilot stále vyžaduje trvalé migrace, test přihlášení a průchod přes PostgREST a Storage.
+- Hlavní Supabase má trvale nasazených všech 87 verzí této větve. Dvě historické migrace ze zdrojového commitu `047bf0a` už na serveru byly. Těla čtyř funkcí se shodovala. CLI aplikovalo jen zbývajících 16 verzí a následný `supabase db push --linked --dry-run` nehlásil žádné změny. Web se tím nenasadil.
+- Po nasazení prošel v izolované transakci zápis testovací firmy, výpisu a závazku, spárování, návrat úhrady a kontrola opakovaného použití pohybu. Testovací transakce se vrátila. Počty záznamů v kontrolovaných tabulkách zůstaly stejné. Prošlo osm kontrol peněžních údajů, šest kontrol přístupu a kontrola práv 15 funkcí.
+- Ověřené služby zahrnují Auth health, osm čtecích RPC přes PostgREST včetně odmítnutí anonymního přístupu a oba soukromé buckety. Syntetické soubory prošly podepsaným nahráním, stažením, porovnáním obsahu, odmítnutím anonymního čtení a úklidem.
+- Přehled větví Supabase stále vracel `MIGRATIONS_FAILED` s časem poslední změny 8. 8. 2026. Projekt hlásil `ACTIVE_HEALTHY`. Historie migrací a živé dotazy jsou ověřené přímo. Při dalším automatickém nasazení zkontrolovat stav integrace GitHubu. Bezpečnostní kontrola Supabase upozornila na vypnutou kontrolu uniklých hesel. Nastavení Auth zůstalo beze změny.
 - Lokálně prošla kontrola dvou unikátních výpisů KB KM. Nulový VS nesmí vytvořit shodu. Testovací protějšky neprokazují správnost zaúčtování skutečných faktur.
 - [Konektor POHODY](../accounting/pohoda-xml.md) má vlastní test `npm run test:pohoda`. Ověřen proti simulátoru. Před ostrým provozem potřebuje průchod v testovací účetní jednotce POHODY.
 
@@ -14,7 +16,7 @@ Pokračovat na větvi `integration/splatno-v1`. Před převzetím ověřit `git 
 - Stránka `/invoices/received`, API `/api/pilot/finance`, migrace `20261222133000_received_bills.sql` a `20261222153000_received_outgoing.sql`. Vyžaduje pilotní firmu a roli admin nebo accounting. Podpora má pouze čtení.
 - Samostatný ISDOC se čte v prohlížeči. PDF a skeny jdou přes ověřené dočasné nahrání a `/api/invoices/extract` s `receivedOrg`. Server čte vložený ISDOC, text nebo lokální Tesseract. Bez volání Gemini. Ukládají se potvrzená pole, originál se trvale nearchivuje.
 - Nové importy CSV s účtem firmy a ověřené KB KM uchovávají debety jako záporné položky s prefixem `out:`. V seznamu příjmů zůstávají ignorované. Po potvrzení výpisu nabízí `outgoing_matches` nejvýše 50 jednoznačných shod najednou. Po souhlasu uživatele `confirm_outgoing` znovu ověří shodu a revizi, zapíše audit a uzavře doklad. Znovuotevření faktury neumožní opakovaně použít původní pohyb. Zůstatek účtu určuje výpis.
-- Ověřeno na syntetických datech a v lokálním PostgreSQL. Další krok je průchod v oddělené Supabase včetně Storage, práv, konfliktu dvou relací a návratu po přihlášení. Prověřit různé exporty bank, zkrácené názvy, storna a částečné platby. Produkční data ani rozesílání neměnit.
+- Další krok je průchod webem v testovací firmě včetně přihlášení přes MFA, konfliktu dvou relací a návratu po přihlášení. Prověřit různé exporty bank, zkrácené názvy, storna a částečné platby. Produkční data ani rozesílání neměnit.
 
 ## Priorita uživatele
 
