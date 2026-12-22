@@ -1,3 +1,5 @@
+> **Nahrazeno.** Platí [DESIGN_GUIDE.md](../DESIGN_GUIDE.md). Tento dokument zůstává jako záznam předchozích rozhodnutí.
+
 # 01 — Design system Splatna
 
 Hodnoty jsou převzaté z kódu aplikace (`src/app/minimal.css`, `workspace-shell.module.css`)

@@ -1,3 +1,5 @@
+> **Nahrazeno.** Platí [DESIGN_GUIDE.md](../DESIGN_GUIDE.md). Tento dokument zůstává jako záznam předchozích rozhodnutí.
+
 # Pravidla přechodů responzivity — v1.5
 
 Stav: pravidla jsou implementovaná na větvi `responsive/extended` na všech pracovních stránkách

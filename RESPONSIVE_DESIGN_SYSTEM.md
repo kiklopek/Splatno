@@ -1,3 +1,5 @@
+> **Nahrazeno.** Platí [DESIGN_GUIDE.md](docs/responsive/DESIGN_GUIDE.md). Tento dokument zůstává jako záznam předchozích rozhodnutí.
+
 # Splatno — specifikace responzivního systému
 
 **Verze:** auditní návrh 1.0 · **Datum:** 2. 11. 2026 · **Produkční zdroj:** `26defdcc90f9ebaf979d40d23a6c5c7648dd0e0f`.

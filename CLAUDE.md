@@ -62,3 +62,7 @@ Co z toho plyne konkrétně:
 
 Globální PreToolUse hook (`~/.claude/scripts/guard-protected-paths.mjs`) na
 tyhle cesty upozorní sám, ale neblokuje — zodpovědnost zůstává na tom, kdo píše.
+
+# Vzhled a responzivita
+
+Před změnou UI nebo CSS přečti [docs/responsive/DESIGN_GUIDE.md](docs/responsive/DESIGN_GUIDE.md) a řeš všechny hlavní velikosti najednou.
