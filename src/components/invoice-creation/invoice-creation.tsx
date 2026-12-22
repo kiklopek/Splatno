@@ -805,7 +805,7 @@ function CreationEditor({
         essential={Boolean(settled)}
         description={settled
           ? "Doplňte plnou cenu dodávky. Uhrazená záloha se odečte."
-          : "Vytvořte fakturu a odešlete ji zákazníkovi."}
+          : undefined}
       />
       {error && (
         <div id="creation-error" className={styles.error} role="alert">
@@ -1230,7 +1230,7 @@ function CreationEditor({
                 <p className={styles.help}>
                   {context.supplier.vat_payer === false
                     ? "Neplátce DPH · daň se k položkám nepřipočítává."
-                    : "Sazbu DPH lze zvolit pro každou položku zvlášť. Zvláštní režimy DPH a kurzové přepočty nejsou součástí tohoto formuláře."}
+                    : "Zvláštní režimy DPH a kurzové přepočty tento formulář neumí."}
                 </p>
               </details>
             </Card>
@@ -1539,8 +1539,7 @@ function CreationEditor({
                 </Field>
               </div>
               <p className={styles.help}>
-                Interní poznámka se nepřenáší do náhledu, PDF ani e-mailu
-                zákazníkovi.
+                Interní poznámku zákazník neuvidí.
               </p>
             </Card>
             <Card title="Příloha" fold={compact && !draft.attachment}>

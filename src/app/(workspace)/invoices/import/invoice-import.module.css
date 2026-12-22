@@ -149,7 +149,6 @@
 .page .formats { gap: 8px; margin-top: 14px; }
 .page .formats > span { border-radius: 6px; padding: 4px 8px; font-size: 12px; }
 .page.page :global(.invoice-document-dropzone) > .limits { display: block; margin-top: 10px; color: #687b70; font-size: 12px; line-height: 1.6; }
-.page.page :global(.invoice-document-dropzone) > .dragHint { font-size: 12px; color: #687b70; }
 .disclosure { display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; max-width: 100%; align-self: center; margin: 16px auto 0; color: #607168; font-size: 12px; line-height: 1.6; text-align: center; }
 .disclosure > span { min-width: 0; }
 .disclosure svg { flex: none; width: 16px; height: 16px; color: #387359; }
@@ -178,8 +177,7 @@
     display: flex;
     flex: 1 0 auto;
     flex-direction: column;
-    justify-content: center;
-    padding-block: 24px;
+    padding-block: var(--head-gap);
   }
   .documentStart.start :global(.invoice-document-import) { flex: 0 0 auto; }
 }
@@ -217,7 +215,6 @@
   .page.page :global(.large-import-icon svg) { width: 30px; height: 30px; }
   .page.page :global(.invoice-document-dropzone h2) { margin: 0 0 8px; font-size: 18px; letter-spacing: -.3px; }
   .page.page :global(.import-drop-action) { width: 100%; margin-top: 18px; padding: 12px 16px; font-size: 15px; }
-  .page.page :global(.invoice-document-dropzone) > .dragHint { display: none; }
   .page .formats { margin-top: 12px; }
   .page .formats > span { font-size: 12px; }
   .disclosure { margin: 12px auto 0; font-size: 12px; }
@@ -227,8 +224,7 @@
   .infoIcon { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%; background: #e8f3e4; color: #216745; }
   .infoIcon svg { width: 22px; height: 22px; }
   .documentInfo summary > span:nth-child(2) { flex: 1; min-width: 0; }
-  .documentInfo summary strong { display: block; margin-bottom: 4px; color: #173c2d; font-size: 15px; line-height: 1.4; }
-  .documentInfo summary small { display: block; color: #607168; font-size: 12px; line-height: 1.6; }
+  .documentInfo summary strong { display: block; color: #173c2d; font-size: 15px; line-height: 1.4; }
   .documentInfo summary > svg { flex: none; width: 16px; height: 16px; color: #607168; }
   .page .documentInfo .documentGuidance { padding: 16px; gap: 12px; background: transparent; }
   .documentInfo .guidanceTitle { display: none; }
@@ -338,10 +334,6 @@
   .page.page :global(.import-drop-action svg) {
     width: clamp(20px, 4.8cqmin, 40px);
     height: clamp(20px, 4.8cqmin, 40px);
-  }
-  .page.page :global(.invoice-document-dropzone) > .dragHint {
-    margin-top: clamp(12px, 2.9cqmin, 28px);
-    font-size: clamp(12px, 2.67cqmin, 24px);
   }
   .page .formats {
     gap: clamp(8px, 1.95cqmin, 16px);

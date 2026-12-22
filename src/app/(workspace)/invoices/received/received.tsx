@@ -521,7 +521,6 @@ export function Received({
     <section className={s.root}>
       <PageHeader
         title="Přijaté faktury"
-        description="Závazky firmy a jejich úhrada."
         actions={editable && (
           <>
             <input
@@ -576,9 +575,7 @@ export function Received({
               {matches.length === 50 ? "50+" : matches.length})
             </summary>
             <p>
-              Nové potvrzené výpisy KB KM a CSV s určeným účtem. Musí souhlasit
-              dodavatel, VS, měna a celá částka bez předchozí úhrady. Bez VS se
-              použije číslo faktury složené pouze z číslic.{" "}
+              Musí souhlasit dodavatel, VS, měna a celá částka.{" "}
               <Link href="/invoices/payments">Nahrát výpis →</Link>
             </p>
             {matches.map((row) => (

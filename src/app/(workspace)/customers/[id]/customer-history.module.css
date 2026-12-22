@@ -62,7 +62,7 @@
 .head nav {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 .head nav a {
   justify-content: center;

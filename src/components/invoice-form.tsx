@@ -311,7 +311,7 @@ export function InvoiceForm({
   if (form.vat_rate < 0 || form.vat_rate > 100) submitBlockers.push("Sazba DPH musí být mezi 0 a 100 %.");
   if (policiesLoading) submitBlockers.push("Načítají se kategorie upomínek…");
   else if (policiesError) submitBlockers.push("Kategorie upomínek se nepodařilo načíst – zkuste to znovu výše.");
-  else if (!policies.length) submitBlockers.push("Organizace zatím nemá žádnou aktivní kategorii upomínek – vytvořte ji v Nastavení → Upomínky.");
+  else if (!policies.length) submitBlockers.push("Organizace zatím nemá žádnou aktivní kategorii upomínek – vytvořte ji v sekci Upomínky.");
   else if (!selectedPolicy) submitBlockers.push("Vyberte kategorii upomínek.");
   // Recomputed on every render against the live `form` state (not the
   // original OCR snapshot) so a "field wasn't recognized" warning disappears
@@ -403,7 +403,7 @@ export function InvoiceForm({
       <summary><strong>{reviewActions ? `Upozornění z dokumentu (${visibleWarnings.length})` : warningSummary}</strong>{!reviewActions && <span>Zobrazit podrobnosti</span>}<ChevronDown /></summary>
       <ul>{visibleWarnings.map((warning, index) => <li key={`${warning}-${index}`}>{warning}</li>)}</ul>
     </details>}
-    <InvoiceFormSection hidden={mobileSteps && mobileStep !== 1} number={1} title="Identifikace faktury" description="Čísla, podle kterých fakturu dohledáte v účetnictví." review={Boolean(reviewActions)} badge={hasOcrReview ? <span className={reviewStyles.ocrBadge} title={ocrConfidence !== undefined ? `Spolehlivost OCR ${Math.round(ocrConfidence * 100)} %` : undefined}><Icon name="sparkles" />Rozpoznáno pomocí OCR{ocrConfidence !== undefined ? ` · ${Math.round(ocrConfidence * 100)} %` : ""}</span> : undefined}>
+    <InvoiceFormSection hidden={mobileSteps && mobileStep !== 1} number={1} title="Identifikace faktury" review={Boolean(reviewActions)} badge={hasOcrReview ? <span className={reviewStyles.ocrBadge} title={ocrConfidence !== undefined ? `Spolehlivost OCR ${Math.round(ocrConfidence * 100)} %` : undefined}><Icon name="sparkles" />Rozpoznáno pomocí OCR{ocrConfidence !== undefined ? ` · ${Math.round(ocrConfidence * 100)} %` : ""}</span> : undefined}>
       <label {...fieldHooks("invoice_number")}><span>Číslo faktury *</span><input required value={form.invoice_number} onChange={e => field("invoice_number", e.target.value)} placeholder="např. FV-2026-001" autoCapitalize="off" spellCheck={false} enterKeyHint="next"/>{ocrMeta("invoice_number")}</label>
       <div className="variable-symbol-field">
         <label {...fieldHooks("variable_symbol")}><span>Variabilní symbol</span><input value={form.variable_symbol} onChange={e => field("variable_symbol", e.target.value)} placeholder="např. 2026001" inputMode="numeric" pattern="[0-9]*" maxLength={10} enterKeyHint="next"/>{ocrMeta("variable_symbol")}</label>
@@ -441,7 +441,7 @@ export function InvoiceForm({
         {policiesError && <span className="field-error">{policiesError} <button type="button" onClick={loadPolicies}>Zkusit znovu</button></span>}
       </label>
     </InvoiceFormSection>
-    <InvoiceFormSection hidden={mobileSteps && mobileStep !== 2} number={2} title="Odběratel" description="Firma, která má fakturu uhradit." review={Boolean(reviewActions)}>
+    <InvoiceFormSection hidden={mobileSteps && mobileStep !== 2} number={2} title="Odběratel" review={Boolean(reviewActions)}>
       <label {...fieldHooks("counterparty_name")} className="wide customer-name-field">
         <span>Název odběratele *</span>
         <input
@@ -470,12 +470,12 @@ export function InvoiceForm({
       </label>
       <label {...fieldHooks("counterparty_ico")}><span>IČO</span><input value={form.counterparty_ico} onChange={e => field("counterparty_ico", e.target.value)} inputMode="numeric" pattern="[0-9]*" maxLength={8} enterKeyHint="next" placeholder="12345678"/>{ocrMeta("counterparty_ico")}</label>
       <label {...fieldHooks("counterparty_dic")}><span>DIČ</span><input value={form.counterparty_dic} onChange={e => field("counterparty_dic", e.target.value)} autoCapitalize="characters" enterKeyHint="next" placeholder="CZ12345678"/>{ocrMeta("counterparty_dic")}</label>
-      <label {...fieldHooks("counterparty_email")} className="wide"><span>E-mail pro upomínky *</span><input type="email" required value={form.counterparty_email} onChange={e => field("counterparty_email", e.target.value)} autoComplete="off" enterKeyHint="next" placeholder="fakturace@odberatel.cz"/><small>Na tuto adresu budou chodit automatické upomínky.</small>{ocrMeta("counterparty_email")}</label>
+      <label {...fieldHooks("counterparty_email")} className="wide"><span>E-mail pro upomínky *</span><input type="email" required value={form.counterparty_email} onChange={e => field("counterparty_email", e.target.value)} autoComplete="off" enterKeyHint="next" placeholder="fakturace@odberatel.cz"/>{ocrMeta("counterparty_email")}</label>
     </InvoiceFormSection>
-    <InvoiceFormSection hidden={mobileSteps && mobileStep !== 3} number={3} title="Částka a poznámka" description="Hodnota pohledávky a interní informace." review={Boolean(reviewActions)}>
+    <InvoiceFormSection hidden={mobileSteps && mobileStep !== 3} number={3} title="Částka a poznámka" review={Boolean(reviewActions)}>
       <label {...fieldHooks("amount_without_vat")}><span>Částka bez DPH *</span><input type="number" required min="0.01" step="0.01" inputMode="decimal" enterKeyHint="next" value={form.amount_without_vat || ""} onChange={e => setNetAmount(Number(e.target.value))} placeholder="0,00"/>{ocrMeta("amount_without_vat")}</label>
-      <label {...fieldHooks("vat_rate")}><span>Sazba DPH (%) *</span><input type="number" required min="0" max="100" step="0.01" inputMode="decimal" enterKeyHint="next" value={form.vat_rate} onChange={e => setVatRate(Number(e.target.value))} placeholder="21"/><small>Běžná sazba je předvyplněna na 21 %, lze zadat i 0 % nebo jinou sazbu.</small>{ocrMeta("vat_rate")}</label>
-      <label {...fieldHooks("amount")}><span>Celková hodnota faktury *</span><input type="number" required min="0.01" step="0.01" inputMode="decimal" enterKeyHint="next" value={form.amount || ""} onChange={e => setGrossAmount(Number(e.target.value))} placeholder="0,00"/><small>{form.file_url || form.source === "ocr" ? "Částka z dokumentu se při změně základu nebo DPH nepřepočítává." : "Po změně se automaticky dopočítá částka bez DPH."}</small>{ocrMeta("amount")}</label>
+      <label {...fieldHooks("vat_rate")}><span>Sazba DPH (%) *</span><input type="number" required min="0" max="100" step="0.01" inputMode="decimal" enterKeyHint="next" value={form.vat_rate} onChange={e => setVatRate(Number(e.target.value))} placeholder="21"/>{ocrMeta("vat_rate")}</label>
+      <label {...fieldHooks("amount")}><span>Celková hodnota faktury *</span><input type="number" required min="0.01" step="0.01" inputMode="decimal" enterKeyHint="next" value={form.amount || ""} onChange={e => setGrossAmount(Number(e.target.value))} placeholder="0,00"/>{(form.file_url || form.source === "ocr") && <small>Částka z dokumentu se při změně základu nebo DPH nepřepočítává.</small>}{ocrMeta("amount")}</label>
       {detectedPrepayment && <div className="wide invoice-money-review">
         {editing && detectedPrepayment && <p>Počáteční úhrada při importu: {form.money_evidence?.initial_paid.toFixed(2)} {form.currency}. Opravy provádějte v evidenci plateb.</p>}
         {!editing && detectedPrepayment && <>

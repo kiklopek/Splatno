@@ -58,7 +58,7 @@ export function CompanyLogoEditor({ src, companyName, canEdit, onSaved }: {
     <section className={styles.panel} aria-labelledby="reminder-company-logo-title" aria-busy={busy}>
       <div>
         <h3 id="reminder-company-logo-title">Logo firmy</h3>
-        <p>Objeví se v hlavičce upomínek. Je společné pro všechny šablony i vaši firmu v aplikaci.</p>
+        <p>Společné pro všechny šablony i aplikaci.</p>
       </div>
       <div className={styles.row}>
         <div className={styles.preview}>

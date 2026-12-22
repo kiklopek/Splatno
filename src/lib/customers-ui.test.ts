@@ -14,7 +14,6 @@ describe("customers page presentation", () => {
   it("uses the shared visual hierarchy and a compact customer overview", () => {
     expect(customersPage).toContain('<PageHeader');
     expect(customersPage).toContain('className="customers-toolbar" role="search"');
-    expect(customersPage).toContain("Kontakty, fakturace a stav pohledávek");
   });
 
   it("turns the customer table into readable cards on narrow screens", () => {

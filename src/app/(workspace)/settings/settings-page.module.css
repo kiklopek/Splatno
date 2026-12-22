@@ -1,8 +1,8 @@
 .page {
   display: flex;
   flex-direction: column;
-  gap: 24px;
-  --head-gap-after: calc(var(--head-gap) - 24px);
+  gap: var(--stack);
+  --head-gap-after: calc(var(--head-gap) - var(--stack));
   min-width: 0;
   width: 100%;
   max-width: 1120px;
@@ -104,7 +104,7 @@
   line-height: 1.5;
 }
 .sectionIntro p {
-  margin: 6px 0 0;
+  margin: 8px 0 0;
   color: var(--muted);
   font-size: 12px;
   line-height: 1.6;
@@ -368,13 +368,13 @@
     gap: 16px;
   }
   .sectionIntro p {
-    margin-top: 3px;
+    margin-top: 8px;
   }
 }
 .page :global(.access-settings-grid) {
   grid-template-columns: minmax(0, 1fr) minmax(220px, 280px);
   margin-top: 0;
-  gap: 20px;
+  gap: var(--stack);
 }
 .page :global(.access-history-disclosure) {
   margin-top: 0;
@@ -431,9 +431,6 @@
   }
 }
 @media (max-width: 600px) {
-  .page {
-    gap: 16px;
-  }
   .page > :global(.section-header) > button {
     width: 100%;
   }

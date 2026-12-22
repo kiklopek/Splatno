@@ -23,7 +23,6 @@ export default function NewInvoicePage() {
   }
   return <AppFrame layout="form"><div className="manual-invoice-page"><PageHeader
     title="Přidat fakturu ručně"
-    description="Zapište fakturu, jejíž úhradu má firma sledovat."
     back={{ href: "/invoices", label: "Zpět na faktury" }}
     actions={<ActionButton href="/invoices/import" icon="upload" label="Raději importovat dokument" short="Importovat" />}
   /><InvoiceForm onSubmit={create}/></div></AppFrame>;

@@ -39,6 +39,7 @@ li[data-unread] .row { background: #fcfefd; }
 .filters button { padding: 8px 12px; border: 1px solid transparent; border-radius: 6px; background: #f5f8f6; color: #62766b; font: inherit; font-size: 13px; cursor: pointer; }
 .filters button[aria-pressed=true] { color: #fff; background: #20784e; }
 .pagination { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 16px 20px; border-top: 1px solid #edf0f2; color: #687587; font-size: 12px; }
+.pagination > div { display: flex; gap: 8px; }
 .pagination button { padding: 8px 14px; border: 1px solid #dfe7e2; background: #fff; border-radius: 6px; color: #284a37; cursor: pointer; }
 .pagination button:disabled { opacity: .5; cursor: default; }
 @media(max-width:480px) {

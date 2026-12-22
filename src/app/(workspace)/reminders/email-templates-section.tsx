@@ -18,11 +18,11 @@ import { canManageMembers } from "@/lib/role-access";
 
 type Template = ReminderTemplateSettings;
 
-const stages: { id: ReminderStage; label: string; help: string }[] = [
-  { id: "before_due", label: "Před splatností", help: "Přátelské upozornění, že se blíží termín platby." },
-  { id: "on_due", label: "V den splatnosti", help: "Informace, že faktura má být dnes uhrazena." },
-  { id: "overdue", label: "Po splatnosti", help: "Běžná upomínka po překročení splatnosti." },
-  { id: "escalation", label: "Důrazná upomínka", help: "Poslední, důraznější text při dlouhém prodlení." },
+const stages: { id: ReminderStage; label: string }[] = [
+  { id: "before_due", label: "Před splatností" },
+  { id: "on_due", label: "V den splatnosti" },
+  { id: "overdue", label: "Po splatnosti" },
+  { id: "escalation", label: "Důrazná upomínka" },
 ];
 
 // Lidské názvy místo {{proměnných}}: kliknutím se údaj vloží na místo kurzoru
@@ -92,7 +92,6 @@ export function EmailTemplatesSection({
   const bodyRef = useRef<HTMLTextAreaElement>(null);
   const [mobileView, setMobileView] = useState<"edit" | "preview">("edit");
   const template = templates[activeStage];
-  const stage = stages.find((item) => item.id === activeStage) ?? stages[0];
   const cc = parseReminderCcInput(ccInputs[activeStage]);
   const hasDeliveryValues = Boolean(template.reply_to) || cc.length > 0;
 
@@ -160,7 +159,6 @@ export function EmailTemplatesSection({
           </button>
         ))}
       </div>
-      <p className={styles.stageHelp}>{stage.help}</p>
 
       <div className={styles.viewSwitch} role="group" aria-label="Zobrazení">
         <button type="button" aria-pressed={mobileView === "edit"} onClick={() => setMobileView("edit")}>
@@ -180,7 +178,7 @@ export function EmailTemplatesSection({
             <p className={styles.subjectFixed}>
               {reminderEmailSubject(company?.name, previewValues.invoice_number)}
             </p>
-            <small className={styles.subjectNote}>Stejný pro všechny upomínky: název vaší firmy a číslo faktury.</small>
+            <small className={styles.subjectNote}>Stejný pro všechny upomínky.</small>
           </div>
 
           <div className={styles.field}>
@@ -220,7 +218,7 @@ export function EmailTemplatesSection({
           </div>
 
           <p className={styles.note}>
-            Údaje k platbě, a když má firma platný bankovní účet i QR platba, se do e-mailu doplní samy. Do textu je psát nemusíte.
+            Údaje k platbě doplníme sami. QR platbu jen při platném bankovním účtu.
           </p>
 
           <details className={styles.delivery} open={hasDeliveryValues || undefined}>

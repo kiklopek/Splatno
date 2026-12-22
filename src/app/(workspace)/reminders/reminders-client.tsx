@@ -648,7 +648,6 @@ export function RemindersClient({
     <AppFrame>
       <PageHeader
         title={templateView ? "E-mailová šablona" : "Upomínky"}
-        description={templateView ? "Texty a vzhled e-mailů, které dostanou vaši odběratelé." : "Postup, podle kterého aplikace kontaktuje odběratele."}
         back={templateView ? { href: "/settings", label: "Zpět na nastavení" } : undefined}
         actions={
         !templateView && <>
@@ -748,7 +747,6 @@ export function RemindersClient({
           <div>
             <span>Naplánováno</span>
             <strong>{operations.upcoming.length}</strong>
-            <small>nejbližších automatických akcí</small>
           </div>
         </article>
         <article
@@ -764,11 +762,9 @@ export function RemindersClient({
               panel.scrollIntoView({ block: "start" });
             }}>Vyžaduje kontrolu ↓</button>
             <strong>{failureCount}</strong>
-            <small>
-              {automationRunProblem && !failureCount
-                ? "poslední běh automatu vyžaduje kontrolu"
-                : "problémů s odesláním nebo doručením"}
-            </small>
+            {automationRunProblem && !failureCount && (
+              <small>{"poslední běh automatu vyžaduje kontrolu"}</small>
+            )}
           </div>
         </article>
       </section>}
@@ -818,9 +814,6 @@ export function RemindersClient({
               </p>
             </div>
             <div className="category-header-actions">
-              <button type="button" className="btn primary" disabled={!operations.can_run || saving || !policyDirty} onClick={() => void saveCategory()}>
-                {saving ? "Ukládám…" : "Uložit kategorii"}
-              </button>
             <button
               className="btn secondary"
               disabled={!operations.can_run || rules.length >= 10}
@@ -1033,9 +1026,6 @@ export function RemindersClient({
         <summary>
           <span>
             <strong>Provozní přehled a historie</strong>
-            <small>
-              Poslední běh automatu, naplánované upomínky a položky ke kontrole.
-            </small>
           </span>
           <span className="reminder-disclosure-meta">
             {failureCount > 0 ? (

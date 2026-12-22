@@ -75,7 +75,6 @@ export function TodayView({
       </section>
       <section className={s.card}>
         <h2>Po splatnosti · {data.total}</h2>
-        <p>Od nejstarší splatnosti</p>
         {data.items.map((item) => (
           <div key={item.id} className={s.line}>
             <div>

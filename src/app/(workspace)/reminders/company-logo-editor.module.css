@@ -9,7 +9,7 @@
   border-radius: 10px;
   background: #f8faf8;
 }
-.panel h3 { margin: 0 0 6px; font-size: 16px; color: var(--ink); }
+.panel h3 { margin: 0 0 8px; font-size: 16px; color: var(--ink); }
 .panel p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.6; overflow-wrap: anywhere; }
 .row { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; min-width: 0; }
 .preview { position: relative; display: grid; place-items: center; flex: 0 0 auto; width: 104px; height: 104px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; background: #fff; }

@@ -74,6 +74,8 @@ Mezery, které se mění s velikostí okna, mají vlastní jméno:
 Pravidla:
 
 - Mezeru mezi sourozenci tvoří `gap` rodiče. Komponenta nemá vlastní vnější okraj.
+- Mezi kartami vždy `var(--stack)` (12 mobil, 16 desktop, 24 velký displej), ne vlastní číslo.
+- Nejmenší mezera je 8 px: nadpis a popis, popisek a pole, tlačítka, štítky a filtry vedle sebe. 4 px smí mít jen přepínač ve společné liště a drobný řádek pod jménem v tabulce.
 - Mezera uvnitř skupiny je menší než mezera mezi skupinami. Popisek patří blíž ke svému poli než k předchozímu.
 - Sousední karty mají stejný vnitřní okraj a stejnou horní hranu.
 - Levá hrana hlavičky, karet a tabulky je jedna svislá linie. Užší obsah, například formulář nastavení, se zarovnává vlevo, ne na střed.
@@ -192,6 +194,8 @@ Rozbalený je vždy jen aktivní oddíl. Menu se samo neposouvá, když se vejde
 Každá stránka patří k jednomu typu. Nový typ se nezakládá kvůli jedné obrazovce.
 
 ### Společná hlavička
+
+Text pod nadpisem jen tehdy, když říká něco, co nadpis, popisek ani tlačítko neříká. Zůstávají věty, které brání chybě v penězích, datech nebo odeslání (co se odešle, co nejde vrátit, limit souboru). Stejné sdělení se na stránce neopakuje.
 
 Komponenta `PageHeader`: případný odkaz zpět, nadpis, nejvýš jedna věta, vpravo nejvýš dvě akce. Na mobilu jdou akce pod nadpis. Věta, která jen opakuje nadpis, se vynechá.
 

@@ -125,7 +125,7 @@
 .tasks svg.arrow { flex: none; width: 16px; height: 16px; color: #1b6b46; }
 .next { display: flex; flex: 1 1 auto; flex-direction: column; padding-top: var(--space-4); border-top: 1px solid #edf1ee; }
 .next h3 { margin: 0; color: #66736b; font-size: var(--text-sm); font-weight: 600; line-height: 18px; }
-.next ul { margin-top: 0; }
+.next ul { margin-top: var(--space-1); }
 .done { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: var(--space-2); padding-block: var(--space-6); text-align: center; }
 .done p { max-width: 36ch; color: #66736b; font-size: var(--text-sm); line-height: 1.5; }
 

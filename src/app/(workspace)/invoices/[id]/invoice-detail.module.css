@@ -134,7 +134,7 @@
   .heading { margin-bottom: 14px; }
   .identity p { margin-block: 4px; }
   .grid { gap: 16px; }
-  .mainColumn, .sideColumn { gap: 12px; }
+  .mainColumn, .sideColumn { gap: var(--stack); }
   .card { padding: 14px; }
   .card > header { margin-bottom: 10px; }
   .summary { padding: 18px; gap: 16px; }

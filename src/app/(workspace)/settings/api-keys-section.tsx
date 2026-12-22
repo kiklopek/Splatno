@@ -115,7 +115,7 @@ export function ApiKeysSection({ canEdit }: { canEdit: boolean }) {
     <section className={`page-panel ${styles.panel}`} aria-labelledby="api-keys-title">
       <header className={styles.header}>
         <h2 id="api-keys-title">API a napojení</h2>
-        <p>Propojte Splatno s e-shopem nebo účetním systémem. Pro každé napojení vytvořte vlastní klíč s potřebnými oprávněními.</p>
+        <p>Pro každý e-shop nebo účetní systém vytvořte vlastní klíč.</p>
         <p><Link href="/developers">Dokumentace API a příklady volání →</Link></p>
       </header>
       <div className={styles.content}>
@@ -166,7 +166,7 @@ export function ApiKeysSection({ canEdit }: { canEdit: boolean }) {
                 <span>{API_KEY_SCOPE_LABELS[scope]}</span>
               </label>)}
             </fieldset>
-            <p className={styles.description}>Povolte jen potřebné operace. Klíč můžete kdykoliv zrušit; změna oprávnění vyžaduje vytvoření nového klíče.</p>
+            <p className={styles.description}>Povolte jen potřebné operace. Oprávnění později nezměníte, jen vytvoříte nový klíč.</p>
             <button type="submit" className="btn primary" disabled={!name.trim() || !scopes.length}>{busy ? "Vytvářím…" : "Vytvořit API klíč"}</button>
           </fieldset>
         </form>

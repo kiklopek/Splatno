@@ -378,7 +378,6 @@ export default function ImportInvoicesPage() {
     <div className={styles.header}>
     <PageHeader
       title="Importovat faktury"
-      description="Jednu fakturu načtěte z dokumentu, více faktur najednou z CSV."
       back={{ href: "/invoices", label: "Zpět na faktury" }}
     />
     <div className="page-tabs invoice-import-tabs" aria-label="Způsob importu"><button type="button" aria-pressed={mode === "document"} className={mode === "document" ? "active" : ""} onClick={() => setMode("document")}><Icon name="document"/><span><strong>PDF a obrázky</strong><small>Jedna faktura i celá dávka</small></span></button><button type="button" aria-pressed={mode === "csv"} className={mode === "csv" ? "active" : ""} onClick={() => setMode("csv")}><Icon name="statement"/><span><strong>Tabulka CSV</strong><small>Více faktur v jednom souboru</small></span></button></div>
@@ -401,12 +400,10 @@ export default function ImportInvoicesPage() {
           >
             <input type="file" aria-label="Vybrat dokumenty faktur" multiple accept="application/pdf,image/jpeg,image/png,image/webp" onChange={event => { const files = Array.from(event.target.files ?? []); if (files.length) { setReviewHidden(false); setQueue(files.map(selectedFile => ({ file: selectedFile, status: "pending" }))); setActiveIndex(0); setMessage(""); } }}/>
             <span className="large-import-icon"><Icon name="document"/></span>
-            <h2>Vyberte dokumenty faktur</h2>
-            <p>Podporujeme textová i naskenovaná PDF, JPG, PNG a WEBP.</p>
+            <h2>Vyberte nebo přetáhněte faktury</h2>
             <span className="import-drop-action"><Icon name="upload"/>Vybrat dokumenty</span>
-            <small className={styles.dragHint}>Klikněte kamkoliv do plochy nebo sem soubory přetáhněte</small>
             <span className={styles.formats}><span>PDF</span><span>JPG</span><span>PNG</span><span>WEBP</span></span>
-            <small className={styles.limits}>Můžete vybrat jeden i více souborů najednou.<br/>Nejvýše 10 MB na soubor.</small>
+            <small className={styles.limits}>Více souborů najednou, každý do 10 MB.</small>
           </label>
           <p className={styles.disclosure}><span>{OCR_EXTERNAL_AI_DISCLOSURE === "always"
                 ? "Údaje rozpozná externí AI služba -- dokument se jí kvůli tomu odešle."
@@ -490,9 +487,9 @@ function ImportGuidance({ mode }: { mode: "document" | "csv" }) {
   const mobile = useSmallMobile();
   const content = <aside className={`${styles.guidance} ${mode === "document" ? styles.documentGuidance : ""}`} aria-label="Jak import probíhá">
     {mode === "document" && <h2 className={styles.guidanceTitle}><span><Icon name="check"/></span>Rozpoznání pod kontrolou</h2>}
-    <div><Icon name="upload"/><span><strong>{mode === "document" ? "Jeden dokument i celá dávka" : "Faktury v jednom souboru"}</strong><small>{mode === "document" ? "Vyberte více souborů najednou." : "Nahrajte export ve formátu CSV."}</small></span></div>
-    <div><Icon name="document"/><span><strong>{mode === "document" ? "Údaje načteme za vás" : "Nejprve přehledný náhled"}</strong><small>{mode === "document" ? "Předvyplněnou fakturu zkontrolujete." : "Před uložením uvidíte načtené faktury."}</small></span></div>
-    <div><Icon name="check"/><span><strong>Uložení pod vaší kontrolou</strong><small>{mode === "document" ? "Každou fakturu výslovně potvrdíte." : "Import uložíte až po potvrzení."}</small></span></div>
+    <div><Icon name="upload"/><span><strong>{mode === "document" ? "Jeden dokument i celá dávka" : "Faktury v jednom souboru"}</strong></span></div>
+    <div><Icon name="document"/><span><strong>{mode === "document" ? "Údaje načteme za vás" : "Nejprve přehledný náhled"}</strong></span></div>
+    <div><Icon name="check"/><span><strong>Uložení pod vaší kontrolou</strong><small>{mode === "document" ? "Každou fakturu sami potvrdíte." : "Import uložíte až po potvrzení."}</small></span></div>
   </aside>;
-  return mobile ? <details className={`${styles.mobileGuidance} ${mode === "document" ? styles.documentInfo : ""}`}><summary>{mode === "document" ? <><span className={styles.infoIcon}><Icon name="document"/></span><span><strong>Rozpoznání pod kontrolou</strong><small>Načtené údaje zkontrolujete a každou fakturu potvrdíte.</small></span><ChevronDown/></> : <>Jak import probíhá<ChevronDown /></>}</summary>{content}</details> : content;
+  return mobile ? <details className={`${styles.mobileGuidance} ${mode === "document" ? styles.documentInfo : ""}`}><summary>{mode === "document" ? <><span className={styles.infoIcon}><Icon name="document"/></span><span><strong>Rozpoznání pod kontrolou</strong></span><ChevronDown/></> : <>Jak import probíhá<ChevronDown /></>}</summary>{content}</details> : content;
 }

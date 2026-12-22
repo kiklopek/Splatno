@@ -184,7 +184,6 @@ export function CustomersClient({ initialData }: { initialData: CustomersPageDat
     <AppFrame className="content section-page customers-page" layout="collection">
       <PageHeader
         title="Zákazníci"
-        description="Kontakty, fakturace a stav pohledávek."
         actions={
           <>
             {currencies.length > 1 && <label className="customers-currency">Řadit částky podle{" "}

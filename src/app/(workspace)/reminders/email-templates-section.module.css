@@ -14,6 +14,7 @@
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 4px;
   padding: 4px;
+  margin-bottom: 20px;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: #f4f6f3;
@@ -59,13 +60,6 @@
   outline-offset: 2px;
 }
 
-.stageHelp {
-  margin: 10px 2px 16px;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.5;
-}
-
 /* Přepínač Upravit / Náhled je jen pro úzkou sekci; na šířku jsou obě
    části vedle sebe. */
 .viewSwitch {
@@ -87,7 +81,7 @@
 
 .field {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   margin: 0;
 }
@@ -190,7 +184,7 @@
 .chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
+  gap: 8px;
 }
 
 .chips button {
@@ -436,7 +430,6 @@
   .section .stages [aria-selected=true] { background: #18563e; color: white; }
   .section .labelRow { flex-wrap: wrap; gap: 4px 12px; }
   .section .editor textarea { min-height: 160px; height: clamp(180px, 34dvh, 360px); }
-  .section .stageHelp { margin-block: 10px 16px; }
 }
 @media (prefers-reduced-motion:no-preference) {
   .stages button, .viewSwitch button { transition: color 160ms, background-color 160ms; }

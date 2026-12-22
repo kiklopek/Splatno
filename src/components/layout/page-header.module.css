@@ -33,7 +33,7 @@
   overflow-wrap: anywhere;
 }
 .header.header .copy p {
-  margin: var(--space-1) 0 0;
+  margin: var(--space-2) 0 0;
   color: var(--muted);
   font-size: var(--text-md);
   font-weight: 400;

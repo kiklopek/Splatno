@@ -7,7 +7,6 @@ export function FinanceDetail({ org }: { org: string }) {
     <>
       <PageHeader
         title="Finance firmy"
-        description="Účty, výhled na 30 dní a doklady, ze kterých se počítá."
         back={{ href: "/dashboard", label: "Nástěnka" }}
       />
       <FinancePanel org={org} />

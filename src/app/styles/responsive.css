@@ -47,11 +47,11 @@
 .standalone-form .form-grid > label { min-width: 0; }
 .standalone-form .form-grid > .variable-symbol-field { display: grid; min-width: 0; align-content: start; gap: 8px; }
 .standalone-form .variable-symbol-field > label { display: flex; min-width: 0; flex-direction: column; align-items: stretch; position: relative; }
-.standalone-form .variable-symbol-field > label > span:first-child { display: block; margin-bottom: 7px; color: #45564b; font-size: 12px; font-weight: 700; line-height: 1.35; }
+.standalone-form .variable-symbol-field > label > span:first-child { display: block; margin-bottom: 8px; color: #45564b; font-size: 12px; font-weight: 700; line-height: 1.35; }
 .standalone-form .variable-symbol-field > label > input { width: 100%; min-height: 44px; border-color: #cdd8cf; border-radius: 10px; background-color: #fff; color: #1e3125; font-size: 14px; transition: border-color .15s, box-shadow .15s; }
 .standalone-form .variable-symbol-field > label > input:focus { border-color: #387450; outline: 0; box-shadow: 0 0 0 3px rgba(56,116,80,.13); }
 .variable-symbol-copy { display: flex; width: 100%; min-width: 0; min-height: 40px; padding: 8px 11px; white-space: normal; text-align: center; line-height: 1.35; overflow-wrap: anywhere; }
-.standalone-form .form-grid > label > span:first-child { display: block; margin-bottom: 7px; color: #45564b; font-size: 12px; font-weight: 700; line-height: 1.35; }
+.standalone-form .form-grid > label > span:first-child { display: block; margin-bottom: 8px; color: #45564b; font-size: 12px; font-weight: 700; line-height: 1.35; }
 .standalone-form .form-grid > label > input,
 .standalone-form .form-grid > label > select,
 .standalone-form .form-grid > label > textarea { width: 100%; min-height: 44px; border-color: #cdd8cf; border-radius: 10px; background-color: #fff; color: #1e3125; font-size: 14px; transition: border-color .15s, box-shadow .15s; }
@@ -62,7 +62,7 @@
 .standalone-form .form-grid > label > select:focus,
 .standalone-form .form-grid > label > textarea:focus { border-color: #387450; outline: 0; box-shadow: 0 0 0 3px rgba(56,116,80,.13); }
 .standalone-form .form-grid > label > small { margin-top: 6px; color: #748177; font-size: 12px; line-height: 1.45; }
-.standalone-form .form-section { padding: clamp(20px, 2vw, 30px); border-color: #dce5dd; border-radius: 16px; box-shadow: 0 3px 15px rgba(28, 56, 36, .035); }
+.standalone-form .form-section { margin-bottom: var(--stack); padding: clamp(20px, 2vw, 30px); border-color: #dce5dd; border-radius: 16px; box-shadow: 0 3px 15px rgba(28, 56, 36, .035); }
 .standalone-form .form-section-title { margin-bottom: 22px; }
 .standalone-form .form-section-title h2 { color: #1d3023; }
 .standalone-form .form-section-title p { color: #758379; }
@@ -901,7 +901,7 @@
   }
 
   .dashboard-workspace .invoice-panel > .panel-head p {
-    margin-top: 4px;
+    margin-top: 8px;
     font-size: 12px;
   }
 
@@ -2337,14 +2337,13 @@
 }
 
 .reminder-quiet { color: #435f51; font-size: 14px; margin: 12px 0 20px; }
-.reminder-inspect { color: #18593e; border: 0; background: none; padding: 0; min-height: 44px; font-weight: 650; }
+.reminder-inspect { color: #18593e; border: 0; background: none; margin: -12px 0; padding: 12px 0; min-height: 44px; font-weight: 650; }
 #reminder-operations { scroll-margin-block: calc(var(--mobile-navigation-height,0px) + 16px); }
 .reminder-quick-stats .is-attention.has-failures { order: -1; }
 @media screen and (max-width: 767px) {
   .app-shell .content .reminders-automation-card { padding: 14px; gap: 12px; }
   .app-shell .content .reminders-automation-card > button { min-height: 44px; }
   .app-shell .content .reminders-policy-toolbar { gap: 12px; padding: var(--work-inset); }
-  .app-shell .content .reminder-quick-stats { gap: 8px; }
   .app-shell .content .reminder-stat-card { padding: 12px; min-height: auto; }
 }
 

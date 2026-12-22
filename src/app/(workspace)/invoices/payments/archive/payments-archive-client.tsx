@@ -216,7 +216,7 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
         }}/>}
         {suggested && (
           <small className="assignment-suggestion">
-            Navržená shoda podle VS a částky. Před potvrzením ji zkontrolujte.
+            Návrh podle VS a částky, zkontrolujte ho.
           </small>
         )}
         <select
@@ -258,7 +258,6 @@ export function PaymentsArchiveClient({ initialData, highlightPaymentId }: { ini
     <AppFrame className="content section-page payments-page payments-archive-page">
       <PageHeader
         title="Platby a archiv"
-        description="Zaúčtované platby, nejasné úhrady a uložené bankovní výpisy."
         actions={<ActionButton href="/invoices/payments" icon="upload" label="Nahrát výpis" keepText />}
       />
 

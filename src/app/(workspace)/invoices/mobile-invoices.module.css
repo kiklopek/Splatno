@@ -69,7 +69,7 @@
 }
 .statusFilters {
   display: flex;
-  gap: 6px;
+  gap: 8px;
   overflow-x: auto;
   padding: 2px 0 10px;
   scrollbar-width: thin;

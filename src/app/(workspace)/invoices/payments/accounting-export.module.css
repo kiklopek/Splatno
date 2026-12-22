@@ -25,7 +25,7 @@
   display: grid;
   min-width: 0;
   max-width: 100%;
-  gap: 6px;
+  gap: 8px;
 }
 .exportPanel button,
 .exportPanel input {
@@ -80,7 +80,7 @@
   padding-block: 16px;
   border-top: 1px solid var(--line);
 }
-.fioDay label { display: grid; min-width: 0; gap: 6px; font-size: 14px; }
+.fioDay label { display: grid; min-width: 0; gap: 8px; font-size: 14px; }
 .fioDay :is(input, button) {
   min-height: 44px;
   min-width: 0;

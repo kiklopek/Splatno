@@ -733,10 +733,10 @@ export function GpcImportPanel({
                 <span className="gpc-dropzone-icon"><Icon name="document" /></span>
                 <strong>{working ? "Analyzuji výpis…" : selectedFilename || "Vyberte soubor s výpisem"}</strong>
                 {selectedFilename && fileQueue[queueIndex] && <small className="gpc-selected-size">{new Intl.NumberFormat("cs-CZ", { maximumFractionDigits: 1 }).format(fileQueue[queueIndex].size / 1024)} kB</small>}
-                <small id="gpc-upload-formats">{canManage ? `Podporujeme výpisy ve formátech GPC a CSV${camtEnabled ? " a CAMT XML" : ""}.` : "Import vyžaduje roli účetní nebo administrátor"}</small>
+                {!canManage && <small>Import vyžaduje roli účetní nebo administrátor</small>}
                 <span className="gpc-select-file" aria-hidden="true"><Icon name="upload"/><span className="gpc-desktop-button-label">Vybrat bankovní výpis</span><span className="gpc-mobile-button-label">Vybrat soubor</span></span>
-                <span className="gpc-file-formats"><span>GPC</span><span>CSV</span>{camtEnabled && <span>XML</span>}</span>
-                <small id="gpc-upload-limits" className="gpc-upload-limits">Můžete vybrat jeden i více souborů najednou.<br/>Nejvýše 5 MB na soubor.</small>
+                <span id="gpc-upload-formats" className="gpc-file-formats"><span>GPC</span><span>CSV</span>{camtEnabled && <span>XML</span>}</span>
+                <small id="gpc-upload-limits" className="gpc-upload-limits">Více souborů najednou, každý do 5 MB.</small>
                 {fileQueue.length > 1 && <small className="gpc-queue-progress">Výpis {Math.min(queueIndex + 1, fileQueue.length)} z {fileQueue.length}</small>}
               </label>
               {canManage && fioEnabled && <div className={fioStyles.fioDay}>
@@ -747,7 +747,6 @@ export function GpcImportPanel({
                 }}>Načíst výpis ke kontrole</button>
               </div>}
               {canManage && <BankCsv disabled={working} upload={(file,layout)=>{setFileQueue([]);setQueueIndex(0);void upload(file,layout)}}/>}
-              <div className="gpc-upload-note"><Icon name="check" /><span>Po nahrání uvidíte návrhy shod i položky, které potřebují vaši kontrolu.</span></div>
             </div>
             <BankMatchingProcessInfo/>
           </div>
@@ -763,9 +762,6 @@ export function GpcImportPanel({
         <header className="panel-head">
           <div className="payments-section-heading">
             <h2>Archiv bankovních výpisů</h2>
-            <p>
-              Originály jsou v soukromém úložišti; odkaz platí pouze 60 sekund.
-            </p>
           </div>
           <span className="payments-record-count">{archive.length} {archive.length === 1 ? "výpis" : archive.length > 1 && archive.length < 5 ? "výpisy" : "výpisů"}</span>
         </header>
@@ -795,7 +791,6 @@ export function GpcImportPanel({
           <div className="payments-empty-state">
             <span><Icon name="archive" /></span>
             <strong>Archiv je zatím prázdný</strong>
-            <p>Po prvním nahrání zde najdete původní výpis i stav jeho zpracování.</p>
           </div>
         )}
       </section>

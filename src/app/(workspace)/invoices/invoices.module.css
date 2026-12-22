@@ -783,7 +783,7 @@ select.pageSize {
     padding: 16px;
   }
   .activeFilters {
-    gap: 6px;
+    gap: 8px;
   }
   .tableScroll {
     overflow: visible;

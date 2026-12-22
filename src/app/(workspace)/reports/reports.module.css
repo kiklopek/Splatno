@@ -233,7 +233,7 @@
 }
 .detailFilters label {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   color: #5d7164;
   font-size: 12px;
   min-width: 0;
@@ -334,7 +334,7 @@
   letter-spacing: -0.3px;
 }
 .card header p {
-  margin: 5px 0 0;
+  margin: 8px 0 0;
   color: #62756a;
   line-height: 1.5;
   font-size: 12px;
@@ -1021,7 +1021,7 @@
   flex: none;
 }
 .customerDialog > header h2 {
-  margin: 0 0 6px;
+  margin: 0 0 8px;
   font-family: inherit;
   font-size: 20px;
   font-weight: 650;
@@ -1266,7 +1266,7 @@
   .metrics[data-report=vat] > article:nth-child(3) { order: -1; }
   .metrics[data-report=vat]:not([data-expanded]) > article:first-child { display: none; }
   .metrics[data-report=vat]:not([data-expanded]) > article:nth-child(3) { display: block; }
-  .metricsToggle { display: inline-flex; align-items: center; justify-content: center; justify-self: center; gap: 6px; min-height: 36px; margin: -8px 0; border: 0; background: transparent; color: #3a6b4d; font-size: 12px; }
+  .metricsToggle { display: inline-flex; align-items: center; justify-content: center; justify-self: center; gap: 6px; min-height: 44px; margin: 0; border: 0; background: transparent; color: #3a6b4d; font-size: 12px; }
   .metricsToggle svg { width: 14px; height: 14px; }
   .page .mainGrid { grid-template-columns: minmax(0,1fr); gap: 12px; }
   .page .panel { gap: 12px; }
@@ -1342,7 +1342,7 @@
   .mobileSheet .sheetForm { display: grid; gap: 12px; min-width: 0; padding: 0; margin: 0; }
   .mobileSheet :is(button,input,select) { font-family: inherit; }
   .mobileSheet :focus-visible { outline: 2px solid #127b50; outline-offset: 2px; }
-  .mobileSheet .sheetForm > label, .sheetDates > label { display: grid; gap: 6px; min-width: 0; color: #3e6250; font-size: 12px; }
+  .mobileSheet .sheetForm > label, .sheetDates > label { display: grid; gap: 8px; min-width: 0; color: #3e6250; font-size: 12px; }
   .mobileSheet :is(input[type=date],select) { width: 100%; min-width: 0; max-width: 100%; min-height: 44px; padding: 8px 10px; border: 1px solid #dce7df; border-radius: 10px; background: #fff; color: #233f2e; font-size: 16px; }
   .mobileSheet input[type=date]::-webkit-datetime-edit { min-width: 0; padding: 0; }
   .sheetDates { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }

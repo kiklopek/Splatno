@@ -15,7 +15,7 @@
 .workspace input[type=checkbox] { width: 19px; height: 19px; flex-shrink: 0; margin: 0; accent-color: #14734e; cursor: pointer; }
 .workspace :focus-visible, .popup :focus-visible { outline: 2px solid #158154; outline-offset: 3px; }
 .toolbar { display: flex; align-items: center; gap: 8px; padding: 10px; background: #ffffffc7; border-radius: 10px; }
-.chips { display: flex; align-items: center; gap: 4px; padding: 3px; border-radius: 10px; background: #f5f7f7; }
+.chips { display: flex; align-items: center; gap: 8px; padding: 3px; border-radius: 10px; background: #f5f7f7; }
 .chips button { display: flex; align-items: center; gap: 8px; height: 36px; padding: 0 9px; border: 0; background: transparent; border-radius: 6px; font-size: 12px; color: #434c63; white-space: nowrap; }
 .chips button[aria-pressed=true] { background: #fff; color: #15243b; box-shadow: 0 1px 5px #142e2210; }
 .chips i { width: 8px; height: 8px; border-radius: 50%; background: #9297a9; }
@@ -57,13 +57,13 @@
 .filterActive > button { border-color: #23784f; background: #edf7f0; }
 .filterCount { position: absolute; top: -5px; right: -5px; display: grid; place-items: center; min-width: 17px; height: 17px; padding: 0 3px; border-radius: 10px; background: #23784f; color: #fff; font-size: 12px; font-weight: 650; }
 .filters .filterLabel { display: block; margin-bottom: 8px; font-size: 12px; color: #607168; }
-.filters .chips { width: 100%; flex-direction: column; align-items: stretch; gap: 4px; margin: 0 0 16px; padding: 4px; }
+.filters .chips { width: 100%; flex-direction: column; align-items: stretch; gap: 8px; margin: 0 0 16px; padding: 4px; }
 .filters .chips button { min-height: 44px; height: auto; white-space: normal; text-align: left; }
 .filters .chips button b { margin-left: auto; }
 .filterActions { display: flex; gap: 8px; padding-top: 14px; margin-top: 14px; border-top: 1px solid #e1e8e3; }
 .filterActions button { flex: 1; min-width: 0; min-height: 44px; padding: 10px; border: 1px solid #dce4df; border-radius: 10px; background: #fff; color: #405348; font: inherit; font-size: 12px; font-weight: 600; }
 .filterActions button:last-child { background: #216e49; border-color: #216e49; color: #fff; }
-.activeFilters { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.activeFilters { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .activeFilters button { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 6px 10px; border: 1px solid #dce9df; border-radius: 10px; background: #edf7f0; color: #206441; font: inherit; font-size: 12px; }
 .activeFilters svg { flex: none; width: 14px; height: 14px; }
 .invoicePicker { display: block; }
@@ -195,7 +195,7 @@
   .fileSummary strong { max-width: none; }
   .toolbar { padding: 7px; gap: 8px; }
   .chips { flex: auto; width: 100%; justify-content: space-between; gap: 0; }
-  .chips button { gap: 4px; padding: 0 5px; font-size: 12px; }
+  .chips button { gap: 8px; padding: 0 5px; font-size: 12px; }
   .chips b { min-width: 20px; height: 20px; }
   .search { flex: 1; min-width: 0; }
   .filterButton > button { padding-inline: 10px; }

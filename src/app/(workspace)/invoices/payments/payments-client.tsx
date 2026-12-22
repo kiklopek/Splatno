@@ -32,7 +32,7 @@ export function PaymentsClient({ initialData, fioEnabled = false, receivedEnable
       <div className={styles.stage} data-workspace-stage>
       {!reviewActive && <PageHeader
         title="Nahrát bankovní výpis"
-        essential={receivedEnabled && initialData.can_manage}
+        essential
         description={<>
           Příchozí platby spárujeme s fakturami, výsledek potvrdíte vy.
           {receivedEnabled && initialData.can_manage && <> Odchozí platby pak najdete v sekci <Link href="/invoices/received">Přijaté faktury</Link>.</>}

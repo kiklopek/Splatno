@@ -25,6 +25,8 @@ Cílem je jednoduchý finanční přehled pro majitele malé firmy, vlastní fak
 
 Čtyři karty, úkoly, výhled na 30 dní a graf faktur. Koláč stavu faktur je zrušený. Celý panel Finance firmy (účty, scénáře, otevřené doklady, zadání závazku) je na `/reports/finance`, přístup má správce pilotní firmy. Výhled spočítá zůstatek jen z ověřených výpisů a bez nevyřešených plateb, jinak řekne, co chybí. Období mění pouze graf. Náhled bez přihlášení: `node scripts/responsive-mockups/preview.mjs`.
 
+Texty, mezery a odkazy v celé aplikaci: věty opakující nadpis jsou pryč, karty mají společnou mezeru `--stack`, cíle odkazů a kotev hlídá `src/lib/internal-links.test.ts`. Věta „výsledek potvrdíte vy“ u nahrání výpisu musí zůstat vidět na všech šířkách.
+
 Pravidla nástěnky po nezávislé revizi:
 
 - Pořadí úkolů: hrozící záporný zůstatek (`shortfalls`, každá měna zvlášť), splatné závazky, chybějící výpis, pohledávky bez dohody, ostatní. „Dnes není co řešit“ se neukáže, když má podle výhledu chybět peníze.

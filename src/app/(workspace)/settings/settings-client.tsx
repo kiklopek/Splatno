@@ -368,7 +368,7 @@ export function SettingsClient({
       <div className={styles.page}>
         <PageHeader
           title="Nastavení"
-          description={canAdminister ? "Firemní údaje a přístupy uživatelů." : "Firemní údaje pouze pro čtení."}
+          description={canAdminister ? undefined : "Firemní údaje pouze pro čtení."}
           essential={!canAdminister}
         />
         {!loading && (
@@ -400,7 +400,6 @@ export function SettingsClient({
             </span>
             <div>
               <h2 id="company-settings-title">Firemní údaje</h2>
-              <p>Vaše údaje pro faktury, e-maily a exporty.</p>
             </div>
             <span className={styles.headerNote}>
               {canAdminister ? "* Povinné údaje" : "Pouze pro čtení"}
@@ -427,7 +426,6 @@ export function SettingsClient({
                 >
                   <div className={styles.sectionIntro}>
                     <h3 id="company-identity-title">Údaje firmy</h3>
-                    <p>Identifikace a fakturační adresa.</p>
                   </div>
                   <div className={styles.fieldsGrid}>
                     <CompanyField
@@ -474,7 +472,6 @@ export function SettingsClient({
                 >
                   <div className={styles.sectionIntro}>
                     <h3 id="company-contact-title">Kontaktní údaje</h3>
-                    <p>Kontakt na účetní oddělení.</p>
                   </div>
                   <div className={styles.fieldsGrid}>
                     <CompanyField
@@ -503,7 +500,6 @@ export function SettingsClient({
                 >
                   <div className={styles.sectionIntro}>
                     <h3 id="company-payment-title">Platební údaje</h3>
-                    <p>Hlavní účty a nastavení DPH.</p>
                   </div>
                   <div className={styles.fieldsGrid}>
                     <CompanyField
@@ -613,8 +609,8 @@ export function SettingsClient({
                   <h2>Přístupy účetního oddělení</h2>
                   <p>
                     {registrationPath
-                      ? `Povolené e-maily a jejich oprávnění. Nový člověk si vytvoří účet na splatno.cz${registrationPath}.`
-                      : "Lidé ve vaší firmě a jejich oprávnění. Nový člověk dostane pozvánku e-mailem a přes odkaz si nastaví heslo."}
+                      ? `Nový člověk si vytvoří účet na splatno.cz${registrationPath}.`
+                      : "Nový člověk dostane e-mailem pozvánku a sám si nastaví heslo."}
                   </p>
                 </div>
               </header>
@@ -716,10 +712,6 @@ export function SettingsClient({
               <aside className="settings-side">
                 <section className="page-panel access-card">
                   <h2>Význam rolí</h2>
-                  <p>
-                    Role určují, kdo může pouze číst, pracovat s fakturami nebo
-                    měnit nastavení.
-                  </p>
                   <div className="role-list">
                     <span>
                       <strong>Administrátor</strong>
@@ -744,9 +736,6 @@ export function SettingsClient({
             <summary>
               <span>
                 <strong>Historie změn přístupů</strong>
-                <small>
-                  Neměnná auditní stopa posledních administrátorských zásahů.
-                </small>
               </span>
               <ChevronDown className="access-history-chevron" />
             </summary>

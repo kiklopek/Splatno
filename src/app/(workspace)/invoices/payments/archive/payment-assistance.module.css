@@ -6,7 +6,7 @@
 .card p { margin-block: 8px; }
 .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
 .form { display: grid; gap: 12px; margin-block: 16px; max-width: 640px; }
-.form label { display: grid; gap: 6px; }
+.form label { display: grid; gap: 8px; }
 .form input, .form select { width: 100%; min-width: 0; }
 .panel details { margin-block: 16px; }
 .panel summary { cursor: pointer; font-weight: 600; }

@@ -252,7 +252,7 @@ export function SubscriptionClient() {
 
   return <AppFrame className={`content section-page ${styles.frame}`}>
     <div className={styles.page} data-subscription aria-busy={Boolean(busy)}>
-      <PageHeader title="Předplatné" description="Limity, platby a platební údaje." />
+      <PageHeader title="Předplatné" />
       {loadError ? <section className={styles.section} role="alert"><h2>Nepodařilo se načíst informace o předplatném.</h2><button type="button" className="btn secondary" onClick={() => void load()}>Zkusit znovu</button></section> : !billing || !sub ? <div className={styles.skeleton} aria-label="Načítání předplatného" role="status"><div/><div/><div/></div> : <>
         {message && <p className={styles.notice} data-tone={message.tone} role={message.tone === "error" ? "alert" : "status"}>{message.text}</p>}
         {!billing.available && billing.can_manage && !sub.billing_exempt && <p className={styles.notice}>Platební brána není dostupná. Údaje obnovíte tlačítkem níže. <button type="button" onClick={() => void load()}>Zkusit znovu</button></p>}
@@ -285,7 +285,7 @@ export function SubscriptionClient() {
           </div>
         </section>
         {!sub.billing_exempt && <section ref={plansRef} tabIndex={-1} className={styles.available} aria-labelledby="available-plans">
-          <div className={styles.sectionHead}><div><h2 id="available-plans">Dostupné plány</h2><p>Vyberte si plán, který nejlépe odpovídá vašim potřebám.</p></div><div className={styles.toggle} role="group" aria-label="Období platby">{(["monthly", "yearly"] as const).map(value => <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)}>{value === "monthly" ? "Měsíčně" : <>Ročně <small>{12 - YEARLY_MONTHS_PAID} měsíce zdarma</small></>}</button>)}</div></div>
+          <div className={styles.sectionHead}><div><h2 id="available-plans">Dostupné plány</h2></div><div className={styles.toggle} role="group" aria-label="Období platby">{(["monthly", "yearly"] as const).map(value => <button key={value} type="button" aria-pressed={period === value} onClick={() => setPeriod(value)}>{value === "monthly" ? "Měsíčně" : <>Ročně <small>{12 - YEARLY_MONTHS_PAID} měsíce zdarma</small></>}</button>)}</div></div>
           <div className={styles.plans}>{PLANS.map(plan => { const current = sub.plan === plan.id && sub.period === period; return <article className={styles.plan} key={plan.id} data-current={current || undefined}><div className={styles.planTitle}><h3>{plan.name}</h3>{current && <span className={styles.badge}>Aktuální</span>}</div><p>{plan.note}</p><div className={styles.price}>{monthlyPrice(plan.id, period).toLocaleString("cs-CZ")} Kč <small>/ měsíc bez DPH</small></div>{period === "yearly" && <p>Roční platba {formatCzk(quote(plan.id, period).netHalere)} bez DPH.</p>}<ul className={styles.features}>{plan.features.map(feature => <li key={feature}><Icon name="tick"/>{feature}</li>)}</ul><button type="button" className={current ? "btn secondary" : "btn primary"} disabled={current || !manage || disabled || sub.state === "past_due" || providerRecovery || individual} onClick={() => void changeTo(plan.id)}>{current ? "Aktuální plán" : busy?.endsWith(plan.id) ? "Počítám…" : "Zvolit plán"}</button></article>; })}</div>
         </section>}
         <div className={styles.bottom}>

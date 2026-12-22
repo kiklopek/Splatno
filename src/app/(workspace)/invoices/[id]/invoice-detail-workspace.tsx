@@ -134,7 +134,7 @@ export function InvoiceDetailWorkspace({ invoice, payments, canManage, updating,
         </details>
       </article>)}</div>
     </section>}
-    {payments.length === 0 && mobile && mobileTab === "payments" && <section className={`${styles.card} ${styles.payments}`} aria-label="Párování plateb"><h2>Platby</h2><p className={styles.description}>K této faktuře zatím nejsou přiřazené žádné platby.</p></section>}
+    {payments.length === 0 && mobile && mobileTab === "payments" && <section className={`${styles.card} ${styles.payments}`} id="invoice-payments" aria-label="Párování plateb"><h2>Platby</h2><p className={styles.description}>K této faktuře zatím nejsou přiřazené žádné platby.</p></section>}
     <section className={`${styles.card} ${styles.reminders}`} id="invoice-reminders" aria-label="Automatické upomínky">
       <header><h2>Automatické upomínky</h2><button type="button" role="switch" aria-label="Automatické upomínky pro tuto fakturu" aria-checked={view.remindersActive} disabled={!canManage || !view.open || updating} className={styles.toggle} onClick={() => onPause(!invoice.reminders_paused)}><span /></button></header>
       <p className={styles.description}>{!view.open ? invoice.status === "paid" ? "Faktura je plně uhrazená." : "Faktura je stornovaná." : invoice.reminders_paused ? "Automatické upomínky jsou pro tuto fakturu pozastavené." : suppression ? "Odesílání čeká na opravu e-mailové adresy." : "Pro tuto fakturu jsou zapnuté automatické upomínky."}</p>

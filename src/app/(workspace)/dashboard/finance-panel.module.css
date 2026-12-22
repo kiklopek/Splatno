@@ -3,7 +3,7 @@
   display: grid;
   min-width: 0;
   grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
+  gap: 16px;
   padding: var(--card-pad);
   border: 1px solid #dfe9e2;
   border-radius: 16px;
@@ -21,6 +21,9 @@
 }
 .panel h3 {
   font-size: 18px;
+}
+.head > div > small {
+  margin-top: 4px;
 }
 .panel :is(p, small) {
   display: block;
@@ -50,7 +53,7 @@
 }
 .panel details {
   border-top: 1px solid #e6ece8;
-  padding-top: 5px;
+  padding-top: 8px;
 }
 .head,
 .line {
@@ -70,7 +73,7 @@
 .stats,
 .form {
   display: grid;
-  gap: 8px;
+  gap: 12px;
   grid-template-columns: minmax(0, 1fr);
 }
 .form {
@@ -79,7 +82,7 @@
 }
 .form label {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
 }
 .stats > div {
@@ -91,7 +94,7 @@
 }
 .stats strong {
   display: block;
-  margin-top: 5px;
+  margin-top: 8px;
   font-size: clamp(16px, 1.5vw, 24px);
   letter-spacing: -0.03em;
   color: #17251f;

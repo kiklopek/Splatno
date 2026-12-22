@@ -661,11 +661,7 @@ export function InvoicesClient({
                       changeFilter(() => setQuery(e.target.value))
                     }
                     placeholder="Číslo faktury, odběratel, IČO, DIČ, e-mail, VS nebo poznámka"
-                    aria-describedby="invoice-search-hint"
                   />
-                  <small id="invoice-search-hint">
-                    Bez diakritiky, i podle více slov v libovolném pořadí.
-                  </small>
                 </label>
                 <label>
                   <span>Měna</span>

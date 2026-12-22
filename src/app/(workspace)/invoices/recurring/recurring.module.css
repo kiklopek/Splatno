@@ -18,7 +18,7 @@
   line-height: 1.55;
 }
 .page header p {
-  margin-top: 6px;
+  margin-top: 8px;
   max-width: 70ch;
 }
 .page :is(p, small) a {
@@ -79,7 +79,7 @@
 }
 .form label {
   display: grid;
-  gap: 6px;
+  gap: 8px;
   min-width: 0;
   font-size: 13px;
   font-weight: 600;

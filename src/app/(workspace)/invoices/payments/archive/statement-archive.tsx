@@ -86,7 +86,6 @@ export function StatementArchive() {
       <header className="panel-head">
         <div className="payments-section-heading">
           <h2>Archiv bankovních výpisů</h2>
-          <p>Originály jsou v soukromém úložišti; odkaz platí pouze 60 sekund.</p>
         </div>
         <span className="payments-record-count">{archive.length} {archive.length === 1 ? "výpis" : archive.length > 1 && archive.length < 5 ? "výpisy" : "výpisů"}</span>
       </header>
@@ -130,7 +129,6 @@ export function StatementArchive() {
         <div className="payments-empty-state">
           <span><Icon name="archive" /></span>
           <strong>Archiv je zatím prázdný</strong>
-          <p>Po prvním nahrání zde najdete původní výpis i stav jeho zpracování.</p>
         </div>
       )}
     </section>

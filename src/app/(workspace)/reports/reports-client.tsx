@@ -58,12 +58,6 @@ const dateBasisNames: Record<ReportDateBasis, string> = {
   due_date: "Datum splatnosti",
   paid_at: "Datum úplné úhrady",
 };
-const subtitles: Record<ReportTab, string> = {
-  revenue: "Přehled fakturace a evidovaných úhrad vybraných faktur.",
-  vat: "Přehled DPH a daňových základů evidovaných faktur.",
-  receivables: "Současné zůstatky vybraných faktur a jejich splatnost.",
-  payments: "Přehled zaúčtovaných bankovních výpisů a způsobu posouzení řádků.",
-};
 const displayDate = (value: string) =>
   value
     ? new Intl.DateTimeFormat("cs-CZ").format(new Date(`${value}T12:00:00`))
@@ -541,7 +535,7 @@ export function ReportsClient({
       <div className={`${styles.page} report-screen-document`}>
         <PageHeader
           title={reportTabs.find((tab) => tab.id === activeTab)?.label}
-          description={<>{subtitles[activeTab]} {pilot ? <Link href="/reports/pilot">Denní kontrola</Link> : <Link href="/simulace">Vyzkoušet párování a odhad ceny</Link>}</>}
+          description={pilot ? <Link href="/reports/pilot">Denní kontrola</Link> : <Link href="/simulace">Vyzkoušet párování a odhad ceny</Link>}
           actions={
           <FinancialReportExport
             query={{
@@ -636,7 +630,13 @@ export function ReportsClient({
                     </button>
                   );
                 })}
-                <button onClick={() => fromInput.current?.focus()}>
+                <button
+                  onClick={() => {
+                    fromInput.current?.focus();
+                    // Focus alone looks like a dead button with a mouse.
+                    try { fromInput.current?.showPicker?.(); } catch { /* the field stays focused */ }
+                  }}
+                >
                   Vlastní období
                 </button>
               </div>
@@ -833,7 +833,6 @@ export function ReportsClient({
                   <div className={styles.mainGrid}>
                     <Card
                       title="Fakturace a evidované úhrady"
-                      subtitle="Oba sloupce podle měsíce vystavení vybraných faktur."
                       className={styles.revenueChart}
                     >
                       {dateBasis === "issue_date" && report.monthly.length ? (
@@ -855,9 +854,7 @@ export function ReportsClient({
                         </Empty>
                       )}
                       <ReportNote>
-                        Úhrady jsou aktuálně evidované částky; nejde o peněžní
-                        tok během období. Fakturace zahrnuje všechny vybrané
-                        stavy.
+                        Obojí podle měsíce vystavení faktur, nejde o peněžní tok.
                       </ReportNote>
                     </Card>
                     <Card

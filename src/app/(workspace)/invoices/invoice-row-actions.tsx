@@ -143,9 +143,11 @@ export function InvoiceRowActions({
                   Potvrdit úhradu
                 </button>
               ) : null}
-              <Link href={`/invoices/${invoice.id}#invoice-payments`}>
-                Platby a úhrady
-              </Link>
+              {Number(invoice.paid_amount) > 0 && (
+                <Link href={`/invoices/${invoice.id}#invoice-payments`}>
+                  Platby a úhrady
+                </Link>
+              )}
               <Link href={`/invoices/${invoice.id}#invoice-reminders`}>
                 Upomínky ({invoice.reminders_sent})
               </Link>

@@ -468,7 +468,7 @@ export function OnboardingClient({ accountId, accountEmail, accountName, payment
       const form = new FormData();
       form.append("logo", logoFile);
       const uploaded = await fetch("/api/settings/logo", { method: "POST", body: form }).then((saved) => saved.ok).catch(() => false);
-      if (!uploaded) warnings.push("Logo se nepodařilo nahrát, zkuste to v Nastavení → Firma.");
+      if (!uploaded) warnings.push("Logo se nepodařilo nahrát, zkuste to v Nastavení → E-mailová šablona.");
     }
     const failed: string[] = [];
     for (const invite of invites) {
@@ -482,7 +482,7 @@ export function OnboardingClient({ accountId, accountEmail, accountName, payment
       }).catch(() => false);
       if (!sent) failed.push(invite.email);
     }
-    if (failed.length) warnings.push(`Pozvánku se nepodařilo poslat na: ${failed.join(", ")}. Pošlete ji znovu v Nastavení → Tým.`);
+    if (failed.length) warnings.push(`Pozvánku se nepodařilo poslat na: ${failed.join(", ")}. Pošlete ji znovu v Nastavení → Přístupy.`);
     clearDraft();
     setCreated(true);
     setResult(warnings.length ? warnings.join(" ") : null);
@@ -879,12 +879,12 @@ export function OnboardingClient({ accountId, accountEmail, accountName, payment
                     </li>
                     <li data-optional={logoFile ? undefined : ""}>
                       <span className={styles.summaryIcon}><FileText /></span>
-                      <span><b>{logoFile ? "Logo připravené" : "Bez loga"}</b><small>{logoFile ? logoFile.name : "Přidáte kdykoli v Nastavení → Firma"}</small></span>
+                      <span><b>{logoFile ? "Logo připravené" : "Bez loga"}</b><small>{logoFile ? logoFile.name : "Přidáte kdykoli v Nastavení → E-mailová šablona"}</small></span>
                       <button type="button" onClick={() => go(5)}>Upravit</button>
                     </li>
                     <li data-optional={invites.length ? undefined : ""}>
                       <span className={styles.summaryIcon}><Users /></span>
-                      <span><b>{invites.length ? `${invites.length} ${invites.length === 1 ? "pozvánka" : invites.length < 5 ? "pozvánky" : "pozvánek"}` : "Zatím bez kolegů"}</b><small>{invites.length ? invites.map((invite) => invite.email).join(", ") : "Pozvete je kdykoli v Nastavení → Tým"}</small></span>
+                      <span><b>{invites.length ? `${invites.length} ${invites.length === 1 ? "pozvánka" : invites.length < 5 ? "pozvánky" : "pozvánek"}` : "Zatím bez kolegů"}</b><small>{invites.length ? invites.map((invite) => invite.email).join(", ") : "Pozvete je kdykoli v Nastavení → Přístupy"}</small></span>
                       <button type="button" onClick={() => go(6)}>Upravit</button>
                     </li>
                   </ul>

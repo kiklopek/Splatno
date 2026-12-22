@@ -2,9 +2,9 @@ import { Icon } from "@/components/icons";
 import { ChevronDown } from "@/components/chevron-down";
 
 const steps = [
-  { title: "Najdeme odpovídající faktury", description: "U navržených shod uvidíte důvod přiřazení. Výsledek můžete zkontrolovat a upravit." },
-  { title: "Vyřešíte nejasné položky", description: "Platby bez jednoznačné shody můžete ručně přiřadit, rozdělit nebo ponechat nespárované." },
-  { title: "Potvrdíte zaúčtování", description: "V režimu kontroly se platby zapíší až po potvrzení. Při zapnutém automatu se jednoznačné shody zpracují na pozadí." },
+  { title: "Najdeme odpovídající faktury", description: "U každého návrhu uvidíte důvod." },
+  { title: "Vyřešíte nejasné položky", description: "Přiřadíte je, rozdělíte, nebo necháte být." },
+  { title: "Potvrdíte zaúčtování", description: "Bez potvrzení se nic nezapíše. Jen při zapnutém automatu se jednoznačné shody zpracují samy." },
 ];
 
 function ProcessSteps() {
@@ -21,7 +21,7 @@ export function BankMatchingProcessInfo() {
     <details className="gpc-mobile-info">
       <summary>
         <span className="gpc-info-icon"><Icon name="statement"/></span>
-        <span><strong>Párování pod kontrolou</strong><span>Po nahrání uvidíte navržené shody a platby, které potřebují kontrolu.</span></span>
+        <span><strong>Párování pod kontrolou</strong></span>
         <ChevronDown/>
       </summary>
       <ProcessSteps/>
