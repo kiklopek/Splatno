@@ -52,7 +52,7 @@ afterEach(async () => {
   container.remove();
   vi.unstubAllGlobals();
 });
-async function render(role: AccessRole = "admin", path = "/dashboard") {
+async function render(role: AccessRole = "admin", path = "/dashboard", pilot = false) {
   state.pathname = path;
   await act(async () =>
     root.render(
@@ -62,6 +62,7 @@ async function render(role: AccessRole = "admin", path = "/dashboard") {
           name: "Anna Nováková",
           email: "anna@example.invalid",
           companyName: "Ukázková firma",
+          pilot,
         }}
         invoiceCount={35}
       /></EskoAssistantProvider>,
@@ -101,6 +102,15 @@ describe("shared workspace navigation", () => {
       "Anna Nováková",
     );
     expect(container.querySelectorAll(".user-card")).toHaveLength(1);
+  });
+  it("offers recurring and received invoices only in the pilot and never to a viewer", async () => {
+    const pages = () => ["/invoices/recurring", "/invoices/received"].filter((href) => container.querySelector(`.desktop-navigation a[href="${href}"]`));
+    await render("accounting", "/invoices", true);
+    expect(pages()).toHaveLength(2);
+    await render("accounting", "/invoices");
+    expect(pages()).toHaveLength(0);
+    await render("viewer", "/invoices", true);
+    expect(pages()).toHaveLength(0);
   });
   it.each(["viewer", "accounting", "admin"] as const)(
     "preserves %s route restrictions for parent and child links",

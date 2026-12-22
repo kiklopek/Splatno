@@ -2,7 +2,7 @@ import "server-only";
 import type { RequestIdentity } from "@/lib/auth";
 import { createHash } from "node:crypto";
 import { EmailSuppressedError } from "@/lib/email-suppression";
-import { issuedDocument } from "@/lib/invoice-creation";
+import { documentName, issuedDocument } from "@/lib/invoice-creation";
 import { NextResponse } from "next/server";
 import { logError, requestId } from "@/lib/structured-log";
 import { apiError } from "@/lib/api-response";
@@ -17,6 +17,14 @@ function stageForInvoice(invoice: Invoice, today: string): ReminderStage {
   if (comparison < 0) return "overdue";
   if (comparison === 0) return "on_due";
   return "before_due";
+}
+
+function issueEmailTemplate(document: ReturnType<typeof issuedDocument>, amount: number) {
+  const name = documentName(document);
+  return {
+    subject: `${name} {{invoice_number}}`,
+    body: `Dobrý den,\n\nv příloze vám zasíláme ${document?.kind === "deposit" ? "zálohovou fakturu" : "vystavenou fakturu"}. ${amount === 0 ? "Celá částka je uhrazená zálohou, nic dalšího neplaťte." : "Údaje pro úhradu najdete na dokladu."}\n\nDěkujeme za spolupráci.`,
+  };
 }
 
 export async function sendInvoiceEmail(request: Request, identity: { service: RequestIdentity["service"]; membership: { organization_id: string }; user: { id: string } }, id: string) {
@@ -87,7 +95,8 @@ export async function sendInvoiceEmail(request: Request, identity: { service: Re
       stage: stageForInvoice(invoice, todayInTimeZone()),
       ...(issueSend ? { purpose: "issue" as const } : {}),
       idempotencyKey: issueSend ? `invoice-issued-${id}` : `invoice-send-${claim.id}`,
-      ...(issueSend ? { template: { subject: "Faktura {{invoice_number}}", body: "Dobrý den,\n\nv příloze vám zasíláme vystavenou fakturu. Údaje pro úhradu najdete na dokladu.\n\nDěkujeme za spolupráci." } } : {}),
+      // The reminder wording asks for payment, which a covered final invoice must not do.
+      ...(issueSend || Number(invoice.amount) === 0 ? { template: issueEmailTemplate(snapshot, Number(invoice.amount)) } : {}),
       company: deliveryCompany,
       attachment,
     });

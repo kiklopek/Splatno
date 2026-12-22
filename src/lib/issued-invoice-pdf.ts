@@ -14,6 +14,9 @@ import {
   publicInvoiceDocument,
   creationUnitPrice,
   creationPriceHeading,
+  deductionRows,
+  documentKicker,
+  documentName,
   type IssuedInvoiceDocument,
 } from "./invoice-creation";
 import { exactMoney } from "./money-display";
@@ -21,11 +24,16 @@ import { formatCzechDate } from "./display-date";
 import { buildSpayd } from "./czech-payment";
 import { invoiceLogoBytes } from "./invoice-logo-server";
 
+/** Turns a paid deposit into the tax document for its received payment. */
+export type DepositReceipt = { document_number: string; tax_date: string; issue_date: string };
 let fonts: { regular: Uint8Array; bold: Uint8Array } | null = null;
 export async function generateIssuedInvoicePdf(
   snapshot: IssuedInvoiceDocument,
+  receipt?: DepositReceipt,
 ) {
   const model = publicInvoiceDocument(snapshot);
+  const heading = receipt ? "Doklad k přijaté platbě" : documentName(model);
+  const number = receipt?.document_number ?? model.invoice_number;
   const pdf = await PDFDocument.create();
   // A4 already includes safe printer margins; request actual-size printing.
   pdf.catalog.getOrCreateViewerPreferences().setPrintScaling(PrintScaling.None);
@@ -52,7 +60,7 @@ export async function generateIssuedInvoicePdf(
     width = right - left;
   let page = pdf.addPage([595.28, 841.89]),
     y = 794;
-  pdf.setTitle(`Faktura ${model.invoice_number}`);
+  pdf.setTitle(`${heading} ${number}`);
   // Measure before drawing, including long identifiers and precise unit prices.
   function wrap(
     value: string,
@@ -133,7 +141,7 @@ export async function generateIssuedInvoicePdf(
     y = 794;
     y =
       block(
-        `Faktura ${model.invoice_number} · pokračování`,
+        `${heading} ${number} · pokračování`,
         left,
         y,
         width,
@@ -149,7 +157,7 @@ export async function generateIssuedInvoicePdf(
   }
   page.drawRectangle({ x: left, y: 800, width, height: 3, color: green });
   block(
-    model.supplier.vat_payer ? "DAŇOVÝ DOKLAD" : "FAKTURA NEPLÁTCE DPH",
+    (receipt ? "Daňový doklad" : documentKicker(model)).toLocaleUpperCase("cs-CZ"),
     left,
     782,
     330,
@@ -170,7 +178,7 @@ export async function generateIssuedInvoicePdf(
   const titleBottom = block(model.supplier.name, left, 758, 400, 23, true);
   y =
     block(
-      `Faktura č. ${model.invoice_number}`,
+      `${heading} č. ${number}`,
       left,
       titleBottom - 7,
       400,
@@ -178,12 +186,16 @@ export async function generateIssuedInvoicePdf(
       false,
       muted,
     ) - 20;
-  if (/^KONCEPT/.test(model.invoice_number))
+  if (/^KONCEPT/.test(number))
     block("KONCEPT", right, 726, 100, 9, true, green, true);
   const dates = [
-    ["Vystaveno", model.issue_date],
-    ...(model.supplier.vat_payer ? [["DUZP", model.tax_date]] : []),
-    ["Splatnost", model.due_date],
+    ["Vystaveno", receipt?.issue_date ?? model.issue_date],
+    ...(receipt
+      ? [["Platba přijata", receipt.tax_date]]
+      : [
+          ...(model.tax_date ? [["DUZP", model.tax_date]] : []),
+          ["Splatnost", model.due_date],
+        ]),
   ];
   rule(y);
   y -= 12;
@@ -304,15 +316,18 @@ export async function generateIssuedInvoicePdf(
     rule(y + 7);
   }
   y -= 16;
-  const moneyRows = model.supplier.vat_payer
+  const moneyRows = [
+    ...deductionRows(model).map((row) => [row.label, exactMoney(row.amount, model.currency)]),
+    ...(model.supplier.vat_payer
     ? [
-        ["Celkem bez DPH", exactMoney(model.totals.net, model.currency)],
+        [model.deposits?.length ? "Zbývá bez DPH" : "Celkem bez DPH", exactMoney(model.totals.net, model.currency)],
         ...model.totals.breakdown.map((row) => [
           `${row.rate === null ? "Nepodléhá DPH" : `DPH ${row.rate} %`} ze základu ${exactMoney(row.net, model.currency)}`,
           exactMoney(row.tax, model.currency),
         ]),
       ]
-    : [];
+    : []),
+  ];
   const summaryRows = moneyRows.map(([label, value]) => {
     const labelLines = wrap(label, 172, 9),
       valueLines = wrap(value, 126, 10);
@@ -329,8 +344,9 @@ export async function generateIssuedInvoicePdf(
       bold,
     ),
     amountHeight = Math.max(48, amountLines.length * 24.65 + 20);
+  const covered = model.totals.gross === 0 && Boolean(model.deposits?.length);
   const qr =
-    model.payment_method === "bank" && model.currency === "CZK"
+    !receipt && !covered && model.payment_method === "bank" && model.currency === "CZK"
       ? buildSpayd({
           account: model.payment_account,
           amount: model.totals.gross,
@@ -340,7 +356,11 @@ export async function generateIssuedInvoicePdf(
           message: model.invoice_number,
         })
       : null;
-  const paymentLines = [
+  const paymentLines = receipt
+    ? [`Platba přijata ${formatCzechDate(receipt.tax_date)}`, `Zálohová faktura: ${model.invoice_number}`]
+    : covered
+    ? ["Uhrazeno zálohou, nic neplaťte"]
+    : [
     model.payment_method === "bank" ? "Bankovní převod" : "Hotově",
     ...(model.payment_account ? [`Číslo účtu: ${model.payment_account}`] : []),
     ...(model.variable_symbol
@@ -375,7 +395,7 @@ export async function generateIssuedInvoicePdf(
     height: amountHeight,
     color: rgb(0.91, 0.95, 0.92),
   });
-  block("Celkem k úhradě", 248, y - 17, 110, 10, true, green);
+  block(receipt ? "Přijatá platba" : "Celkem k úhradě", 248, y - 17, 110, 10, true, green);
   draw(amountLines, right - 12, y - 12, 17, true, green, true);
   y -= amountHeight + 24;
   page.drawRectangle({

@@ -777,6 +777,35 @@ export type Database = {
           },
         ]
       }
+      invoice_deposit_uses: {
+        Row: { deposit_id: string; settlement_id: string; organization_id: string; created_at: string }
+        Insert: { deposit_id: string; settlement_id: string; organization_id: string; created_at?: string }
+        Update: { deposit_id?: string; settlement_id?: string; organization_id?: string; created_at?: string }
+        Relationships: []
+      }
+      invoice_deposit_taxes: {
+        Row: { deposit_id: string; organization_id: string; document_number: string; tax_date: string; issue_date: string; created_by: string; created_at: string }
+        Insert: { deposit_id: string; organization_id: string; document_number: string; tax_date: string; issue_date: string; created_by: string; created_at?: string }
+        Update: { document_number?: string }
+        Relationships: []
+      }
+      invoice_recurrences: {
+        Row: {
+          id: string; organization_id: string; source_invoice_id: string; template: Json; interval_months: number;
+          anchor_day: number; next_on: string; due_days: number; active: boolean; last_invoice_id: string | null;
+          created_by: string; created_at: string
+        }
+        Insert: {
+          id?: string; organization_id: string; source_invoice_id: string; template: Json; interval_months: number;
+          anchor_day: number; next_on: string; due_days: number; active?: boolean; last_invoice_id?: string | null;
+          created_by: string; created_at?: string
+        }
+        Update: {
+          template?: Json; interval_months?: number; anchor_day?: number; next_on?: string; due_days?: number;
+          active?: boolean; last_invoice_id?: string | null
+        }
+        Relationships: []
+      }
       invoice_events: {
         Row: {
           actor_user_id: string | null
@@ -2113,6 +2142,20 @@ export type Database = {
       payment_archive: {
         Args: { target_org: string; query_text: string; scope: string; ordering: string; page_number: number }
         Returns: { total: number; ids: string[] }
+      }
+      available_deposits: {
+        Args: { target_org: string; target_customer: string; target_currency: string }
+        Returns: Array<{
+          id: string; number: string; issue_date: string; net: number; tax: number; gross: number;
+          breakdown: { rate: number | null; net: number; tax: number; gross: number }[];
+          vat_payer: boolean; tax_number: string | null; tax_date: string | null
+        }>
+      }
+      issue_deposit_tax: { Args: { target_org: string; actor_user: string; target_deposit: string }; Returns: string }
+      withdraw_deposit_tax: { Args: { target_org: string; actor_user: string; target_deposit: string }; Returns: boolean }
+      customer_timeline: {
+        Args: { target_org: string; target_customer: string; currency_filter: string; page_number: number }
+        Returns: Json
       }
       customer_balances: {
         Args: { target_org: string }

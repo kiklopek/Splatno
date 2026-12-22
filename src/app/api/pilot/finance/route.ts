@@ -93,6 +93,18 @@ export async function GET(request: Request) {
     const seen = new Set<string>();
     let total: number | undefined;
     const pending = today(user).catch(() => null);
+    // Not part of the balance: a failure is reported as unknown, never as zero.
+    const recurring = Promise.resolve(
+      user.service
+        .from("invoice_recurrences")
+        .select("id", { count: "exact", head: true })
+        .eq("organization_id", org)
+        .eq("active", true)
+        .lte("next_on", day),
+    ).then(
+      ({ count, error }) => (error ? null : count),
+      () => null,
+    );
     do {
       const { data, count, error } = await user.service
         .rpc("pilot_cash_items", { target_org: org }, { count: "exact" })
@@ -145,6 +157,7 @@ export async function GET(request: Request) {
       openings,
       payments,
       review,
+      recurring: await recurring,
       accounts,
       editable: !user.support,
     } satisfies FinanceSnapshot);

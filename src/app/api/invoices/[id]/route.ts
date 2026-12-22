@@ -10,6 +10,7 @@ import { loadInvoicePaymentHistory } from "@/lib/invoice-payment-history";
 import { nullableRpcString } from "@/lib/supabase-server";
 import type { Invoice, InvoiceStatus } from "@/types/invoice";
 import { minorUnits } from "@/lib/money";
+import { depositError } from "@/lib/invoice-deposits";
 import { apiError } from "@/lib/api-response";
 import { logError } from "@/lib/structured-log";
 import { isBlockedReminderRecipient } from "@/lib/reminder-recipient-policy";
@@ -75,6 +76,23 @@ export async function PATCH(request: Request, { params }: Context) {
   const issued = issuedDocument(existing);
   if (issued && editableFields.some(key => key in body && key !== "reminder_policy_id")) {
     return NextResponse.json({ error: "Vystavený doklad nelze přepsat. Úhrady, stav a upomínky lze spravovat samostatně." }, { status: 409 });
+  }
+  // A final invoice fully covered by deposits has nothing to collect or remind.
+  // Cancelling it is the only valid change; the database then frees the deposits.
+  if (issued?.deposits?.length && minorUnits(existing.amount) === 0) {
+    if (body.status !== "cancelled" || Object.keys(body).length !== 1 || existing.status !== "paid") {
+      return NextResponse.json({ error: "Vyúčtování plně uhrazené zálohou lze pouze stornovat." }, { status: 409 });
+    }
+    const { data, error } = await identity.service.from("invoices")
+      .update({ status: "cancelled", paid_at: null, next_reminder_at: null, updated_by: identity.user.id, updated_at: new Date().toISOString() })
+      .eq("id", id).eq("organization_id", identity.membership.organization_id).eq("status", "paid")
+      .select("*, reminder_policy:reminder_policies!invoices_policy_same_org_fkey(name, archived_at)").maybeSingle();
+    if (error) {
+      logError("Vyúčtování zálohy se nepodařilo stornovat", error, { invoice_id: id });
+      return apiError(request, "Fakturu se nepodařilo stornovat.", 500, "invoice_cancel_failed");
+    }
+    if (!data) return NextResponse.json({ error: "Stav faktury se mezitím změnil. Načtěte stránku znovu." }, { status: 409 });
+    return NextResponse.json({ invoice: data });
   }
   const merged = { ...existing } as Record<string, unknown>;
   for (const key of editableFields) if (key in body) merged[key] = body[key];
@@ -230,6 +248,8 @@ export async function PATCH(request: Request, { params }: Context) {
     if (reopenError) {
       if (reopenError.message.includes("invoice_not_found")) return NextResponse.json({ error: "Faktura nebyla nalezena." }, { status: 404 });
       if (reopenError.message.includes("invoice_not_paid")) return NextResponse.json({ error: "Stav faktury se mezitím změnil. Načtěte stránku znovu." }, { status: 409 });
+      const deposit = depositError(reopenError);
+      if (deposit) return NextResponse.json(deposit, { status: 409 });
       logError("Znovuotevření uhrazené faktury selhalo", reopenError, { invoice_id: id });
       return apiError(request, "Fakturu se nepodařilo bezpečně znovu otevřít. Zkuste to prosím znovu za chvíli.", 500, "invoice_reopen_failed");
     }
@@ -266,6 +286,8 @@ export async function PATCH(request: Request, { params }: Context) {
 
   const { data, error } = await identity.service.from("invoices").update(changes).eq("id", id)
     .eq("organization_id", identity.membership.organization_id).select("*, reminder_policy:reminder_policies!invoices_policy_same_org_fkey(name, archived_at)").maybeSingle();
+  const deposit = depositError(error);
+  if (deposit) return NextResponse.json(deposit, { status: 409 });
   if (error) return NextResponse.json({ error: error.code === "23505" ? "Faktura s tímto číslem už existuje." : "Fakturu se nepodařilo uložit." }, { status: error.code === "23505" ? 409 : 500 });
   if (!data) return NextResponse.json({ error: "Faktura nebyla nalezena." }, { status: 404 });
 

@@ -69,6 +69,8 @@ function el(name: string, value: string | null | undefined) {
 
 /** Částky pro blok homeCurrency, nebo důvod, proč fakturu nelze převést. */
 function summary(document: IssuedInvoiceDocument): string | { error: string } {
+  if (document.kind === "deposit") return { error: "Zálohová faktura není daňový doklad. Zaúčtujte ručně." };
+  if (document.deposits?.length) return { error: "Vyúčtování s odečtenou zálohou zaúčtujte ručně." };
   let none = 0, lowNet = 0, lowVat = 0, highNet = 0, highVat = 0;
   for (const row of document.totals.breakdown) {
     const net = cents(row.net), tax = cents(row.tax), gross = cents(row.gross);

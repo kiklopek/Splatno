@@ -13,7 +13,7 @@ export type CustomerBalance = {
   overdue_amount: number;
 };
 
-function validBalance(value: unknown): value is CustomerBalance {
+export function validBalance(value: unknown): value is CustomerBalance {
   if (!value || typeof value !== "object") return false;
   const row = value as CustomerBalance;
   return (

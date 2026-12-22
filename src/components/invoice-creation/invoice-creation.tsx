@@ -39,7 +39,13 @@ import {
   parseCreationDraft,
   supplierProblems,
   issuedDocument,
+  deductionRows,
+  documentName,
+  draftFromDocument,
+  suggestedSymbol,
+  type AvailableDeposit,
   type CreationDraft,
+  type IssuedInvoiceDocument,
   type InvoiceParty,
   type InvoiceSupplier,
 } from "@/lib/invoice-creation";
@@ -68,6 +74,8 @@ export type CreationContext = {
   customers: Customer[];
   today: string;
   suggested_number: string;
+  /** Present only where deposits are available. */
+  suggested_deposit_number?: string;
   draft_scope: string;
   can_send: boolean;
 };
@@ -245,12 +253,23 @@ function Card({
     </section>
   );
 }
-export function InvoiceCreation() {
-  const { data, error, mutate } = useSWR<CreationContext>(
+type SettledDeposit = {
+  id: string;
+  customer_id: string;
+  document: IssuedInvoiceDocument;
+};
+export function InvoiceCreation({ depositId }: { depositId?: string }) {
+  const { data, error: contextError, mutate } = useSWR<CreationContext>(
     "/api/invoices/creation",
     (url) => apiFetch(url),
     { revalidateOnFocus: false },
   );
+  const { data: settled, error: depositError, mutate: reloadDeposit } = useSWR<{ deposit: SettledDeposit }>(
+    depositId ? `/api/invoices/creation?deposit=${encodeURIComponent(depositId)}` : null,
+    (url) => apiFetch(url),
+    { revalidateOnFocus: false, revalidateIfStale: false },
+  );
+  const error = contextError ?? (settled ? null : depositError);
   if (error)
     return (
       <section className={styles.state} role="alert">
@@ -259,22 +278,37 @@ export function InvoiceCreation() {
         <button
           type="button"
           className="btn secondary"
-          onClick={() => void mutate()}
+          onClick={() => {
+            void mutate();
+            if (depositId) void reloadDeposit();
+          }}
         >
           Zkusit znovu
         </button>
       </section>
     );
-  if (!data)
+  if (!data || (depositId && !settled))
     return (
       <section className={styles.state} aria-busy="true">
         <h1>Nová faktura</h1>
         <p>Načítám firemní údaje a odběratele…</p>
       </section>
     );
-  return <CreationEditor key={data.draft_scope} context={data} />;
+  return (
+    <CreationEditor
+      key={`${data.draft_scope}:${depositId ?? ""}`}
+      context={data}
+      settled={settled?.deposit}
+    />
+  );
 }
-function CreationEditor({ context }: { context: CreationContext }) {
+function CreationEditor({
+  context,
+  settled,
+}: {
+  context: CreationContext;
+  settled?: SettledDeposit;
+}) {
   const compact = useStackedWorkspace();
   const review = useRef<HTMLElement>(null);
   const buyer = useRef<HTMLDetailsElement>(null);
@@ -282,7 +316,7 @@ function CreationEditor({ context }: { context: CreationContext }) {
     review.current?.focus({ preventScroll: true });
     review.current?.scrollIntoView({ block: "start" });
   }
-  const key = `issued-invoice:${context.draft_scope}`;
+  const key = `issued-invoice:${context.draft_scope}${settled ? `:${settled.id}` : ""}`;
   const invalidate = useInvalidateWorkspaceData(["/api/invoices/creation"]);
   const [draft, setDraft] = useState<CreationDraft>(() => {
     const fresh = emptyCreation(
@@ -311,6 +345,12 @@ function CreationEditor({ context }: { context: CreationContext }) {
         /* Other draft schemas never enter this form. */
       }
     }
+    if (settled)
+      return {
+        ...draftFromDocument(settled.document, fresh),
+        customer_id: settled.customer_id,
+        deposit_ids: [settled.id],
+      };
     return fresh;
   });
   const [dirty, setDirty] = useState(false),
@@ -354,17 +394,44 @@ function CreationEditor({ context }: { context: CreationContext }) {
       ).filter((a) => a.currency === draft.currency),
     [context.supplier, draft.currency],
   );
+  const deposits = useSWR<{ deposits: AvailableDeposit[] }>(
+    context.suggested_deposit_number &&
+      draft.kind !== "deposit" &&
+      draft.customer_id &&
+      !issued
+      ? `/api/invoices/deposits?customer_id=${draft.customer_id}&currency=${draft.currency}`
+      : null,
+    (url: string) => apiFetch<{ deposits: AvailableDeposit[] }>(url),
+  );
+  const available = deposits.data?.deposits;
+  const applied = useMemo(
+    () => (available ?? []).filter((d) => draft.deposit_ids?.includes(d.id)),
+    [available, draft.deposit_ids],
+  );
+  const depositProblem =
+    !draft.deposit_ids?.length || applied.length === draft.deposit_ids.length
+      ? ""
+      : available
+        ? "Vybraná záloha už není dostupná. Odeberte ji a zkontrolujte částku."
+        : deposits.error
+          ? "Zálohy se nepodařilo ověřit."
+          : "Ověřuji zálohy…";
+  const name = documentName(draft);
   const preview = useMemo(() => {
     if (issued) return { document: issuedDocument(issued), error: "" };
+    if (depositProblem) return { document: null, error: depositProblem };
     try {
-      return { document: creationPreview(draft, context.supplier), error: "" };
+      return {
+        document: creationPreview(draft, context.supplier, applied),
+        error: "",
+      };
     } catch (cause) {
       return {
         document: null,
         error: cause instanceof Error ? cause.message : "Zkontrolujte položky.",
       };
     }
-  }, [draft, context.supplier, issued]);
+  }, [draft, context.supplier, issued, applied, depositProblem]);
   useUnsavedChanges(dirty && !issued);
   useEffect(() => {
     const timer = setTimeout(
@@ -408,9 +475,37 @@ function CreationEditor({ context }: { context: CreationContext }) {
   }, [query, pickerOpen, context.customers]);
   function update(patch: Partial<CreationDraft>) {
     if (issued) return;
-    setDraft((current) => ({ ...current, ...patch }));
+    setDraft((current) => {
+      const next = { ...current, ...patch };
+      // Deposits belong to one customer and currency.
+      if (
+        next.customer_id !== current.customer_id ||
+        next.currency !== current.currency
+      )
+        delete next.deposit_ids;
+      return next;
+    });
     setDirty(true);
     setNotice("");
+  }
+  function changeKind(kind: "deposit" | undefined) {
+    const suggested = kind
+      ? context.suggested_deposit_number!
+      : context.suggested_number;
+    const previous = draft.kind
+      ? context.suggested_deposit_number
+      : context.suggested_number;
+    // A number typed by the user stays; only our own suggestion changes series.
+    const number =
+      draft.invoice_number === previous ? suggested : draft.invoice_number;
+    update({
+      kind,
+      deposit_ids: undefined,
+      invoice_number: number,
+      ...(draft.variable_symbol === suggestedSymbol(draft.invoice_number, draft.kind)
+        ? { variable_symbol: suggestedSymbol(number, kind) }
+        : {}),
+    });
   }
   function item(index: number, patch: Partial<CreationDraft["items"][number]>) {
     update({
@@ -468,7 +563,13 @@ function CreationEditor({ context }: { context: CreationContext }) {
     }
     if (!form.current?.reportValidity())
       throw new Error("Doplňte zvýrazněná pole formuláře.");
-    creationDocument(parseCreationDraft(draft), context.supplier);
+    if (depositProblem) throw new Error(depositProblem);
+    creationDocument(
+      parseCreationDraft(draft),
+      context.supplier,
+      "",
+      applied,
+    );
     if (send && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(draft.customer.email)) {
       if (buyer.current) buyer.current.open = true;
       buyer.current
@@ -522,11 +623,11 @@ function CreationEditor({ context }: { context: CreationContext }) {
         );
         setSent(true);
         setNotice(
-          `Faktura ${invoice.invoice_number} byla vystavena a e-mailová služba přijala zprávu pro ${invoice.counterparty_email}.`,
+          `${name} ${invoice.invoice_number} byla vystavena a e-mailová služba přijala zprávu pro ${invoice.counterparty_email}.`,
         );
       } else
         setNotice(
-          `Faktura ${invoice.invoice_number} byla vystavena. Je dostupná v seznamu faktur.`,
+          `${name} ${invoice.invoice_number} byla vystavena. Je dostupná v seznamu faktur.`,
         );
     } catch (cause) {
       setError(
@@ -703,8 +804,18 @@ function CreationEditor({ context }: { context: CreationContext }) {
           Zpět na faktury
         </Link>
         <div>
-          <h1>Nová faktura</h1>
-          <p>Vytvořte fakturu a odešlete ji zákazníkovi.</p>
+          <h1>
+            {settled
+              ? "Vyúčtování zálohy"
+              : draft.kind
+                ? "Nová zálohová faktura"
+                : "Nová faktura"}
+          </h1>
+          <p>
+            {settled
+              ? "Doplňte plnou cenu dodávky. Uhrazená záloha se odečte."
+              : "Vytvořte fakturu a odešlete ji zákazníkovi."}
+          </p>
         </div>
       </header>
       {error && (
@@ -769,6 +880,25 @@ function CreationEditor({ context }: { context: CreationContext }) {
                   <Icon name="settings" />
                 </Link>
               </div>
+              {context.suggested_deposit_number && !settled && (
+                <div className={styles.kindRow}>
+                  <Field label="Druh dokladu">
+                    <select
+                      value={draft.kind ?? "invoice"}
+                      onChange={(event) =>
+                        changeKind(
+                          event.target.value === "deposit"
+                            ? "deposit"
+                            : undefined,
+                        )
+                      }
+                    >
+                      <option value="invoice">Faktura</option>
+                      <option value="deposit">Zálohová faktura</option>
+                    </select>
+                  </Field>
+                </div>
+              )}
               <div className={styles.customerRow}>
                 <div
                   className={styles.customerPicker}
@@ -1036,7 +1166,7 @@ function CreationEditor({ context }: { context: CreationContext }) {
                   <ChevronDown />
                 </summary>
                 <div className={styles.fields}>
-                  {context.supplier.vat_payer === true && (
+                  {context.supplier.vat_payer === true && !draft.kind && (
                     <Field label="DUZP *">
                       <input
                         required
@@ -1269,6 +1399,83 @@ function CreationEditor({ context }: { context: CreationContext }) {
                 <Icon name="plus" />
                 Přidat položku
               </button>
+              {(Boolean(available?.length) || Boolean(draft.deposit_ids?.length)) &&
+                !draft.kind && (
+                  <fieldset className={styles.deposits}>
+                    <legend>Uhrazené zálohy</legend>
+                    {available?.map((deposit) => {
+                      const untaxed =
+                        deposit.vat_payer && !deposit.tax_number;
+                      const checked =
+                        draft.deposit_ids?.includes(deposit.id) ?? false;
+                      return (
+                        <label key={deposit.id}>
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            disabled={
+                              !checked &&
+                              (untaxed ||
+                                deposit.vat_payer !==
+                                  context.supplier.vat_payer)
+                            }
+                            onChange={() =>
+                              update({
+                                deposit_ids: checked
+                                  ? draft.deposit_ids?.filter(
+                                      (id) => id !== deposit.id,
+                                    )
+                                  : [...(draft.deposit_ids ?? []), deposit.id],
+                              })
+                            }
+                          />
+                          <span>
+                            Odečíst {deposit.number}
+                            {untaxed && (
+                              <small>
+                                Nejdřív{" "}
+                                <Link href={`/invoices/${deposit.id}`}>
+                                  vystavte daňový doklad k platbě
+                                </Link>
+                                .
+                              </small>
+                            )}
+                          </span>
+                          <strong>
+                            {exactMoney(deposit.gross, draft.currency)}
+                          </strong>
+                        </label>
+                      );
+                    })}
+                    {available && depositProblem && (
+                      <button
+                        type="button"
+                        className={styles.textButton}
+                        onClick={() =>
+                          update({ deposit_ids: applied.map((d) => d.id) })
+                        }
+                      >
+                        Odebrat nedostupnou zálohu
+                      </button>
+                    )}
+                    <p className={styles.help}>
+                      V položkách uveďte plnou cenu dodávky. Zákazník doplatí
+                      jen rozdíl.
+                    </p>
+                  </fieldset>
+                )}
+              {Boolean(deposits.error) && (
+                <p className={styles.inlineError} role="alert">
+                  Uhrazené zálohy se nepodařilo načíst.{" "}
+                  <button
+                    type="button"
+                    className={styles.textButton}
+                    onClick={() => void deposits.mutate()}
+                  >
+                    Zkusit znovu
+                  </button>
+                </p>
+              )}
               {preview.error && (
                 <p className={styles.inlineError} role="alert">
                   {preview.error}
@@ -1276,8 +1483,18 @@ function CreationEditor({ context }: { context: CreationContext }) {
               )}
               {preview.document && (
                 <dl className={styles.totals}>
+                  {deductionRows(preview.document).map((row) => (
+                    <div key={row.label}>
+                      <dt>{row.label}</dt>
+                      <dd>{exactMoney(row.amount, draft.currency)}</dd>
+                    </div>
+                  ))}
                   <div>
-                    <dt>Bez DPH</dt>
+                    <dt>
+                      {preview.document.deposits?.length
+                        ? "Zbývá bez DPH"
+                        : "Bez DPH"}
+                    </dt>
                     <dd>
                       {exactMoney(preview.document.totals.net, draft.currency)}
                     </dd>
@@ -1507,7 +1724,7 @@ function CreationEditor({ context }: { context: CreationContext }) {
                 >
                   Otevřít vystavenou fakturu <Icon name="arrow-right" />
                 </Link>
-                <button
+                {!settled && <button
                   type="button"
                   className={styles.textButton}
                   disabled={Boolean(busy)}
@@ -1518,14 +1735,20 @@ function CreationEditor({ context }: { context: CreationContext }) {
                       (number) =>
                         String(Number(number) + 1).padStart(number.length, "0"),
                     );
-                    setDraft(
-                      emptyCreation(
+                    setDraft({
+                      ...emptyCreation(
                         context.supplier,
                         todayInTimeZone(),
                         crypto.randomUUID(),
                         next,
                       ),
-                    );
+                      ...(draft.kind
+                        ? {
+                            kind: draft.kind,
+                            variable_symbol: suggestedSymbol(next, draft.kind),
+                          }
+                        : {}),
+                    });
                     setIssued(null);
                     setSent(false);
                     setNotice("");
@@ -1533,7 +1756,7 @@ function CreationEditor({ context }: { context: CreationContext }) {
                   }}
                 >
                   Vystavit další fakturu
-                </button>
+                </button>}
               </>
             )}
             {!context.can_send && (

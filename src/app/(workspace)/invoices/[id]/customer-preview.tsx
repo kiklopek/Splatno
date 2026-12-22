@@ -1,4 +1,4 @@
-import { issuedDocument } from "@/lib/invoice-creation";
+import { documentName, issuedDocument } from "@/lib/invoice-creation";
 import { invoiceSpayd } from "@/lib/czech-payment";
 import { minorUnits } from "@/lib/money";
 import { exactMoney } from "@/lib/money-display";
@@ -52,7 +52,7 @@ export function CustomerPreview({ invoice }: { invoice: Invoice }) {
         <strong>{amount(balance)}</strong>
       </div>
       <dl>
-        <dt>Faktura</dt>
+        <dt>{documentName(doc)}</dt>
         <dd>{invoice.invoice_number}</dd>
         {original && (
           <>

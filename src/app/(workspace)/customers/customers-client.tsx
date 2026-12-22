@@ -9,6 +9,7 @@ import useSWR from "swr";
 import { useRevalidateOnRevisit } from "@/lib/revalidate-on-revisit";
 import { AppFrame } from "@/components/layout/app-shell";
 import { Icon } from "@/components/icons";
+import { useAccessProfile } from "@/lib/use-access-role";
 import { apiFetch } from "@/lib/api-client";
 import type { CustomerSummary, CustomersPageData } from "@/lib/customers-page-data";
 import { createTextMatcher, searchFields } from "@/lib/text-search";
@@ -33,6 +34,7 @@ const SORT_LABELS: Record<SortKey, string> = {
 };
 
 export function CustomersClient({ initialData }: { initialData: CustomersPageData }) {
+  const pilot = useAccessProfile()?.pilot === true;
   // Znovu načíst jen při návratu na stránku (v cache jsou starší data);
   // při první návštěvě stačí data ze serveru. Dřív se načítalo vždy znovu
   // (výchozí revalidateIfStale) -- celý seznam zákazníků s fakturami dvakrát.
@@ -350,6 +352,7 @@ export function CustomersClient({ initialData }: { initialData: CustomersPageDat
                         ) : "—"}
                         <small>{customer.invoice_count} {customer.invoice_count === 1 ? "faktura" : customer.invoice_count > 1 && customer.invoice_count < 5 ? "faktury" : "faktur"} →</small>
                       </Link>
+                      {pilot && <Link href={`/customers/${customer.id}`} className="customer-invoices-link customer-history-link" aria-label={`Historie zákazníka ${customer.name}`}><small>Historie →</small></Link>}
                     </td>
                     <td data-label="Neuhrazeno" className="customer-outstanding-cell">
                       {!customer.balances.length ? "—" : customer.balances.some(b => b.outstanding !== 0) ? customer.balances.filter(b => b.outstanding !== 0).map(b => (

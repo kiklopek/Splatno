@@ -138,6 +138,107 @@ function BalanceChart({
   );
 }
 
+/** Links to existing pages only. Nothing here changes money or sends messages. */
+function TodayTasks({ snapshot }: { snapshot: FinanceSnapshot }) {
+  const { items, day, review, payments, recurring, accounts } = snapshot;
+  const bills = items
+    .filter((row) => row.direction === "out" && row.due <= day)
+    .sort((a, b) => a.due.localeCompare(b.due));
+  const late = items.filter((row) => row.direction === "in" && row.due < day);
+  const agreed = late.filter(
+    (row) =>
+      row.kind === "dispute" ||
+      (row.kind === "promise" && !!row.follow_on && row.follow_on >= day),
+  ).length;
+  const unverified = accounts.filter(
+    (account) => !account.current || account.closingMinor === null,
+  );
+  const clear =
+    !review &&
+    !payments &&
+    !bills.length &&
+    !late.length &&
+    recurring === 0 &&
+    !unverified.length &&
+    accounts.length > 0;
+  return (
+    <section className={s.today} aria-labelledby="today-heading">
+      <h3 id="today-heading">Co dnes vyřešit</h3>
+      {clear && <p>Dnes není co řešit. Výpisy, platby i splatnosti jsou v pořádku.</p>}
+      <ul>
+        {!accounts.length && (
+          <li>
+            <Link href="/settings">Doplnit bankovní účet →</Link>
+          </li>
+        )}
+        {unverified.map((account) => (
+          <li key={account.account + account.currency}>
+            <Link href="/invoices/payments">
+              Doplnit výpis: {account.account} · {account.currency} →
+            </Link>
+            <small>{account.reason}</small>
+          </li>
+        ))}
+        {review > 0 && (
+          <li>
+            <Link href="/invoices/payments">
+              Zkontrolovat výpisy ({review}) →
+            </Link>
+          </li>
+        )}
+        {payments > 0 && (
+          <li>
+            <Link href="/invoices/payments/archive?scope=review">
+              Vyřešit platby ({payments}) →
+            </Link>
+          </li>
+        )}
+        {bills.slice(0, 3).map((row) => (
+          <li key={row.id}>
+            <Link href={billHref(row.id)}>
+              Zaplatit {row.name} · {row.number} →
+            </Link>
+            <small>
+              {value(row.amount_minor, row.currency)} ·{" "}
+              {row.due === day ? "splatné dnes" : `splatné ${date(row.due)}`}
+            </small>
+          </li>
+        ))}
+        {bills.length > 3 && (
+          <li>
+            <Link href="/invoices/received">
+              Další přijaté faktury k úhradě ({bills.length - 3}) →
+            </Link>
+          </li>
+        )}
+        {late.length > 0 && (
+          <li>
+            <Link href="/reports/pilot">
+              Projít pohledávky po splatnosti ({late.length}) →
+            </Link>
+            {agreed > 0 && <small>Z toho s příslibem nebo sporem: {agreed}</small>}
+          </li>
+        )}
+        {recurring === null ? (
+          <li>
+            <Link href="/invoices/recurring">
+              Opakované faktury se nepodařilo ověřit →
+            </Link>
+          </li>
+        ) : (
+          recurring > 0 && (
+            <li>
+              <Link href="/invoices/recurring">
+                Vystavit opakované faktury ({recurring}) →
+              </Link>
+            </li>
+          )
+        )}
+      </ul>
+    </section>
+  );
+}
+
 export function FinancePanel({ org }: { org: string }) {
   const { data, error, mutate } = useSWR<FinanceSnapshot>(
     "/api/pilot/finance?org=" + encodeURIComponent(org),
@@ -190,7 +291,6 @@ export function FinanceView({
   const rows = items
     .filter((row) => row.currency === currency)
     .sort((a, b) => a.due.localeCompare(b.due));
-  const unknown = accounts.filter((a) => a.closingMinor === null);
   const unresolved = Boolean(payments || review);
   const hasBalance = plan?.opening != null && !unresolved;
   const money = (n: number | null) => value(n, currency);
@@ -326,6 +426,7 @@ export function FinanceView({
         <Link href="/invoices/received">Přijaté faktury →</Link>
         <Link href="/reports/pilot">Denní kontrola →</Link>
       </div>
+      <TodayTasks snapshot={snapshot} />
       <div className={s.stats}>
         <div>
           <span>Na účtech</span>
@@ -340,38 +441,6 @@ export function FinanceView({
           <strong>{money(plan?.payable ?? 0)}</strong>
         </div>
       </div>
-      {(unresolved ||
-        unknown.length > 0 ||
-        !accounts.length ||
-        plan?.opening == null) && (
-        <div className={s.notice}>
-          <strong>Vyžaduje pozornost</strong>
-          {payments > 0 && (
-            <Link href="/invoices/payments/archive?scope=review">
-              Vyřešit platby ({payments}) →
-            </Link>
-          )}
-          {review > 0 && (
-            <Link href="/invoices/payments">
-              Zkontrolovat výpisy ({review}) →
-            </Link>
-          )}
-          {!accounts.length ? (
-            <Link href="/settings">Doplnit bankovní účet →</Link>
-          ) : (
-            plan?.opening == null && (
-              <Link href="/invoices/payments">
-                Chybí ověřený zůstatek v {currency}. Zkontrolovat výpisy →
-              </Link>
-            )
-          )}
-          {unknown.map((a) => (
-            <span key={a.account + a.currency}>
-              {a.account} · {a.currency} · {a.reason}
-            </span>
-          ))}
-        </div>
-      )}
       {accounts.length > 0 && (
         <details>
           <summary>Účty a poslední ověřené výpisy</summary>

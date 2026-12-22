@@ -2,7 +2,7 @@
 
 ## Aktuální předání pro Claude
 
-Pracuj v [kiklopek/Splatno](https://github.com/kiklopek/Splatno/tree/integration/splatno-v1) na větvi `integration/splatno-v1`. Základ po P0 je `9b4bcf6`. Před změnami zkontroluj pracovní kopii, rozpracované změny a případné novější commity. Zachovej práci ostatních.
+Pracuj v [kiklopek/Splatno](https://github.com/kiklopek/Splatno/tree/integration/splatno-v1) na větvi `integration/splatno-v1`. Základ po P0 je `9b4bcf6`, P1 je hotové. Před změnami zkontroluj pracovní kopii, rozpracované změny a případné novější commity. Zachovej práci ostatních.
 
 ```sh
 git status -sb
@@ -21,13 +21,16 @@ Cílem je jednoduchý finanční přehled pro majitele malé firmy, vlastní fak
 - Přijaté faktury mají kontrolu IČO a čísla dokladu, záložní kontrolu podle názvu a ruční rozdělení celé odchozí platby mezi 1 až 50 dokladů ve stejné měně. Částečná úhrada faktury je povolená. Vrácení úhrady ponechá pohyb použitý. Viz `src/app/(workspace)/invoices/received/allocation.tsx`, `src/app/api/pilot/finance/route.ts` a `supabase/migrations/20261222170000_payment_safeguards.sql`.
 - Hlavní Supabase se zkušebními daty má po P0 všech 88 migrací. Web této větve nebyl nasazen. Historické migrace neupravovat. Pro další ověření viz [INTEGRATION.md](INTEGRATION.md).
 
-### P1 v doporučeném pořadí
+### P1 hotové 22. 12. 2026
 
-1. **Co dnes vyřešit.** Začni v `src/app/(workspace)/dashboard/finance-panel.tsx`. Využij `src/lib/pilot/today.ts`, stávající odpověď finance API a `src/app/(workspace)/reports/pilot/page.tsx`. Denní kontrola už existuje. Na nástěnce ukaž nejdřív výpisy ke kontrole a nevyřešené platby, pak splatné závazky a pohledávky po splatnosti. Odkazuj na `/invoices/payments`, `/invoices/payments/archive?scope=review`, konkrétní doklad nebo `/reports/pilot`. Upozorni na neověřená data. Neznámý počet nesmí vypadat jako nula. Nevyvozuj celkový počet z první stránky. Vyřešená položka po obnovení dat zmizí. Neprováděj finanční změny kliknutím na přehled.
-2. **Historie zákazníka.** Navázat na `src/app/(workspace)/customers/customers-client.tsx`. Propojit faktury, úhrady a komunikaci v časové ose s odkazy na zdroje. Oddělit firmy a měny, pokrýt stránkování a prázdný stav.
-3. **Zálohy, vyúčtování a opakování.** Nejdřív prověřit existující typy dokladů a výpočty. Otestovat zálohu započtenou právě jednou a opakované spuštění bez dvojí faktury. Odesílání řešit odděleně.
+**Před nasazením webu** aplikovat tři nové migrace `20261222180000_customer_timeline.sql`, `20261222181000_invoice_deposits.sql` a `20261222182000_invoice_recurrences.sql`. Na hlavní Supabase zatím nejsou. Bez nich nástěnka hlásí neověřené opakované faktury a historie, zálohy i opakování nefungují. Po aplikaci přes MCP přejmenovat soubory podle zapsané verze. Vše je dostupné jen pilotní firmě.
 
-U prvního úkolu ověř shodu počtů s cílovou stránkou, změnu po úhradě, chybějící výpis, příslib, spor, různé role a přepnutí firmy. Zachovej pilotní omezení, režim podpory pouze pro čtení a chování mimo pilot. Zkontroluj klávesnici a šířky 320, 390 a 1 440 px. Před pushnutím projdi diff a po pushnutí ověř vzdálený commit.
+1. **Co dnes vyřešit.** `TodayTasks` v `src/app/(workspace)/dashboard/finance-panel.tsx`. Pořadí: chybějící nebo neověřené výpisy, výpisy ke kontrole, nevyřešené platby, splatné závazky (tři odkazy a počet zbylých), pohledávky po splatnosti s počtem příslibů a sporů, opakované faktury k vystavení. „Není co řešit“ se ukáže jen při ověření všech zdrojů. Přehled nic nemění.
+2. **Historie zákazníka.** `/customers/<uuid>`, odkaz ze seznamu zákazníků. Funkce `customer_timeline` skládá vystavení, storna, úhrady, upomínky, odeslání a dohody po 50 záznamech a podle měny. Role viewer nevidí interní poznámky k dohodám.
+3. **Zálohy a vyúčtování.** Druh dokladu při vystavení faktury, vlastní řada `ZF-` a VS začínající 9. Po úhradě plátce DPH vystaví daňový doklad k platbě (`DP-` + číslo zálohy), pak konečnou fakturu s odečtem podle sazeb. Databáze hlídá, že zálohu započte nejvýš jedna platná faktura, a brání změně započtené zálohy. Storno vyúčtování zálohu uvolní. Doklad k platbě lze zrušit jen před započtením. Zcela pokrytá faktura má k úhradě 0 a je rovnou uhrazená.
+4. **Opakování.** `/invoices/recurring`, nastavení z detailu vydané faktury. Splatno na termín upozorní, fakturu vystaví uživatel po potvrzení částky a odeslání řeší samostatně. ID faktury je odvozené z opakování a období, takže opakované spuštění vrátí stejný doklad. Cron záměrně není.
+
+Známá omezení: importované zálohové faktury z PDF se stále berou jako běžné faktury. Export do POHODY zálohy a vyúčtování vynechá s uvedením důvodu. Daňovou správnost dokladů má před ostrým použitím potvrdit účetní. Průchod přihlášeným uživatelem proti Supabase po aplikaci migrací zbývá.
 
 ### Spuštění a kontrola
 
@@ -50,6 +53,8 @@ E2E_BASE_URL=http://127.0.0.1:3000 E2E_PILOT=1 corepack pnpm exec playwright tes
 ```
 
 Pro Playwright připrav prohlížeče a testovací účet podle `e2e/global-setup.ts`. Po zastavení vývojového serveru spusť `corepack pnpm build` s testovací konfigurací pro produkční sestavení. ESLint spusť nad změněnými soubory s `--max-warnings 0`.
+
+Při dokončení P1 prošlo 2 822 testů, 47 SQL souborů v dočasném PostgreSQL (`node scripts/test-invoicing-p1-db.mjs $(ls supabase/tests)`, vyžaduje PGlite v `.cache/reconciliation-tools`), TypeScript, ESLint změněných souborů, kontrola responzivity, 91 migrací a build. Obrazovky P1 prošly v Chromiu na 320, 390 a 1 440 px se simulovaným API.
 
 Při dokončení P0 prošlo 2 792 testů, 45 SQL souborů v dočasném PostgreSQL, TypeScript, ESLint změněných souborů, kontrola responzivity a build. Mobilní párování prošlo v Chromiu a WebKitu se simulovaným výpisem. Přes přihlášenou aplikaci a Supabase se ověřilo odmítnutí duplicity. Zbývá reálný výpis, kompletní cyklus s testovacím poštovním serverem, MFA a průchod dalšími rolemi.
 

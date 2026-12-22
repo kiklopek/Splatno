@@ -4,6 +4,8 @@ import { logError } from "@/lib/structured-log";
 import { getRequestIdentity } from "@/lib/auth";
 import { canViewFinancialInsights } from "@/lib/role-access";
 import { generateInvoicePdf, invoicePdfFilename, invoicePdfResponse } from "@/lib/invoice-pdf";
+import { generateIssuedInvoicePdf } from "@/lib/issued-invoice-pdf";
+import { issuedDocument } from "@/lib/invoice-creation";
 import type { Invoice } from "@/types/invoice";
 
 type Context = { params: Promise<{ id: string }> };
@@ -31,6 +33,18 @@ export async function GET(request: Request, { params }: Context) {
   if (companyError || !company) {
     logError("Firemní údaje pro PDF se nepodařilo načíst", companyError, { invoice_id: id });
     return apiError(request, "Firemní údaje se nepodařilo načíst.", 500, "company_read_failed");
+  }
+
+  if (new URL(request.url).searchParams.get("document") === "tax") {
+    const snapshot = issuedDocument(invoice);
+    const { data: receipt, error } = await identity.service.from("invoice_deposit_taxes")
+      .select("document_number, tax_date, issue_date").eq("organization_id", organizationId).eq("deposit_id", id).maybeSingle();
+    if (error) {
+      logError("Daňový doklad k záloze se nepodařilo načíst", error, { invoice_id: id });
+      return apiError(request, "Daňový doklad se nepodařilo načíst.", 500, "deposit_tax_read_failed");
+    }
+    if (!receipt || !snapshot) return NextResponse.json({ error: "Daňový doklad k této záloze neexistuje." }, { status: 404 });
+    return invoicePdfResponse(await generateIssuedInvoicePdf(snapshot, receipt), `Danovy-doklad-${receipt.document_number.replace(/[^A-Za-z0-9._-]/g, "")}.pdf`);
   }
 
   const bytes = await generateInvoicePdf(invoice as Invoice, company);

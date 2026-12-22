@@ -8,6 +8,9 @@ import {
   publicInvoiceDocument,
   creationUnitPrice,
   creationPriceHeading,
+  deductionRows,
+  documentKicker,
+  documentName,
   type IssuedInvoiceDocument,
 } from "@/lib/invoice-creation";
 import { exactMoney } from "@/lib/money-display";
@@ -23,7 +26,7 @@ export function InvoiceDocument({
   const model = publicInvoiceDocument(document),
     [qr, setQr] = useState<string | null>(null);
   const spayd =
-    model.payment_method === "bank" && model.currency === "CZK"
+    model.payment_method === "bank" && model.currency === "CZK" && model.totals.gross > 0
       ? buildSpayd({
           account: model.payment_account,
           amount: model.totals.gross,
@@ -59,13 +62,11 @@ export function InvoiceDocument({
       <header className={styles.documentHeading}>
         <div>
           <span className={styles.documentKicker}>
-            {model.supplier.vat_payer
-              ? "Daňový doklad"
-              : "Faktura neplátce DPH"}
+            {documentKicker(model)}
           </span>
           <h3>{model.supplier.name || "Vaše firma"}</h3>
           <p className={styles.documentNumber}>
-            Faktura č. {model.invoice_number || "—"}
+            {documentName(model)} č. {model.invoice_number || "—"}
           </p>
         </div>
         <div className={styles.documentBrand}>
@@ -82,7 +83,7 @@ export function InvoiceDocument({
           <dt>Vystaveno</dt>
           <dd>{formatCzechDate(model.issue_date)}</dd>
         </div>
-        {model.supplier.vat_payer && (
+        {model.tax_date && (
           <div>
             <dt>DUZP</dt>
             <dd>{formatCzechDate(model.tax_date)}</dd>
@@ -164,10 +165,16 @@ export function InvoiceDocument({
         </table>
       </div>
       <dl className={styles.documentTotals}>
+        {deductionRows(model).map((row) => (
+          <div key={row.label}>
+            <dt>{row.label}</dt>
+            <dd>{exactMoney(row.amount, model.currency)}</dd>
+          </div>
+        ))}
         {model.supplier.vat_payer && (
           <>
             <div>
-              <dt>Celkem bez DPH</dt>
+              <dt>{model.deposits?.length ? "Zbývá bez DPH" : "Celkem bez DPH"}</dt>
               <dd>{exactMoney(model.totals.net, model.currency)}</dd>
             </div>
             {model.totals.breakdown.map((row) => (
@@ -187,10 +194,14 @@ export function InvoiceDocument({
         <div>
           <span className={styles.documentKicker}>Platební údaje</span>
           <strong>
-            {model.payment_method === "bank" ? "Bankovní převod" : "Hotově"}
+            {model.totals.gross === 0 && model.deposits?.length
+              ? "Uhrazeno zálohou, nic neplaťte"
+              : model.payment_method === "bank"
+                ? "Bankovní převod"
+                : "Hotově"}
           </strong>
           <dl>
-            {model.payment_account && (
+            {model.payment_account && model.totals.gross > 0 && (
               <div>
                 <dt>Číslo účtu</dt>
                 <dd>{model.payment_account}</dd>

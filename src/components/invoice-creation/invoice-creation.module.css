@@ -453,6 +453,41 @@
 .itemMenu label input {
   margin-top: 6px;
 }
+.kindRow {
+  max-width: 260px;
+  margin-bottom: 18px;
+}
+.deposits {
+  min-width: 0;
+  margin: 22px 0 0;
+  padding: 0;
+  border: 0;
+}
+.deposits legend {
+  padding: 18px 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+}
+.deposits label {
+  display: grid;
+  grid-template-columns: 20px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  border-bottom: 1px solid #edf1ee;
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.deposits input {
+  width: 18px;
+  height: 18px;
+  min-height: 0;
+  accent-color: #17613f;
+}
+.deposits small {
+  display: block;
+  color: #526b5b;
+}
 .totals {
   display: grid;
   gap: 9px;
@@ -749,6 +784,8 @@
   margin: 0;
 }
 .documentTotals dd {
+  flex-shrink: 0;
+  max-width: 70%;
   text-align: right;
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;

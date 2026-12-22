@@ -6,9 +6,11 @@ import {
   creationDocument,
   creationInput,
   parseCreationDraft,
+  type AvailableDeposit,
   type InvoiceSupplier,
   type IssuedInvoiceDocument,
 } from "./invoice-creation";
+import { pilotOrg } from "./pilot/policy";
 
 export const CREATION_COMPANY_FIELDS =
   "name, ico, dic, registered_address, email, vat_payer, logo_path, bank_account_czk, bank_account_eur, bank_accounts:organization_bank_accounts(account, currency)";
@@ -45,6 +47,32 @@ export function creationRequest(value: unknown) {
     hash: createHash("sha256").update(JSON.stringify(draft)).digest("hex"),
   };
 }
+type Reader = { service: RequestIdentity["service"]; membership: { organization_id: string } };
+
+/** Fully paid deposits of one customer that no final invoice has deducted yet. */
+export async function availableDeposits(
+  identity: Reader,
+  customer: string,
+  currency: string,
+): Promise<AvailableDeposit[]> {
+  const { data, error } = await identity.service.rpc("available_deposits", {
+    target_org: identity.membership.organization_id,
+    target_customer: customer,
+    target_currency: currency,
+  });
+  if (error || !data)
+    throw new InvoiceCreationError("Zálohy se nepodařilo ověřit. Zkuste to znovu.", 503);
+  return data.map((row) => ({
+    id: row.id,
+    number: row.number,
+    net: Number(row.net),
+    tax: Number(row.tax),
+    gross: Number(row.gross),
+    breakdown: row.breakdown,
+    vat_payer: row.vat_payer,
+    ...(row.tax_number ? { tax_number: row.tax_number, tax_date: row.tax_date ?? undefined } : {}),
+  }));
+}
 export async function prepareCreation(
   value: unknown,
   supplier: InvoiceSupplier,
@@ -69,7 +97,13 @@ export async function prepareCreation(
       email: draft.customer.email,
     };
   }
-  const document = creationDocument(draft, supplier, hash);
+  const wanted = draft.deposit_ids ?? [];
+  if ((draft.kind || wanted.length) && !pilotOrg(identity.membership.organization_id))
+    throw new InvoiceCreationError("Zálohové faktury nejsou pro tuto firmu dostupné.", 403);
+  const deposits = wanted.length && draft.customer_id
+    ? (await availableDeposits(identity, draft.customer_id, draft.currency)).filter((deposit) => wanted.includes(deposit.id))
+    : [];
+  const document = creationDocument(draft, supplier, hash, deposits);
   return { input: creationInput(document), document };
 }
 export function sameCreation(

@@ -148,11 +148,14 @@ export type FinanceSnapshot = {
   openings: Record<string, number>;
   payments: number;
   review: number;
+  /** Repeated invoices waiting to be issued; null when it could not be read. */
+  recurring: number | null;
   accounts: {
     currency: string;
     reason: string;
     through: string | null;
     closingMinor: number | null;
+    current: boolean;
     account: string;
   }[];
   editable: boolean;

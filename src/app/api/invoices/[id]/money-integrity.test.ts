@@ -47,4 +47,21 @@ describe("invoice edit monetary guards", () => {
   it("rejects malformed monetary inputs without a server exception", async () => {
     expect((await patch({ amount: "not a number" })).status).toBe(400);
   });
+  it("lets a final invoice covered by a deposit only be cancelled", async () => {
+    const depositId = "650e8400-e29b-41d4-a716-446655440000";
+    const part = { id: depositId, number: "ZF-1", net: 50000, tax: 10500, gross: 60500, breakdown: [{ rate: 21, net: 50000, tax: 10500, gross: 60500 }], tax_number: "DP-ZF-1" };
+    const covered = { ...invoice, ...creationInput(creationDocument({ ...fixture(), customer_id: depositId, deposit_ids: [depositId] }, supplier, "", [part])), paid_amount: 0 };
+    mocks.getRequestIdentity.mockResolvedValue(fakeIdentity({ service: { from: () => fakeChain({ data: covered, error: null }) } }));
+    for (const body of [{ status: "pending" }, { status: "cancelled", paid_on: "2026-10-01" }, { reminders_paused: true }]) expect((await patch(body)).status).toBe(409);
+    expect((await patch({ status: "cancelled" })).status).toBe(200);
+  });
+  it("explains why a used deposit cannot be reopened", async () => {
+    mocks.getRequestIdentity.mockResolvedValue(fakeIdentity({ service: {
+      from: () => fakeChain({ data: invoice, error: null }),
+      rpc: async () => ({ data: null, error: { message: "deposit_settled" } }),
+    } }));
+    const response = await patch({ status: "pending" });
+    expect(response.status).toBe(409);
+    expect(await response.json()).toMatchObject({ code: "deposit_settled" });
+  });
 });

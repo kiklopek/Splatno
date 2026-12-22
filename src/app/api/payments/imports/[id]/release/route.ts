@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { canManageInvoices, getRequestIdentity } from "@/lib/auth";
 import { isSameOriginMutation } from "@/lib/request-security";
 import { canUseGpcImport } from "@/lib/gpc-feature";
+import { depositError } from "@/lib/invoice-deposits";
 import { reconciliationError } from "@/lib/reconciliation-errors";
 
 const uuid =
@@ -55,8 +56,8 @@ export async function POST(
     target_entry: entryId,
   });
   if (error)
-    return NextResponse.json(reconciliationError(error.message), {
-      status: /not_found|not_booked/.test(error.message) ? 409 : 400,
+    return NextResponse.json(depositError(error) ?? reconciliationError(error.message), {
+      status: /deposit_|not_found|not_booked/.test(error.message) ? 409 : 400,
     });
   return NextResponse.json(data);
 }

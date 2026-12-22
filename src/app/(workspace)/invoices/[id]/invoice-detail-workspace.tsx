@@ -1,6 +1,6 @@
 "use client";
 
-import { issuedDocument } from "@/lib/invoice-creation";
+import { documentName, issuedDocument } from "@/lib/invoice-creation";
 import Link from "next/link";
 import { useEffect, useLayoutEffect, useRef, useState, useId, type ReactNode, type CSSProperties } from "react";
 import { useSmallMobile } from "@/components/layout/mobile-header-slot";
@@ -11,6 +11,7 @@ import { ExactMoney } from "@/components/money-amount";
 import type { Invoice } from "@/types/invoice";
 import type { BankPayment, EmailSuppression } from "@/lib/invoice-detail-page-data";
 import { invoiceDetailView } from "./invoice-detail-view";
+import { DepositCard } from "./deposit-card";
 import { InvoiceDocumentCard } from "./invoice-document-card";
 import styles from "./invoice-detail.module.css";
 
@@ -47,7 +48,7 @@ export function InvoiceDetailHeading({ invoice, actions, onBack }: { invoice: In
   return <><nav className={styles.breadcrumb} aria-label="Drobečková navigace"><Link href="/invoices">Faktury</Link><span aria-hidden="true">›</span><span>Faktura č. {invoice.invoice_number}</span></nav>
     <header className={styles.heading}>
       {onBack ? <button type="button" className={styles.back} onClick={onBack} aria-label="Zpět na detail faktury"><Icon name="arrow-left" /></button> : <Link href="/invoices" className={styles.back} aria-label="Zpět na faktury"><Icon name="arrow-left" /></Link>}
-      <div className={styles.identity}><div ref={titleLine} className={styles.titleLine} data-paid={invoice.status === "paid" || undefined}><h1>Faktura č. {invoice.invoice_number}</h1><span className={styles.badge} data-tone={view.tone} data-compact={invoice.status === "paid" && compactPaid || undefined} role={invoice.status === "paid" && compactPaid ? "img" : undefined} aria-label={view.label} title={view.label}>{invoice.status === "paid" && <i aria-hidden="true"><Icon name="check" /></i>}<span className={styles.badgeLabel} data-status-label>{view.label}</span></span></div>
+      <div className={styles.identity}><div ref={titleLine} className={styles.titleLine} data-paid={invoice.status === "paid" || undefined}><h1>{documentName(issuedDocument(invoice))} č. {invoice.invoice_number}</h1><span className={styles.badge} data-tone={view.tone} data-compact={invoice.status === "paid" && compactPaid || undefined} role={invoice.status === "paid" && compactPaid ? "img" : undefined} aria-label={view.label} title={view.label}>{invoice.status === "paid" && <i aria-hidden="true"><Icon name="check" /></i>}<span className={styles.badgeLabel} data-status-label>{view.label}</span></span></div>
         <p>{invoice.counterparty_name}</p>
       </div><div className={styles.mobileHero} style={{ "--amount-length": exactMoney(Number(invoice.amount),invoice.currency).length } as CSSProperties}><strong data-status={view.partial ? "partial" : invoice.status}><ExactMoney value={Number(invoice.amount)} currency={invoice.currency}/></strong><div className={styles.mobileHeroDetails}><p>{invoice.counterparty_name}</p><span>Splatnost <time dateTime={invoice.due_date} data-overdue={invoice.status === "overdue" || undefined}>{detailDate(invoice.due_date)}</time></span></div></div>{actions}
     </header></>;
@@ -124,6 +125,7 @@ export function InvoiceDetailWorkspace({ invoice, payments, canManage, updating,
     {document?.internal_note && <section className={`${styles.card} ${styles.notes}`}><details className={styles.disclosure}><summary>Interní poznámka<ChevronDown /></summary><p>{document.internal_note}</p></details></section>}    </div>
     <div className={styles.sideColumn}>
     <InvoiceDocumentCard id={invoice.id} path={invoice.file_url} invoiceNumber={invoice.invoice_number} />
+    <DepositCard invoice={invoice} canManage={canManage} />
     {payments.length > 0 && <section className={`${styles.card} ${styles.payments}`} id="invoice-payments" aria-label="Párování plateb"><header><h2>Párování plateb</h2><span className={styles.count}>{payments.length}</span></header>
       <div className={styles.paymentList}>{payments.map(payment => <article key={payment.id}><div className={styles.paymentMain}><Icon name={payment.source === "manual" ? "check" : "bank"} /><span>{detailDate(payment.booked_on)}</span><strong><ExactMoney value={Number(payment.allocation_amount)} currency={payment.currency} /></strong>{canManage && <Link className={styles.iconButton} href={`/invoices/payments/archive?highlight=${payment.id}#payment-${payment.id}`} aria-label={`Otevřít platbu ${payment.external_id}`}><Icon name="arrow-right" /></Link>}</div>
         <details className={styles.paymentDetails}><summary>Podrobnosti a správa platby<ChevronDown /></summary><dl><div><dt>Zdroj</dt><dd>{payment.source === "manual" ? "Ručně potvrzeno" : payment.counterparty_name || "Bankovní výpis"}</dd></div><div><dt>VS</dt><dd>{payment.variable_symbol || "—"}</dd></div><div><dt>ID platby</dt><dd>{payment.external_id}</dd></div>{payment.counterparty_account && <div><dt>Účet</dt><dd>{payment.counterparty_account}</dd></div>}</dl>

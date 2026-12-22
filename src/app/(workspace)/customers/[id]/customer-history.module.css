@@ -1,0 +1,108 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 980px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.page :is(h1, h2, p) {
+  margin: 0;
+}
+.page :is(p, small, time) {
+  color: #55645c;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.page a {
+  color: #185b3e;
+  font-weight: 600;
+}
+.page header > a,
+.page nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-decoration: none;
+}
+.card,
+.balances > div {
+  min-width: 0;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid #dfe9e2;
+  border-radius: 16px;
+  background: white;
+}
+.balances {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr));
+  gap: 12px;
+}
+.balances span,
+.balances small {
+  display: block;
+  color: #55645c;
+  font-size: 13px;
+}
+.balances strong {
+  display: block;
+  margin: 4px 0;
+  font-size: 21px;
+}
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 16px;
+  min-height: 44px;
+}
+.head h2 {
+  font-size: 18px;
+}
+.head nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.head nav a {
+  justify-content: center;
+  min-width: 44px;
+  padding: 0 12px;
+  border-radius: 9px;
+}
+.head nav a[aria-current] {
+  background: #e8f4ec;
+}
+.card ol {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.card li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 4px 16px;
+  padding: 12px 0;
+  border-top: 1px solid #eff2f0;
+}
+.card li small {
+  display: block;
+}
+.card small[data-problem] {
+  color: #932f26;
+}
+.pages {
+  display: flex;
+  justify-content: space-between;
+}
+@media (max-width: 520px) {
+  .card li {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .card li > div {
+    grid-column: 1 / -1;
+    grid-row: 2;
+  }
+}

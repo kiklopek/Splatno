@@ -5,11 +5,12 @@ import type { Invoice } from "@/types/invoice";
 import { canManageInvoices } from "./role-access";
 import { subscriptionBlock, subscriptionErrorResponse } from "./billing-server";
 import { CREATION_COMPANY_FIELDS, creationRequest, creationSupplier, prepareCreation, sameCreation } from "./invoice-creation-server";
-import { InvoiceCreationError, issuedDocument } from "./invoice-creation";
+import { InvoiceCreationError, issuedDocument, suggestedSymbol } from "./invoice-creation";
 import { initialNextReminderAt, todayInTimeZone } from "./reminders";
 import { ownInvoiceAccount, paymentAccountFor } from "./bank-accounts";
 import { isBlockedReminderRecipient } from "./reminder-recipient-policy";
 import { minorUnits } from "./money";
+import { depositError } from "./invoice-deposits";
 import { lookupAresSubject } from "./ares";
 import { companyNamesAgree } from "./invoice-ocr-registry";
 import { OCR_REVIEW_FIELDS } from "./invoice-ocr";
@@ -23,7 +24,7 @@ export type InvoiceIssueIdentity = {
 export class InvoiceIssueError extends InvoiceCreationError {
   constructor(message: string, status: number, public readonly code: string, public readonly details: Record<string, unknown> = {}) { super(message, status); }
 }
-export type InvoiceIssueOptions = { autoNumber?: boolean; defaultPaymentAccount?: boolean; paidAmount?: number; expectedTotal?: number; requestHash?: string };
+export type InvoiceIssueOptions = { autoNumber?: boolean; /** Derive an empty variable symbol from the reserved number. */ symbolFromNumber?: boolean; defaultPaymentAccount?: boolean; paidAmount?: number; expectedTotal?: number; requestHash?: string };
 export type InvoiceIssueResult = { invoice: Invoice; replayed: boolean; refresh_required?: boolean };
 
 /** Shared by the web form and machine API. Database triggers remain the final
@@ -88,6 +89,8 @@ export async function issueCreation(identity: InvoiceIssueIdentity, value: unkno
   if (policyError || !policy) throw new InvoiceIssueError("Vybraná kategorie upomínek není dostupná.", 400, "reminder_policy_unavailable");
   const reminderDays = policy.days_from_due ?? [-3, 0, 7, 14];
   const paymentAccount = ownInvoiceAccount(document.payment_account, input.currency, issuer, issuer.bank_accounts ?? []);
+  // A final invoice fully covered by deposits leaves nothing to collect.
+  const settled = minorUnits(input.amount) === 0;
   let invoice: Invoice | null = null;
   for (let attempt = 0; attempt < (options.autoNumber ? 5 : 1); attempt++) {
     if (options.autoNumber) {
@@ -95,6 +98,10 @@ export async function issueCreation(identity: InvoiceIssueIdentity, value: unkno
       if (error || typeof number !== "string" || !/^FV-\d{4}-\d{6,}$/.test(number)) throw new InvoiceIssueError("Číslo faktury se nepodařilo přidělit.", 503, "invoice_number_unavailable");
       input.invoice_number = number;
       document.invoice_number = number;
+      if (options.symbolFromNumber && !draft.variable_symbol) {
+        input.variable_symbol = suggestedSymbol(number);
+        document.variable_symbol = input.variable_symbol;
+      }
     }
     const { data, error } = await identity.service.from("invoices").insert({
       ...input,
@@ -107,7 +114,8 @@ export async function issueCreation(identity: InvoiceIssueIdentity, value: unkno
       reminder_policy_id: policy.id,
       reminder_days_snapshot: reminderDays,
       reminder_plan_effective_from: null,
-      next_reminder_at: policy.is_active === false || !input.counterparty_email ? null : initialNextReminderAt(input.due_date, reminderDays, todayInTimeZone()),
+      ...(settled ? { status: "paid", paid_at: new Date().toISOString() } : {}),
+      next_reminder_at: settled || policy.is_active === false || !input.counterparty_email ? null : initialNextReminderAt(input.due_date, reminderDays, todayInTimeZone()),
       created_by: identity.user.id,
     }).select("*").single();
     if (!error && data) { invoice = data as Invoice; break; }
@@ -117,6 +125,8 @@ export async function issueCreation(identity: InvoiceIssueIdentity, value: unkno
       if (options.autoNumber && attempt < 4) continue;
       throw new InvoiceIssueError("Číslo faktury nebo přiložený dokument už je evidován.", 409, "invoice_conflict");
     }
+    const deposit = depositError(error);
+    if (deposit) throw new InvoiceIssueError(deposit.error, 409, deposit.code);
     const subscriptionError = subscriptionErrorResponse(error);
     if (subscriptionError) {
       const body = await subscriptionError.json();

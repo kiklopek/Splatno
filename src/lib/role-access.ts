@@ -41,8 +41,8 @@ export const VIEWER_ALLOWED_PATHS = ["/dashboard", "/invoices", "/reports", "/cu
 export function canAccessPage(role: AccessRole | null, pathname: string) {
   if (role === "accounting" || role === "admin") return true;
   if (role !== "viewer") return false;
-  const isInvoiceDetail = /^\/invoices\/[0-9a-f-]{36}$/i.test(pathname);
-  if (isInvoiceDetail) return true;
+  const isDetail = /^\/(invoices|customers)\/[0-9a-f-]{36}$/i.test(pathname);
+  if (isDetail) return true;
   return (VIEWER_ALLOWED_PATHS as readonly string[]).includes(pathname);
 }
 

@@ -1,0 +1,118 @@
+.page {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  max-width: 980px;
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+.page :is(h1, h2, p) {
+  margin: 0;
+}
+.page header p,
+.card p,
+.page small {
+  color: #55645c;
+  font-size: 13px;
+  line-height: 1.55;
+}
+.page header p {
+  margin-top: 6px;
+  max-width: 70ch;
+}
+.page :is(p, small) a {
+  color: #185b3e;
+  font-weight: 600;
+}
+.card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: start;
+  gap: 14px;
+  padding: clamp(14px, 2vw, 22px);
+  border: 1px solid #dfe9e2;
+  border-radius: 16px;
+  background: white;
+}
+.card[data-due] {
+  border-color: #e6cf9c;
+  background: #fffcf4;
+}
+.card h2 {
+  font-size: 18px;
+}
+.list {
+  display: grid;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.main {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px 20px;
+  width: 100%;
+}
+.main small {
+  display: block;
+  margin-top: 3px;
+}
+.amount {
+  text-align: right;
+}
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.actions :global(.btn) {
+  min-height: 44px;
+}
+.form {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 14px;
+  width: 100%;
+}
+.form label {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 600;
+}
+.form :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 8px 11px;
+  border: 1px solid #ccdcd2;
+  border-radius: 9px;
+  background: white;
+  font: inherit;
+}
+.form .actions {
+  grid-column: 1 / -1;
+}
+.page .notice,
+.page .error {
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #eaf5ee;
+  color: #185b3e;
+}
+.page .error {
+  background: #fdeeec;
+  color: #932f26;
+}
+@media (max-width: 520px) {
+  .amount {
+    text-align: left;
+  }
+  .actions > * {
+    flex: 1 1 140px;
+  }
+}

@@ -86,6 +86,11 @@
   .contact { border-left: 0; border-top: 1px solid #e5ebe7; padding: 16px 0 0; }
 }
 .count { font-size: 11px; color: #718175; }
+.depositList { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 12px; }
+.depositList li { display: flex; justify-content: space-between; gap: 12px; overflow-wrap: anywhere; }
+.depositList a, .description a { color: #10784b; }
+.depositActions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.secondaryButton:is(a) { text-decoration: none; }
 .paymentList { border: 1px solid #e6ebe8; border-radius: 7px; }
 .paymentList > article + article { border-top: 1px solid #e6ebe8; }
 .paymentMain { display: grid; grid-template-columns: 18px minmax(0,1fr) minmax(0,auto) 25px; align-items: center; gap: 10px; padding: 10px; font-size: 11px; }
@@ -402,6 +407,7 @@
 }
 
 @media screen and (min-width: 1024px) {
+  .page .sideColumn > .deposit,
   .page .sideColumn > .document:has(> .empty) { flex: 0 0 auto; min-height: auto; }
   .page .document > .empty { padding: 12px 0; min-height: 0; }
 }

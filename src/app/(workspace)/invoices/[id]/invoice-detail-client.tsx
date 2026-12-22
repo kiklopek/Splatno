@@ -9,6 +9,8 @@ import styles from "./invoice-detail.module.css";
 import { useSmallMobile } from "@/components/layout/mobile-header-slot";
 import { Icon } from "@/components/icons";
 import { CloseIcon } from "@/components/close-icon";
+import Link from "next/link";
+import { useAccessProfile } from "@/lib/use-access-role";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import dynamic from "next/dynamic";
@@ -103,6 +105,7 @@ function reminderDescription(item: ReminderRecord) {
 export function InvoiceDetailClient({ id, initialData }: { id: string; initialData: InvoiceDetailPageData }) {
   const router = useRouter();
   const mobile = useSmallMobile();
+  const pilot = useAccessProfile()?.pilot === true;
   const { showToast } = useToast();
   const invalidateWorkspaceData = useInvalidateWorkspaceData();
   const [invoice, setInvoice] = useState<Invoice | null>(initialData.invoice);
@@ -425,6 +428,10 @@ export function InvoiceDetailClient({ id, initialData }: { id: string; initialDa
   // Smazat jde jen koncept: vystavený doklad, faktura s úhradou nebo s odeslanou
   // upomínkou se stornuje (databáze to hlídá i sama).
   const deletable = !issuedDocument(invoice) && Number(invoice.paid_amount) === 0 && !invoice.reminders_sent;
+  // Nothing was paid on this document itself, so it can be cancelled directly.
+  const coveredByDeposit = invoice.status === "paid" && Number(invoice.amount) === 0;
+  const issued = issuedDocument(invoice);
+  const repeatable = issued && !issued.kind && !issued.deposits?.length && invoice.status !== "cancelled";
   const initial: InvoiceInput = {
     money_evidence: invoice.money_evidence ?? undefined,
     reminder_policy_id: invoice.reminder_policy_id ?? undefined,
@@ -481,7 +488,12 @@ export function InvoiceDetailClient({ id, initialData }: { id: string; initialDa
               >
                 Náhled pro odběratele
               </button>
-              {canManage && invoice.status === "paid" ? (
+              {canManage && pilot && repeatable && (
+                <Link href={`/invoices/recurring?source=${id}`} onClick={closeActionsMenu}>
+                  Nastavit opakování
+                </Link>
+              )}
+              {canManage && invoice.status === "paid" && !coveredByDeposit ? (
                 <>
                   <button
                     type="button"
@@ -526,7 +538,7 @@ export function InvoiceDetailClient({ id, initialData }: { id: string; initialDa
                   >
                     {sendingInvoice ? "Odesílám…" : "Odeslat fakturu e-mailem"}
                   </button>
-                  {(invoice.status === "pending" || invoice.status === "overdue") ? (
+                  {(invoice.status === "pending" || invoice.status === "overdue" || coveredByDeposit) ? (
                     <button
                       type="button"
                       disabled={updating}

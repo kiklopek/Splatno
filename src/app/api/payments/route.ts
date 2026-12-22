@@ -1,3 +1,4 @@
+import { depositError } from "@/lib/invoice-deposits";
 import { archiveFilters } from "@/lib/archive-filters";
 import { validPaymentHighlight } from "@/lib/workspace-search";
 import { NextResponse } from "next/server";
@@ -131,7 +132,7 @@ export async function DELETE(request: Request) {
   );
   if (error)
     return NextResponse.json(
-      {
+      depositError(error) ?? {
         error:
           "Platbu se nepodařilo bezpečně uvolnit. Zkontrolujte její stav a zkuste to znovu.",
       },

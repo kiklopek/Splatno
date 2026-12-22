@@ -70,6 +70,7 @@ const items: NavItem[] = [
       { href: "/invoices/import", label: "Importovat fakturu" },
       { href: "/invoices/create", label: "Vystavit fakturu" },
       { href: "/invoices/new", label: "Přidat ručně" },
+      { href: "/invoices/recurring", label: "Opakované faktury" },
       { href: "/invoices/received", label: "Přijaté faktury" },
       { href: "/invoices/archive", label: "Archiv faktur" },
     ],
@@ -100,6 +101,7 @@ const items: NavItem[] = [
 // gates a direct page load -- instead of a second, separately maintained
 // allowlist. A role that cannot open a route no longer has any way to end up
 // with a nav item (parent or child) that dead-ends it.
+const PILOT_PAGES = new Set(["/invoices/received", "/invoices/recurring"]);
 function visibleNavForRole(role: AccessRole | null, pilot = false): NavItem[] {
   if (!role) return [];
   return items
@@ -107,7 +109,7 @@ function visibleNavForRole(role: AccessRole | null, pilot = false): NavItem[] {
     .map((item) => ({
       ...item,
       children: item.children?.filter((child) =>
-        (child.href !== "/invoices/received" || pilot) && canAccessPage(role, child.href),
+        (!PILOT_PAGES.has(child.href) || pilot) && canAccessPage(role, child.href),
       ),
     }));
 }

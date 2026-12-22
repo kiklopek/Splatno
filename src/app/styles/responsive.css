@@ -1342,6 +1342,12 @@
     font-size: 13px;
   }
 
+  .customers-list-table .customer-history-link {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
   .customers-list-table .outstanding-badge,
   .customers-list-table .reminder-policy-badge {
     max-width: 100%;

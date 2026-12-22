@@ -7,6 +7,10 @@ const { identity, rpc, summary } = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/auth", () => ({ getRequestIdentity: identity }));
 vi.mock("@/lib/pilot/today", () => ({ today: summary }));
+const count = vi.fn();
+const due: Record<string, unknown> = {};
+for (const step of ["select", "eq"]) due[step] = () => due;
+due.lte = () => count();
 const org = "pilot";
 const bill = {
   org,
@@ -31,13 +35,14 @@ const write = (body: unknown, origin = "https://test.invalid") =>
 const user = {
   user: { id: "actor" },
   membership: { organization_id: org, role: "accounting" },
-  service: { rpc },
+  service: { rpc, from: () => due },
 };
 beforeEach(() => {
   vi.clearAllMocks();
   vi.stubEnv("SPLATNO_PILOT_ORGS", org);
   identity.mockResolvedValue(user);
   rpc.mockResolvedValue({ data: 1, error: null });
+  count.mockResolvedValue({ count: 2, error: null });
 });
 it("only accepts the current pilot organization and authenticated writer", async () => {
   expect((await write(bill, "https://other.invalid")).status).toBe(403);
@@ -89,6 +94,13 @@ it("never substitutes zero for a missing account or truncated snapshot", async (
   expect(await (await GET(new Request(url))).json()).toMatchObject({
     openings: {},
   });
+  const recurring = async () =>
+    (await (await GET(new Request(url))).json()).recurring;
+  expect(await recurring()).toBe(2);
+  count.mockResolvedValue({ count: null, error: { message: "missing table" } });
+  expect(await recurring()).toBeNull();
+  count.mockRejectedValue(Error("offline"));
+  expect(await recurring()).toBeNull();
   chain.range.mockResolvedValue({ count: 1, data: [], error: null });
   expect((await GET(new Request(url))).status).toBe(503);
 });
