@@ -196,7 +196,7 @@ export const en: Dictionary = {
     },
     video: {
       button: "Watch demo",
-      duration: "10 s",
+      duration: "15 s",
       title: "How Splatno works",
       close: "Close video",
       aria: "Video: How Splatno works",

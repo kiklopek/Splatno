@@ -8,7 +8,7 @@ import { Play } from "./landing-icons";
 import landingStyles from "./landing.module.css";
 import styles from "./landing-video.module.css";
 
-const VIDEO_SRC = "/videos/jak-to-funguje.mp4";
+const VIDEO_SRC = "/videos/jak-to-funguje.mp4?v=15s";
 
 export function LandingVideo() {
   const [open, setOpen] = useState(false);
@@ -44,8 +44,8 @@ export function LandingVideo() {
         <video
           className={styles.video}
           src={VIDEO_SRC}
-          width={1280}
-          height={720}
+          width={1920}
+          height={1080}
           controls
           autoPlay
           playsInline

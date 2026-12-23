@@ -196,7 +196,7 @@ export const cs = {
     },
     video: {
       button: "Přehrát ukázku",
-      duration: "10 s",
+      duration: "15 s",
       title: "Jak funguje Splatno",
       close: "Zavřít video",
       aria: "Video: Jak funguje Splatno",
